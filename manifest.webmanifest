@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "모두키즈 · 우리들의 작은 놀이터",
+  "short_name": "모두키즈",
+  "description": "만들고, 발견하고, 배우는 세 가지 놀이",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#edf6ff",
+  "theme_color": "#edf6ff",
+  "icons": [
+    { "src": "./assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

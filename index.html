@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#edf6ff">
+  <meta name="description" content="만들고, 발견하고, 배우는 우리 아이의 작은 놀이터. 반짝반짝 트리, 요기조기, 글자 놀이터를 만나 보세요.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="모두키즈">
+  <title>모두키즈 · 우리들의 작은 놀이터</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./assets/home.css">
+  <script src="./assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#games">놀이 고르기로 이동</a>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="./index.html" aria-label="모두키즈 첫 화면">
+        <img src="./assets/icon.svg" width="46" height="46" alt="">
+        <span>모두<span class="brand-kids">키즈</span></span>
+      </a>
+      <button class="guide-button" id="guide-open" type="button" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg>
+        홈 화면에 추가
+      </button>
+    </header>
+
+    <main>
+      <section class="welcome" aria-labelledby="welcome-title">
+        <div class="hello"><span aria-hidden="true">✦</span> 우리들의 작은 놀이터</div>
+        <h1 id="welcome-title">오늘은 어떤 <span>놀이</span>를 할까?</h1>
+        <p>만들고, 발견하고, 배우는 즐거움.<br class="mobile-break"> 마음에 드는 놀이를 골라 봐!</p>
+        <svg class="welcome-doodle" viewBox="0 0 100 100" aria-hidden="true"><path d="m50 8 8 27 28-5-20 21 19 22-28-7-9 27-8-28-28 5 21-20-20-22 28 8Z" fill="#ffd363"/><path d="M39 46v4m18-4v4m-17 9q8 8 16 0" stroke="#735128" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+      </section>
+
+      <section class="games" id="games" aria-label="놀이 고르기">
+        <a class="game-card tree-card" href="./xmas-tree/xmas-tree.html">
+          <div class="art tree-art">
+            <span class="category">상상 쑥쑥 · 만들기</span>
+            <svg viewBox="0 0 360 240" aria-hidden="true">
+              <circle cx="290" cy="55" r="29" fill="#fff5c5"/>
+              <path d="M38 191q56-29 113-6t118-3 65 10v48H26Z" fill="#c7ebdb"/>
+              <g fill="#fff" opacity=".85"><circle cx="47" cy="78" r="4"/><circle cx="304" cy="126" r="4"/><circle cx="74" cy="137" r="3"/><circle cx="254" cy="85" r="3"/><circle cx="111" cy="39" r="3"/></g>
+              <rect x="167" y="174" width="26" height="35" rx="5" fill="#ac764b"/>
+              <path d="m180 40 54 70h-22l42 51h-27l36 40H97l36-40h-27l42-51h-22Z" fill="#24895f" stroke="#17734e" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M142 105q33 19 73 2m-84 48q49 24 100-1" fill="none" stroke="#ffe296" stroke-width="5" stroke-linecap="round"/>
+              <path d="m180 22 7 14 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2Z" fill="#ffc94d" stroke="#e6ac2e" stroke-width="2"/>
+              <g fill="#f67b78"><circle cx="160" cy="109" r="9"/><circle cx="207" cy="163" r="9"/></g>
+              <g fill="#ffe3a0"><circle cx="202" cy="127" r="8"/><circle cx="149" cy="169" r="8"/></g>
+              <circle cx="182" cy="181" r="7" fill="#88c4f5"/>
+              <g transform="rotate(-8 93 203)"><rect x="65" y="182" width="45" height="35" rx="5" fill="#f28b87"/><path d="M88 182v35m-23-20h45" stroke="#fff1ca" stroke-width="7"/></g>
+              <g transform="rotate(7 270 199)"><rect x="248" y="178" width="40" height="37" rx="5" fill="#ffd36c"/><path d="M268 178v37m-20-20h40" stroke="#fff8db" stroke-width="6"/></g>
+              <path d="m57 42 2 6 6 2-6 2-2 6-2-6-6-2 6-2m230 114 2 6 6 2-6 2-2 6-2-6-6-2 6-2" fill="#e4b751"/>
+            </svg>
+          </div>
+          <div class="card-copy"><h2>반짝반짝 트리</h2><p>나만의 크리스마스 트리를 <br>알록달록 예쁘게 꾸며 봐!</p><span class="play-label">트리 꾸미기 <span aria-hidden="true">✦</span></span></div>
+        </a>
+
+        <a class="game-card find-card" href="./yogijogi/yogijogi.html">
+          <div class="art find-art">
+            <span class="category">눈이 반짝 · 발견하기</span>
+            <svg viewBox="0 0 360 240" aria-hidden="true">
+              <g transform="translate(33 67) rotate(-7 70 62)"><rect width="136" height="127" rx="16" fill="#fff"/><rect x="8" y="8" width="120" height="110" rx="11" fill="#d9edff"/><circle cx="101" cy="33" r="13" fill="#ffd36b"/><path d="M8 88q35-29 62-2t58-3v24q0 11-11 11H19q-11 0-11-11Z" fill="#8acba0"/><path d="M39 75 54 53l15 22v24H39Z" fill="#f28a7c"/><path d="m33 76 21-28 22 28Z" fill="#e16c5b"/><rect x="48" y="82" width="12" height="17" rx="2" fill="#fff3ca"/></g>
+              <g transform="translate(182 59) rotate(8 70 64)"><rect width="136" height="127" rx="16" fill="#fff"/><rect x="8" y="8" width="120" height="110" rx="11" fill="#d9edff"/><circle cx="101" cy="33" r="13" fill="#ffd36b"/><path d="M8 88q35-29 62-2t58-3v24q0 11-11 11H19q-11 0-11-11Z" fill="#8acba0"/><path d="M39 75 54 53l15 22v24H39Z" fill="#f28a7c"/><path d="m33 76 21-28 22 28Z" fill="#6f92e6"/><rect x="48" y="82" width="12" height="17" rx="2" fill="#fff3ca"/><circle cx="54" cy="69" r="29" fill="none" stroke="#ef8064" stroke-width="3" stroke-dasharray="6 5"/></g>
+              <g transform="translate(185 161) rotate(-19)"><path d="m23 21 28 28" stroke="#5765ab" stroke-width="15" stroke-linecap="round"/><circle r="35" fill="#edf8ff" fill-opacity=".6" stroke="#7888ce" stroke-width="10"/><path d="M-19-6q2-12 14-14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>
+              <g fill="#e9b740"><path d="m60 35 3 9 9 3-9 3-3 9-3-9-9-3 9-3m247 167 2 7 7 2-7 2-2 7-2-7-7-2 7-2"/><circle cx="287" cy="34" r="4"/></g>
+            </svg>
+          </div>
+          <div class="card-copy"><h2>요기조기</h2><p>꼭꼭 숨은 다른 그림 찾기! <br>짝 맞추기와 인형뽑기도 함께.</p><span class="play-label">발견하러 가기 <span aria-hidden="true">✦</span></span></div>
+        </a>
+
+        <a class="game-card learn-card" href="./language-playground/language-playground.html">
+          <div class="art learn-art">
+            <span class="category">생각 톡톡 · 배우기</span>
+            <svg viewBox="0 0 360 240" aria-hidden="true">
+              <ellipse cx="180" cy="207" rx="115" ry="13" fill="#dfd5f0"/>
+              <g transform="translate(59 87) rotate(-10 51 51)"><rect y="6" width="102" height="102" rx="23" fill="#d7636c"/><rect width="102" height="102" rx="23" fill="#fb9398"/><rect x="8" y="8" width="86" height="86" rx="18" fill="none" stroke="#ffb4b7" stroke-width="2"/><text x="51" y="73" text-anchor="middle" font-family="system-ui,sans-serif" font-size="65" font-weight="700" fill="#fff">가</text></g>
+              <g transform="translate(188 97) rotate(9 51 51)"><rect y="6" width="102" height="102" rx="23" fill="#dcae43"/><rect width="102" height="102" rx="23" fill="#ffd36e"/><rect x="8" y="8" width="86" height="86" rx="18" fill="none" stroke="#ffe7a3" stroke-width="2"/><text x="51" y="75" text-anchor="middle" font-family="system-ui,sans-serif" font-size="72" font-weight="700" fill="#97652b">A</text></g>
+              <g transform="translate(143 47) rotate(6 38 38)"><rect y="5" width="76" height="76" rx="19" fill="#759bce"/><rect width="76" height="76" rx="19" fill="#a0c5f3"/><path d="m38 17 6 12 13 2-10 9 2 14-11-7-12 7 3-14-10-9 13-2Z" fill="#fff"/></g>
+              <path d="M47 69q-14-8-8-20m262 31q15-10 8-24" stroke="#b799d8" stroke-width="4" stroke-linecap="round" fill="none"/>
+              <g fill="#b799d8"><circle cx="89" cy="45" r="4"/><circle cx="278" cy="43" r="3"/><path d="m310 143 3 8 8 3-8 3-3 8-3-8-8-3 8-3"/></g>
+            </svg>
+          </div>
+          <div class="card-copy"><h2>글자 놀이터</h2><p>가나다부터 ABC까지, <br>듣고 맞히고 따라 써 봐!</p><span class="play-label">글자랑 놀기 <span aria-hidden="true">✦</span></span></div>
+        </a>
+      </section>
+
+      <aside class="little-note"><span aria-hidden="true">☀</span><p>조금씩, 천천히. <strong>오늘도 신나게 놀면 충분해!</strong></p></aside>
+    </main>
+
+    <footer class="site-footer"><span>작은 호기심이 자라는 곳, 모두키즈</span><button id="parent-open" type="button" aria-haspopup="dialog">보호자 안내</button></footer>
+    <p class="offline-status" id="offline-status" role="status"></p>
+  </div>
+
+  <dialog id="install-guide" aria-labelledby="install-title">
+    <div class="dialog-top"><h2 id="install-title">아이콘을 누르면 놀이터가 짠!</h2><button class="close-dialog" type="button" aria-label="안내 닫기">×</button></div>
+    <p>홈 화면에 모두키즈를 추가하면 주소창 없이 앱처럼 열 수 있어요.</p>
+    <button id="install-app" class="install-app" type="button" hidden>모두키즈 설치하기</button>
+    <div class="guide-steps">
+      <section><h3>아이폰 · 아이패드</h3><p>Safari에서 이 사이트를 열고 <b>공유 → 홈 화면에 추가</b>를 선택해 주세요. ‘웹 앱으로 열기’ 항목이 보이면 켜 주세요.</p></section>
+      <section><h3>안드로이드</h3><p>Chrome 메뉴에서 <b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 선택해 주세요.</p></section>
+      <section><h3>컴퓨터</h3><p>지원하는 브라우저의 주소창이나 메뉴에서 <b>앱 설치</b>를 선택해 주세요. Mac의 Safari에서는 <b>파일 → Dock에 추가</b>를 사용할 수 있어요.</p></section>
+    </div>
+    <p class="guide-note">설치 메뉴는 기기와 브라우저에 따라 달라요. 처음에는 인터넷에 연결해 열어 주세요.</p>
+  </dialog>
+
+  <dialog id="parent-guide" aria-labelledby="parent-title">
+    <div class="dialog-top"><h2 id="parent-title">함께 놀아 주시는 분께</h2><button class="close-dialog" type="button" aria-label="안내 닫기">×</button></div>
+    <div class="guide-steps">
+      <section><h3>한 주소로 세 가지 놀이</h3><p>놀이를 마치면 각 게임의 ‘놀이 선택’ 버튼으로 돌아올 수 있어요. 요기조기에서는 게임 안의 처음으로 버튼으로 나온 뒤 선택해 주세요.</p></section>
+      <section><h3>인터넷이 없어도</h3><p>첫 화면 아래 ‘오프라인 놀이 준비 완료’ 표시가 나온 뒤에는 세 게임을 인터넷 없이도 열 수 있어요. 웹 글꼴은 기본 글꼴로 보일 수 있고, 글자 읽기 음성은 기기에 설치된 음성과 브라우저에 따라 인터넷 연결이 필요할 수 있어요. 기기에서 저장 공간을 정리하면 다시 준비해야 할 수 있어요.</p></section>
+      <section><h3>새로운 놀이 내용 받기</h3><p>인터넷에 연결한 상태에서 게임을 다시 열거나 새로고침하면 게시된 내용을 받아요. 놀이 도중에는 화면을 자동으로 새로고침하지 않아요.</p></section>
+      <section><h3>놀이 기록</h3><p>게임 기록은 지금 사용하는 기기와 브라우저에 저장돼요. 다른 기기나 설치된 앱으로 자동 이전·동기화되지는 않아요.</p></section>
+    </div>
+  </dialog>
+</body>
+</html>
