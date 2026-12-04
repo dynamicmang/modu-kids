@@ -1,6 +1,15 @@
 (() => {
   'use strict';
   const appRoot = new URL('../', document.currentScript.src);
+  // Scope the shared responsive rules without changing each standalone game's markup.
+  const game = document.getElementById('treeName') ? 'tree'
+    : document.getElementById('set-con') ? 'language'
+    : document.getElementById('soundBtn') && document.getElementById('start') ? 'yogijogi' : '';
+  if (game) document.body.dataset.moduGame = game;
+  if (game === 'tree') {
+    document.getElementById('musicBtn')?.setAttribute('aria-label', '배경 음악 켜기 또는 끄기');
+    document.getElementById('treeName')?.setAttribute('aria-label', '트리 주인 이름');
+  }
   const status = document.getElementById('offline-status');
   let deferredInstall;
   const installButton = document.getElementById('install-app');
@@ -70,6 +79,7 @@
     });
     await navigator.serviceWorker.ready;
     refreshStatus();
+    if (!game) window.ModuUpdates?.setup(registration);
     // Check on each visit; never interrupt a game with an automatic page reload.
     registration.update().catch(() => {});
   })().catch(() => {
