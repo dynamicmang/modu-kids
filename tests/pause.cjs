@@ -1,0 +1,21 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const source = fs.readFileSync(path.join(__dirname, '../yogijogi/yogijogi.html'), 'utf8');
+const start = source.indexOf('function syncGamePause(hidden) {');
+const end = source.indexOf('let exitPromptOpen = false;', start);
+let now = 1000, clocks = 0;
+const context = { G: null, performance: { now: () => now }, speechSynthesis: { cancel() {} }, ac: null,
+  keepAwake() {}, updateClock() { clocks++; } };
+vm.runInNewContext(source.slice(start, end), context);
+context.G = { mode: 'diff', end: 300000, pausedAt: 0 };
+context.syncGamePause(true); assert.equal(context.G.pausedAt, 1000);
+now = 1500; context.syncGamePause(true); assert.equal(context.G.pausedAt, 1000, 'repeated pauses keep the original start');
+now = 6000; context.syncGamePause(false); assert.equal(context.G.end, 305000); assert.equal(clocks, 1);
+context.G = { mode: 'match', phase: 'play', t0: 2000, pausedAt: 0 };
+context.syncGamePause(true); now = 8000; context.syncGamePause(false); assert.equal(context.G.t0, 4000);
+context.G = { mode: 'claw', endAt: 20000, pausedAt: 0, last: 123 };
+context.syncGamePause(true); now = 11000; context.syncGamePause(false);
+assert.equal(context.G.endAt, 23000); assert.equal(context.G.last, 0);
+console.log('PASS pause: exit decisions preserve picture-find, matching and claw game clocks; repeated background events do not consume play time.');
