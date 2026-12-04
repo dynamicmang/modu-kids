@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+  <script src="../assets/data.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>반짝반짝 트리</title>
 
@@ -1032,7 +1033,7 @@ button { touch-action: manipulation; }
 'use strict';
 const $ = (s) => document.querySelector(s);
 const TAU = Math.PI * 2;
-const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+let reduceMotion = window.ModuData?.reducedMotion() || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 /* ---------------- 공통 데이터 ---------------- */
 const SHAPES = {
@@ -3166,7 +3167,7 @@ const Audio = {
       const ctx = new AC(); this.ctx = ctx;
       this.master = ctx.createGain(); this.master.gain.value = 0.55; this.master.connect(ctx.destination);
       this.music = ctx.createGain(); this.music.gain.value = 0; this.music.connect(this.master);
-      this.sfx = ctx.createGain(); this.sfx.gain.value = 0.9; this.sfx.connect(this.master);
+      this.sfx = ctx.createGain(); this.sfx.gain.value = window.ModuData?.allowed('effects') === false ? 0 : 0.9; this.sfx.connect(this.master);
       const delay = ctx.createDelay(); delay.delayTime.value = 0.27;
       const fb = ctx.createGain(); fb.gain.value = 0.28;
       const wet = ctx.createGain(); wet.gain.value = 0.22;
@@ -3229,6 +3230,7 @@ const Audio = {
     }
   },
   start() {
+    if (window.ModuData && !window.ModuData.allowed('music')) return;
     if (!this.ensure()) return;
     if (this.playing) return;
     this.playing = true;
@@ -3335,6 +3337,7 @@ const Audio = {
     this.music.gain.cancelScheduledValues(now); this.music.gain.setTargetAtTime(on ? 0.22 : 1, now, 0.25);
   },
   sfxPlay(kind, n) {
+    if (window.ModuData && !window.ModuData.allowed('effects')) return;
     if (this.ctx && this.ctx.state === 'suspended' && !document.hidden && !this.waking) {
       // 첫 터치처럼 소리가 막 깨어나는 중이면, 깨어난 뒤 바로 들려줘요 (0.4초가 지나면 버려요)
       const asked = performance.now(); this.waking = true;
@@ -3403,6 +3406,11 @@ function updateMusicUI() {
   $('#musicLabel').textContent = on ? '음악 끄기' : '음악 켜기';
   $('#nowPlaying').textContent = '♪ ' + SONGS[Audio.songIdx].title;
 }
+window.addEventListener('modu:settings', () => {
+  reduceMotion = window.ModuData.reducedMotion();
+  if (!window.ModuData.allowed('music')) { Audio.stop(); if (typeof Lull !== 'undefined') Lull.stop(); }
+  if (Audio.sfx) Audio.sfx.gain.value = window.ModuData.allowed('effects') ? 0.9 : 0;
+});
 let started = false;
 // iOS Safari는 pointerdown만으로는 소리를 풀어주지 않을 때가 있어 click/touchend에서도 다시 깨웁니다.
 ['touchend', 'click'].forEach((ev) => document.addEventListener(ev, () => {
@@ -3897,12 +3905,14 @@ $('#m2d').addEventListener('click', () => { firstGesture(); setMode('2d'); });
 $('#m3d').addEventListener('click', () => { firstGesture(); setMode('3d'); });
 
 $('#musicBtn').addEventListener('click', () => {
+  if (window.ModuData && !window.ModuData.allowed('music')) { window.ModuData.announce('음악은 보호자 메뉴에서 켤 수 있어요.'); return; }
   started = true;
   if (Audio.playing) { Audio.stop(); state.music = false; }
   else { Audio.start(); state.music = true; }
   updateMusicUI(); save();
 });
 $('#nextBtn').addEventListener('click', () => {
+  if (window.ModuData && !window.ModuData.allowed('music')) { window.ModuData.announce('음악은 보호자 메뉴에서 켤 수 있어요.'); return; }
   started = true;
   if (!Audio.ensure()) return;
   if (Audio.playing) Audio.next();
@@ -5716,6 +5726,7 @@ const LULL_LOOPS = 3;
 const Lull = {
   on: false, timer: 0, ev: [], i: 0, end: 0, loops: 0, gain: null,
   start() {
+    if (window.ModuData?.allowed('music') === false) return;
     if (!Audio.ensure()) return;
     const ctx = Audio.ctx, now = ctx.currentTime;
     if (!this.gain) { this.gain = ctx.createGain(); this.gain.connect(Audio.master); }
