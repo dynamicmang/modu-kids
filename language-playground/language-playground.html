@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+  <script src="../assets/data.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 
 <title>글자 놀이터</title>
@@ -499,12 +500,12 @@ function voiceFor(lang){
 function speakSeq(parts){
   const id = ++speakId;
   return new Promise(resolve => {
-    if (!canSpeak || !parts.length) return resolve();
+    if (window.ModuData?.allowed('voice') === false || !canSpeak || !parts.length) return resolve();
     const est = parts.reduce((t,[s]) => t + 700 + s.length*170, 0);
     const fallback = setTimeout(resolve, est + 1500);
     const done = () => { clearTimeout(fallback); resolve(); };
     const go = () => {
-      if (id !== speakId) return done();
+      if (id !== speakId || window.ModuData?.allowed('voice') === false) return done();
       let started = false;
       try{
         try{ if (speechSynthesis.paused) speechSynthesis.resume(); }catch{}
@@ -549,6 +550,7 @@ const sayItem = it => speakSeq(itemSeq(it));
 
 let actx;
 function tone(freqs, dur=0.12){
+  if (window.ModuData?.allowed('effects') === false) return;
   try{
     actx = actx || new (window.AudioContext||window.webkitAudioContext)();
     if (actx.state === 'suspended') actx.resume();
@@ -568,7 +570,7 @@ function addStar(n=1){
   const s = $('#stars'); s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump');
 }
 function confetti(){
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if ((window.ModuData?.reducedMotion() || matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
   const box = $('#confetti'), cols = ['berry','sea','leaf','sun'];
   for (let i=0;i<30;i++){
     const p = document.createElement('i');
@@ -781,6 +783,7 @@ function renderQuiz(){
   if (!quiz) newQuiz();
   if (quiz.n >= quiz.qs.length) return renderQuizDone();
   const items = cur().items, it = quiz.qs[quiz.n], run = quiz, n = quiz.n;
+  const silent = window.ModuData?.allowed('voice') === false;
   let opts;
   if (state.set==='bat'){
     const d = decomp(it.ch);
@@ -797,8 +800,8 @@ function renderQuiz(){
       <div class="dots" aria-label="${n+1}번째 문제, 모두 ${quiz.qs.length}문제">
         ${quiz.qs.map((_,i)=>`<span class="dot ${quiz.results[i]===true?'ok':quiz.results[i]===false?'miss':''} ${i===n?'now':''}"></span>`).join('')}
       </div>
-      <button class="prompt" id="prompt" aria-label="문제 다시 듣기"><span class="pic" aria-hidden="true">${isPicQuiz() ? '👂' : it.pic}</span><span class="hint">${SPK} 다시 듣기</span></button>
-      <p class="q">${state.set==='bat' || isBWord() ? '받침 소리를 잘 들어 봐요' : isWord() ? '어떤 그림일까요?' : '어떤 글자일까요?'}</p>
+      <button class="prompt${silent ? ' silent-prompt' : ''}" id="prompt" aria-label="${silent ? '문제: ' + (isPicQuiz() ? it.word : it.ch) : '문제 다시 듣기'}"><span class="pic" aria-hidden="true">${silent ? (isPicQuiz() ? it.word : it.ch) : isPicQuiz() ? '👂' : it.pic}</span><span class="hint">${silent ? '보고 골라요' : SPK + ' 다시 듣기'}</span></button>
+      <p class="q">${silent ? (isPicQuiz() ? '이 낱말에 맞는 그림을 찾아요' : '같은 글자를 찾아요') : state.set==='bat' || isBWord() ? '받침 소리를 잘 들어 봐요' : isWord() ? '어떤 그림일까요?' : '어떤 글자일까요?'}</p>
       <div class="choices">${opts.map(o=>isPicQuiz() ? `<button class="choice picc" data-ch="${o.ch}" aria-label="${isKWord() ? o.word : o.name}">${o.pic}</button>` : `<button class="choice${isBWord()?' two':''}" data-ch="${o.ch}">${o.ch}</button>`).join('')}</div>
       <div class="reveal" id="reveal"></div>
     </div>`;
@@ -1026,15 +1029,16 @@ function showGate(step){
 }
 function closeGate(){ gate.hidden = true; setInert(false); }
 function soundTest(){ yay(); return speakSeq([KO('안녕! 소리가 들리면 엄지 버튼을 눌러 주세요.')]); }
-function soundTrouble(){ if (!gate.hidden || toastOff) return; toast.hidden = false; }
+function soundTrouble(){ if (window.ModuData?.allowed('voice') === false) return; if (!gate.hidden || toastOff) return; toast.hidden = false; }
 function welcome(){
   const it = cur().items[state.idx];
   if (state.mode === 'quiz'){ if (quiz && quiz.n < quiz.qs.length) playPrompt(quiz.qs[quiz.n], true); }
   else speakSeq(state.mode === 'trace' ? [KO(TRACE_HELP), ...itemSeq(it)] : itemSeq(it));
 }
-const openSoundCheck = () => { unlockAudio(); showGate('gateAsk'); soundTest(); };
+const openSoundCheck = () => { if (window.ModuData?.allowed('voice') === false) { window.ModuData.announce('목소리는 보호자 메뉴에서 켤 수 있어요.'); return; } unlockAudio(); showGate('gateAsk'); soundTest(); };
 $('#gateGo').onclick = () => {
   unlockAudio();
+  if (window.ModuData?.allowed('voice') === false) { toastOff = true; closeGate(); return; }
   if (store.get('soundok', false)){ closeGate(); welcome(); }
   else { showGate('gateAsk'); soundTest(); }
 };
@@ -1050,6 +1054,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !gate.hidd
 
 /* ---------- 바깥 틀 ---------- */
 function render(anim){
+  const silent = window.ModuData?.allowed('voice') === false;
+  $('#mode-quiz').lastChild.textContent = silent ? '보고 찾기' : '소리 찾기';
+  $('#foot').textContent = silent ? '지금은 목소리를 껐어요. 그림과 글자로 놀아요.' : canSpeak ? '소리가 안 들리면 기기 볼륨과 무음 모드를 확인해 주세요.' : '이 브라우저에서는 목소리가 나오지 않아요. 그림과 글자로 놀 수 있어요.';
   document.querySelectorAll('.set').forEach(b => b.setAttribute('aria-pressed', b.dataset.set===state.set));
   document.querySelectorAll('.mode').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode===state.mode));
   if (state.mode!=='trace' && traceCleanup){ traceCleanup(); traceCleanup = null; }
