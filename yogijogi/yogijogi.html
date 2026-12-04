@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+  <script src="../assets/data.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>요기조기</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1548,7 +1549,8 @@ function audio() {
   if (!S.sound) return null;
   try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); return ac; } catch (e) { return null; }
 }
-function tone(f, t0, dur, type = 'sine', vol = .2) {
+function tone(f, t0, dur, type = 'sine', vol = .2, category = 'effects') {
+  if (window.ModuData?.allowed(category) === false) return;
   const a = audio(); if (!a) return;
   const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
   o.type = type; o.frequency.value = f;
@@ -1584,7 +1586,7 @@ let koVoice = null;
 function findVoice() { try { koVoice = speechSynthesis.getVoices().find(v => /^ko/i.test(v.lang)) || null; } catch (e) {} }
 if ('speechSynthesis' in window) { findVoice(); try { speechSynthesis.addEventListener('voiceschanged', findVoice); } catch (e) {} }
 function speak(t) {
-  if (!S.sound || !('speechSynthesis' in window)) return;
+  if (!S.sound || window.ModuData?.allowed('voice') === false || !('speechSynthesis' in window)) return;
   try { const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; if (koVoice) u.voice = koVoice; u.rate = 1.05; u.pitch = 1.3; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
 }
 const PRAISE = ['찾았다!', '와, 잘했어!', '맞았어!', '최고야!', '눈이 반짝반짝!'];
@@ -1920,7 +1922,7 @@ function flyToBook(gift) {
   const book = box.querySelector('.gbook'), n = book.querySelector('i'), src = box.querySelector('svg');
   const land = () => { n.textContent = have; book.classList.remove('got'); void book.offsetWidth; book.classList.add('got'); };
   if (!gift.isNew) return;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !src.animate) return setTimeout(land, 900);
+  if ((window.ModuData?.reducedMotion() || matchMedia('(prefers-reduced-motion: reduce)').matches) || !src.animate) return setTimeout(land, 900);
   later(() => {
     if ($('#win').hidden || !book.isConnected) return;
     const a = src.getBoundingClientRect(), b = book.getBoundingClientRect();
@@ -2006,8 +2008,9 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || !b.isConnected || b.closest('.arming')) return;
   sfx.tap();
   if (b.dataset.act === 'home') {
+    if (b.closest('#game') && G && !G.over && window.ModuData?.confirmLeave) { window.ModuData.confirmLeave(goHome); return; }
     if (b.closest('#game') && G && !G.over && !b.classList.contains('sure')) {
-      b.classList.add('sure'); b._at = performance.now(); speak('한 번 더 누르면 처음 화면으로 가요.');
+      b.classList.add('sure'); b._at = performance.now(); window.ModuData?.announce('한 번 더 누르면 요기조기 처음으로 가요.'); speak('한 번 더 누르면 처음 화면으로 가요.');
       clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('sure'), 3000); return;
     }
     if (b.closest('#game') && performance.now() - (b._at || 0) < 700) return; // a quick double-tap is not a real "yes"
@@ -2648,7 +2651,7 @@ function checkDone(r, quiet) {
 }
 /* little stars that pop out of the paint (x, y in picture units) */
 function sparkle(x, y, n, spread, color) {
-  if (!G || !G.svg || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!G || !G.svg || (window.ModuData?.reducedMotion() || matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
   const m = G.svg.getScreenCTM(), sr = G.stage.getBoundingClientRect(); if (!m) return;
   const px = m.a * x + m.c * y + m.e - sr.left, py = m.b * x + m.d * y + m.f - sr.top, k = m.a;
   const T = G.pl[0], v = color || T.paint, c = SPECIAL[v] ? SPECIAL[v][1] : v;
@@ -2669,7 +2672,7 @@ function spreadFill(hit, r, v, p) {
   const dur = Math.min(650, 260 + R * 2.2), t0 = performance.now();
   const job = { end() { if (G && G.spread) delete G.spread[r]; c.remove(); const el = G && G.svg && G.svg.querySelector(`.rf[data-r="${r}"]`); if (el && (G.st.f[r] || '#ffffff') === v) el.setAttribute('fill', paint(v, 'pz-', 1)); } };
   (G.spread = G.spread || {})[r] = job;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return job.end();
+  if ((window.ModuData?.reducedMotion() || matchMedia('(prefers-reduced-motion: reduce)').matches)) return job.end();
   const step = now => {
     if (!c.isConnected || !G || !G.spread || G.spread[r] !== job) return;
     const t = Math.min(1, (now - t0) / dur); c.setAttribute('r', (R * (1 - Math.pow(1 - t, 3))).toFixed(1));
@@ -2949,8 +2952,8 @@ const C_MEL = [0, 4, 7, 4, 9, 7, 4, -1, 2, 5, 9, 5, 7, -1, -1, -1, 0, 4, 7, 12, 
 function clawTune() {
   if (!G || G.mode !== 'claw' || G.over || !S.sound || document.hidden) return;
   const i = G.beat++ % 32;
-  if (C_MEL[i] >= 0) tone(523 * 2 ** (C_MEL[i] / 12), 0, .16, 'triangle', .035);
-  if (i % 4 === 0) tone(131 * 2 ** (C_BAS[i / 4] / 12), 0, .3, 'sine', .06);
+  if (C_MEL[i] >= 0) tone(523 * 2 ** (C_MEL[i] / 12), 0, .16, 'triangle', .035, 'music');
+  if (i % 4 === 0) tone(131 * 2 ** (C_BAS[i / 4] / 12), 0, .3, 'sine', .06, 'music');
 }
 // the motor hum follows how fast the claw is moving
 function motor(P, lvl) {
@@ -2958,7 +2961,7 @@ function motor(P, lvl) {
     if (!S.sound || !ac || lvl < .05) return;
     try { const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = 55; f.type = 'lowpass'; f.frequency.value = 300; g.gain.value = 0; o.connect(f).connect(g).connect(ac.destination); o.start(); P.mo = { o, g }; } catch (e) { return; }
   }
-  const v = S.sound && !document.hidden ? lvl : 0, t = ac.currentTime;
+  const v = S.sound && window.ModuData?.allowed('effects') !== false && !document.hidden ? lvl : 0, t = ac.currentTime;
   P.mo.g.gain.setTargetAtTime(v * .07, t, .04); P.mo.o.frequency.setTargetAtTime(48 + v * 34, t, .05);
 }
 
@@ -3038,6 +3041,7 @@ function ledDraw(P, n) {
 }
 function clawLoop(now) {
   if (!G || G.mode !== 'claw') return;
+  if (G.pausedAt) { G.raf = requestAnimationFrame(clawLoop); return; }
   const dt = Math.min(50, G.last ? now - G.last : 16) / 1000; G.last = now;
   const M = CLAW[G.key];
   G.cp.forEach(P => {
@@ -3606,6 +3610,7 @@ function hud3(now) {
 }
 function loop3(now) {
   if (!G || G.mode !== 'claw' || !G.d3) return;
+  if (G.pausedAt) { G.raf = requestAnimationFrame(loop3); return; }
   const dt = Math.min(50, G.last ? now - G.last : 16) / 1000; G.last = now;
   hud3(now);
   G.cp.forEach(P => {
@@ -3886,7 +3891,7 @@ $('#bReset').addEventListener('click', e => {
 /* ---------- confetti ---------- */
 let confN = 0;
 function confetti() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if ((window.ModuData?.reducedMotion() || matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
   const cv = $('#confetti'); cv.hidden = false;
   const dpr = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
   cv.width = W * dpr; cv.height = H * dpr;
@@ -3911,16 +3916,19 @@ function confetti() {
 let wake = null;
 async function keepAwake() { try { if ('wakeLock' in navigator && !wake) { const lock = await navigator.wakeLock.request('screen'); if (!G || G.over || wake) { lock.release(); return; } wake = lock; lock.addEventListener('release', () => { if (wake === lock) wake = null; }); } } catch (e) { wake = null; } }
 function releaseWake() { try { wake && wake.release(); } catch (e) {} wake = null; }
-document.addEventListener('visibilitychange', () => {
+function syncGamePause(hidden) {
   if (!G || G.over) return;
   if (G.mode !== 'diff') {
-    if (document.hidden) { try { speechSynthesis.cancel(); } catch (e) {} if (G.phase === 'watch' || G.phase === 'preview') { G.tok++; G.redo = true; } if (G.mode === 'match' && G.phase === 'play' && !G.pausedAt) G.pausedAt = performance.now(); if (G.mode === 'claw' && G.endAt && !G.pausedAt) G.pausedAt = performance.now(); if (G.mode === 'claw' && ac) G.cp.forEach(P => { try { P.mo && P.mo.g.gain.setValueAtTime(0, ac.currentTime); } catch (e) {} }); }
+    if (hidden) { try { speechSynthesis.cancel(); } catch (e) {} if (G.phase === 'watch' || G.phase === 'preview') { G.tok++; G.redo = true; } if (G.mode === 'match' && G.phase === 'play' && !G.pausedAt) G.pausedAt = performance.now(); if (G.mode === 'claw' && G.endAt && !G.pausedAt) G.pausedAt = performance.now(); if (G.mode === 'claw' && ac) G.cp.forEach(P => { try { P.mo && P.mo.g.gain.setValueAtTime(0, ac.currentTime); } catch (e) {} }); }
     else { keepAwake(); if (G.mode === 'match' && G.pausedAt) { G.t0 += performance.now() - G.pausedAt; G.pausedAt = 0; } if (G.mode === 'claw' && G.pausedAt) { G.endAt += performance.now() - G.pausedAt; G.pausedAt = 0; G.last = 0; } if (G.redo) { G.fp.forEach(P => P.pic.querySelectorAll('.cover').forEach(c => c.remove())); G.restart(); } }
     return;
   }
-  if (document.hidden) { G.pausedAt = performance.now(); try { speechSynthesis.cancel(); } catch (e) {} }
+  if (hidden) { if (!G.pausedAt) G.pausedAt = performance.now(); try { speechSynthesis.cancel(); } catch (e) {} }
   else { if (G.pausedAt) { G.end += performance.now() - G.pausedAt; G.pausedAt = 0; } keepAwake(); updateClock(); }
-});
+}
+let exitPromptOpen = false;
+document.addEventListener('visibilitychange', () => syncGamePause(document.hidden || exitPromptOpen));
+window.addEventListener('modu:leavechange', event => { exitPromptOpen = event.detail.open; syncGamePause(document.hidden || exitPromptOpen); });
 
 renderStart();
 addEventListener('resize', () => { syncOpts(); if (!$('#pick').hidden && S.game === 'match') syncPace(); });
