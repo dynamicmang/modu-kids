@@ -2,7 +2,7 @@
   "id": "./",
   "name": "모두키즈 · 우리들의 작은 놀이터",
   "short_name": "모두키즈",
-  "description": "만들고, 발견하고, 배우는 세 가지 놀이",
+  "description": "만들고, 발견하고, 배우는 어린이 놀이",
   "lang": "ko",
   "start_url": "./index.html",
   "scope": "./",

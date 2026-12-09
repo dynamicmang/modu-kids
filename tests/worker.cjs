@@ -45,7 +45,7 @@ async function request(path){let result;handlers.get('fetch')({request:new Reque
   assert(stores.has('another-app:cache') && stores.has('modu-kids:/other-project/:v1'));
   assert(!stores.has('modu-kids:/modu-kids/:v0'));
   assert(!stores.has('modu-kids:/modu-kids/:v1'));
-  assert(stores.has('modu-kids:/modu-kids/:2026.12.04.1'));
+  assert(stores.has('modu-kids:/modu-kids/:2026.12.09.7'));
   let work,ready;
   handlers.get('message')({data:{type:'OFFLINE_STATUS'},ports:[{postMessage:v=>ready=v.ready}],waitUntil:p=>work=p});await work;assert.equal(ready,true);
   context.self.registration.active = {}; skipped = false;
@@ -54,6 +54,10 @@ async function request(path){let result;handlers.get('fetch')({request:new Reque
   playingClients = [{url:base+'xmas-tree/xmas-tree.html?mode=play'}];
   assert.equal((await send('CHECK_PLAYING')).playing,true);
   assert.equal((await send('APPLY_UPDATE')).accepted,false); assert.equal(skipped,false);
+  playingClients = [{url:base+'denis/summer.html?from=denis#game'}];
+  assert.equal((await send('APPLY_UPDATE')).accepted,false);
+  playingClients = [{url:base+'denis/index.html'}];
+  assert.equal((await send('CHECK_PLAYING')).playing,false);
   playingClients = [{url:'https://other.example/xmas-tree/xmas-tree.html'}, {url:base+'index.html'}];
   assert.equal((await send('APPLY_UPDATE')).accepted,true);assert.equal(skipped,true);
   network='offline';
@@ -61,6 +65,10 @@ async function request(path){let result;handlers.get('fetch')({request:new Reque
   assert.match(await (await request('xmas-tree/xmas-tree.html')).text(),/반짝반짝 트리/);
   assert.match(await (await request('yogijogi/yogijogi.html')).text(),/요기조기/);
   assert.match(await (await request('language-playground/language-playground.html?from=home')).text(),/글자 놀이터/);
+  assert.match(await (await request('denis/index.html')).text(),/href="\.\/summer\.html"/);
+  assert.match(await (await request('denis/summer.html')).text(),/<title>여름/);
+  assert.match(await (await request('denis/summer.css')).text(),/#sea/);
+  assert.match(await (await request('denis/summer.js')).text(),/sharkTimes/);
   assert.equal(await request('unknown.html'),undefined);
   assert.equal(await request('https://another.example/script.js'),undefined);
   network='online';networkText='Published revision 2';
@@ -70,5 +78,5 @@ async function request(path){let result;handlers.get('fetch')({request:new Reque
   network='404';assert.equal((await request('index.html')).status,404);
   network='online';networkText='Published revision 3';failPut=true;
   assert.equal(await (await request('index.html')).text(),networkText);
-  console.log('PASS: waiting update, explicit activation, open-game blocking,  complete precache, project-scoped cleanup, 3 games offline, root URL/query handling, published updates, server errors, missing pages, quota fallback.');
+  console.log('PASS: waiting update, explicit activation, open-game blocking, complete precache, project-scoped cleanup, all games offline, root URL/query handling, published updates, server errors, missing pages, quota fallback.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

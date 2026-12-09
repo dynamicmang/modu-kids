@@ -1,13 +1,7 @@
 (() => {
   'use strict';
   const SETTINGS = 'modu-kids:settings';
-  const RECENT = 'modu-kids:recent';
   const defaults = { music: true, effects: true, voice: true, reducedMotion: false };
-  const games = {
-    tree: { name: '반짝반짝 트리', path: 'xmas-tree/xmas-tree.html' },
-    yogijogi: { name: '요기조기', path: 'yogijogi/yogijogi.html' },
-    language: { name: '글자 놀이터', path: 'language-playground/language-playground.html' }
-  };
   // GitHub Pages projects share an origin: never export unrelated localStorage keys.
   const recordKeys = ['banjjak-tree-v1', 'banjjak-lite', 'yogijogi', 'yogijogi-art',
     'gj-set', 'gj-mode', 'gj-seen', 'gj-stars', 'gj-soundok'];
@@ -65,10 +59,6 @@
     }
     clearTimeout(messageTimer); message.hidden = false; message.textContent = text;
     messageTimer = setTimeout(() => { message.hidden = true; }, 3000);
-  }
-  function recent() {
-    const key = read(RECENT, null);
-    return Object.hasOwn(games, key) ? { key, ...games[key] } : null;
   }
   function snapshot() {
     const records = {};
@@ -152,12 +142,8 @@
     }
     return verified;
   }
-  window.ModuData = { settings, setSetting, allowed, reducedMotion, announce, confirmLeave, games, recent, snapshot, validate, restore };
+  window.ModuData = { settings, setSetting, allowed, reducedMotion, announce, confirmLeave, snapshot, validate, restore };
   window.addEventListener('storage', event => { if (event.key === SETTINGS || event.key === null) applySettings(); });
   window.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change', applySettings);
   applySettings();
-  const path = location.pathname;
-  for (const [key, game] of Object.entries(games)) {
-    if (path.endsWith('/' + game.path)) try { localStorage.setItem(RECENT, JSON.stringify(key)); } catch { /* Playing stays available. */ }
-  }
 })();

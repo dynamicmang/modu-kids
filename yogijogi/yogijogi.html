@@ -210,23 +210,19 @@ h1 span:nth-child(4){color:var(--blue);transform:translateY(4px) rotate(6deg)}
 .spot{transform-box:fill-box;transform-origin:center;animation:twinkle 1.6s ease-in-out infinite;pointer-events:none}
 .spot:nth-child(2n){animation-delay:-.5s}.spot:nth-child(3n){animation-delay:-1.1s}
 @keyframes twinkle{0%,100%{transform:scale(.8);opacity:.75}50%{transform:scale(1.12);opacity:1}}
-/* home: four game tiles */
+/* Every game has the same card size, including the last row. */
 .games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .gtile{background:var(--t);border-radius:28px;padding:12px 10px 12px;box-shadow:0 5px 0 rgba(36,48,100,.14);display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .12s}
 .gtile:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(36,48,100,.14)}
 .gtile svg{width:100%;max-width:200px;aspect-ratio:4/3;height:auto;display:block}
 .gtile .gn{font-family:var(--display);font-size:clamp(22px,5vw,30px);line-height:1.1;white-space:nowrap}
-.games > .gtile:last-child:nth-child(odd){grid-column:1 / -1}
-.games > .gtile:last-child:nth-child(odd) svg{max-width:170px}
 @media (orientation:portrait){.gtile svg{max-height:16vh}}
 @media (orientation:portrait) and (max-height:700px){.gtile svg{max-height:13vh}.wrap{gap:18px}}
 @media (orientation:portrait) and (min-width:560px){.games{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* seven games: phones stand upright with three tiles a row so the sticker book stays on screen */
-@media (orientation:portrait) and (max-width:559px){.games{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.gtile{padding:10px 4px 9px;border-radius:22px}.gtile .gn{font-size:clamp(16px,4.6vw,21px)}.games > .gtile:last-child:nth-child(odd) svg{max-width:120px}}
+@media (orientation:portrait) and (max-width:559px){.games{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.gtile{padding:10px 4px 9px;border-radius:22px}.gtile .gn{font-size:clamp(16px,4.6vw,21px)}}
 @media (min-width:860px),(orientation:landscape) and (min-width:560px){
   .games{grid-template-columns:repeat(7,minmax(0,1fr))}
-  .games > .gtile:last-child:nth-child(odd){grid-column:auto}
-  .games > .gtile:last-child:nth-child(odd) svg{max-width:200px}
   .gtile{padding:10px 6px 10px}
   .gtile .gn{font-size:clamp(16px,calc(1.9vw + 4px),28px);white-space:normal;word-break:keep-all;text-align:center}
 }
@@ -237,7 +233,7 @@ h1 span:nth-child(4){color:var(--blue);transform:translateY(4px) rotate(6deg)}
   .gtile .gn{font-size:30px;white-space:nowrap}
 }
 /* 인형뽑기 */
-.claw .cwrap{flex:1;min-height:0;container-type:size}
+.claw .cwrap{position:relative;flex:1;min-height:0;container-type:size}
 .claw .cin{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 .cmach{display:block;flex:none;width:min(100cqw, calc((100cqh - 108px) * 400 / 470));height:auto;filter:drop-shadow(0 6px 10px rgba(36,48,100,.18));touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
 .cpad{flex:none;display:flex;align-items:center;gap:14px}
@@ -272,6 +268,10 @@ h1 span:nth-child(4){color:var(--blue);transform:translateY(4px) rotate(6deg)}
 @media (max-width:360px){.cpad{gap:10px}.carr{width:60px;height:60px}.cbtn{width:84px;height:84px}}
 /* 인형뽑기 3D */
 .cmachs{margin-top:14px}
+#clawMode{gap:8px}
+#clawMode .opt{min-width:0;padding-inline:8px}
+#clawMode .lbl{font-size:clamp(16px,4.5vw,23px)}
+.claw-mode-hint{margin:10px 0 0;color:var(--soft);font-size:15px;line-height:1.4}
 .claw .bar .prog{flex:1;align-items:center}
 .ctime{display:flex;align-items:center;gap:8px;min-width:0;width:min(320px,100%)}
 .ctime svg{width:30px;height:30px;flex:none}
@@ -281,11 +281,19 @@ h1 span:nth-child(4){color:var(--blue);transform:translateY(4px) rotate(6deg)}
 @keyframes clow{50%{opacity:.55}}
 .ccount{flex:none;min-width:40px;text-align:center;font-size:22px;font-weight:800;color:var(--ink);background:#fff6d0;border:2.5px solid #e0a000;border-radius:14px;padding:2px 8px}
 .ccount.pop{animation:cpop .45s ease-out}
+.cpractice{display:flex;align-items:center;gap:8px;font-family:var(--display);white-space:nowrap}
 .cgot b{align-self:center;font-size:18px}
 
 .cin3{width:100%;height:100%;display:grid;grid-template:"stage stage" minmax(0,1fr) "pad btn" auto / 1fr 1fr;gap:10px 30px;align-items:center}
 .cstage{grid-area:stage;position:relative;width:100%;height:100%;min-height:0}
 .cstage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;-webkit-user-select:none;user-select:none}
+.chint,.cprize{position:absolute;z-index:1;left:50%;width:max-content;max-width:calc(100% - 12px);transform:translateX(-50%);margin:0;text-align:center;font-weight:700;line-height:1.3}
+.chint{top:4px;padding:4px 10px;border-radius:999px;background:#fff;color:var(--ink);font-size:14px;pointer-events:none}
+.chint:empty{padding:0}
+.cprize{bottom:4px;min-height:44px;padding:6px 14px;border:2px solid #e0a000;border-radius:14px;background:#fff0b0;color:#543618}
+.cview{position:absolute;z-index:1;right:4px;bottom:4px;min-height:44px;padding:6px 10px;border:2px solid #c5d5ed;border-radius:14px;background:#fff;color:var(--ink);font-size:14px;font-weight:700;white-space:nowrap}
+.cview[aria-pressed="true"]{border-color:#6b76bd;background:#e9edff}
+.cstage:has(.cprize:not([hidden])) .cview{bottom:54px}
 .cin3 .cbtn{grid-area:btn;justify-self:start}
 .cpad3{grid-area:pad;justify-self:end;display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px);gap:4px;place-items:center}
 .cpad3 .carr{width:58px;height:58px;border-radius:18px}.cpad3 .carr svg{width:32px;height:32px}
@@ -472,6 +480,9 @@ button.fic.on{border-color:var(--sun)}
   .p1 .clock svg{width:20px;height:20px}
 }
 /* 색칠 놀이 */
+.color-filters{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 14px}
+.color-filters button{min-height:44px;padding:6px 16px;border:2px solid var(--line);border-radius:999px;background:#fff;font-family:var(--display);font-size:18px}
+.color-filters button[aria-pressed="true"]{border-color:#ba486f;background:#ffe3ee;color:#802748}
 .paint{flex:1;min-height:0;display:grid;gap:12px;padding-block:10px 12px;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);grid-template-areas:"main a"}
 @media (orientation:portrait){
   .paint{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"main" "a"}
@@ -507,6 +518,8 @@ button.fic.on{border-color:var(--sun)}
 .sw.gl{background:radial-gradient(circle at 32% 30%,#fff 0 2.5px,transparent 3.5px),radial-gradient(circle at 68% 66%,#fff 0 2px,transparent 3px),linear-gradient(135deg,#ffe58a,#f5b800)}
 .sw.dt{background:radial-gradient(circle,#fff 0 3px,transparent 3.5px) 0 0/12px 12px,#ff8fc1}
 .sw.sp{background:repeating-linear-gradient(45deg,#5bbcf0 0 5px,#fff 5px 10px)}
+.sw.wv{background:repeating-radial-gradient(ellipse at 50% 100%,#fff 0 2px,#6bd6c7 3px 8px) 0 0/18px 11px}
+.sw.cf{background:radial-gradient(circle at 25% 30%,#fff 0 2px,transparent 3px),radial-gradient(circle at 70% 65%,#be5cff 0 2px,transparent 3px),#ffd4a6;background-size:16px 15px}
 .opts{flex-wrap:nowrap}.opts .ob{flex:0 1 auto;height:auto;aspect-ratio:1;min-width:30px} /* six stamps always stay on one row */
 .opts .sw.curc{width:44px;height:44px;flex:none;border-radius:50%;pointer-events:none;box-shadow:0 0 0 3px var(--ink)}
 .pclear.sure,#game .icon[data-act="home"].sure{background:var(--coral);animation:tick 1s ease-in-out infinite}
@@ -572,7 +585,7 @@ button.fic.on{border-color:var(--sun)}
 <div id="app">
   <section id="start" class="screen">
     <div class="wrap">
-      <a class="modu-home" href="../index.html" aria-label="모두키즈 놀이 선택으로 돌아가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8M5 9v12h5v-7h4v7h5V9"/></svg>놀이 선택</a>
+      <a class="modu-home" href="../index.html" aria-label="모두키즈 놀이 선택으로 돌아가기"><span class="modu-icon" aria-hidden="true">←</span> 놀이 선택</a>
       <div class="top">
         <div>
           <h1 aria-label="요기조기"><span>요</span><span>기</span><span>조</span><span>기</span></h1>
@@ -614,12 +627,21 @@ button.fic.on{border-color:var(--sun)}
       </div>
 
       <div class="scenes" id="sceneList"></div>
-      <div class="scenes" id="colorList" hidden></div>
+      <div id="colorSec" hidden>
+        <div class="color-filters" id="colorFilters" role="group" aria-label="그림 고르기">
+          <button type="button" data-pages="all" aria-pressed="true">모두</button>
+          <button type="button" data-pages="large" aria-pressed="false">큰 칸</button>
+          <button type="button" data-pages="detail" aria-pressed="false">작은 칸</button>
+        </div>
+        <div class="scenes" id="colorList"></div>
+      </div>
       <div id="clawSec" hidden>
         <div class="row" id="clawMode">
+          <button class="opt" data-cmode="practice" aria-pressed="false"><svg class="ppl" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="21" fill="#e4f7e8" stroke="#349a62" stroke-width="5"/><circle cx="32" cy="34" r="12" fill="#fff" stroke="#349a62" stroke-width="3"/><circle cx="32" cy="34" r="4" fill="#349a62"/><path d="M32 5v11m0 36v8M4 34h10m36 0h10" stroke="#349a62" stroke-width="4" stroke-linecap="round"/></svg><span class="lbl">연습</span></button>
           <button class="opt" data-cmode="coin" aria-pressed="true"><svg class="ppl" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="50" rx="20" ry="7" fill="#e09f00"/><rect x="12" y="38" width="40" height="12" fill="#e09f00"/><ellipse cx="32" cy="38" rx="20" ry="7" fill="#ffc93c"/><rect x="12" y="24" width="40" height="14" fill="#f5b800"/><ellipse cx="32" cy="24" rx="20" ry="7" fill="#ffd95c"/><polygon points="32,18 34,22.5 39,23 35.2,26 36.4,31 32,28.4 27.6,31 28.8,26 25,23 30,22.5" fill="#fff6c2"/></svg><span class="lbl">동전 5개</span></button>
           <button class="opt" data-cmode="time" aria-pressed="false"><svg class="ppl" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="36" r="22" fill="#fff" stroke="#ff6a3d" stroke-width="6"/><path d="M32 36 V22 M32 36 L42 42" stroke="#243064" stroke-width="4" stroke-linecap="round"/><rect x="26" y="4" width="12" height="7" rx="3" fill="#ff6a3d"/><path d="M8 20 l-4 -3 M56 20 l4 -3" stroke="#ff6a3d" stroke-width="4" stroke-linecap="round"/></svg><span class="lbl">타임 어택</span></button>
         </div>
+        <p class="claw-mode-hint" id="clawModeHint" hidden>시간 제한 없이 마음껏 뽑아요.</p>
         <div class="row sizes cmachs" id="clawRow"></div>
       </div>
       <div id="sizeSec" hidden>
@@ -1537,7 +1559,7 @@ try { Object.assign(S, JSON.parse(localStorage.getItem('yogijogi') || '{}')); } 
 S.players = +S.players === 2 ? 2 : 1;
 S.sound = S.sound !== false && S.sound !== 'false';
 S.pace = S.pace === 'timed' ? 'timed' : 'relax';
-S.cmode = S.cmode === 'time' ? 'time' : 'coin';
+S.cmode = ['practice', 'time'].includes(S.cmode) ? S.cmode : 'coin';
 S.best = Object.fromEntries(Object.entries(S.best && typeof S.best === 'object' ? S.best : {}).map(([k, v]) => [k, +v]).filter(([k, v]) => v > 0));
 S.stickers = Object.fromEntries(Object.entries(S.stickers && typeof S.stickers === 'object' ? S.stickers : {}).map(([k, n]) => [k, Math.floor(+n) || 0]).filter(([k, n]) => n > 0));
 const save = () => { try { localStorage.setItem('yogijogi', JSON.stringify(S)); } catch (e) {} };
@@ -1625,7 +1647,7 @@ const GAMES = {
     art: `<rect x="10" y="8" width="44" height="34" rx="7" fill="#fff" stroke="#e3ecfa" stroke-width="3"/>${fr('bunny', 32, 27, 1)}<rect x="66" y="8" width="44" height="34" rx="7" fill="#8f7ad6" stroke="#fff" stroke-width="3"/>
       <rect x="10" y="48" width="44" height="34" rx="7" fill="#8f7ad6" stroke="#fff" stroke-width="3"/><rect x="66" y="48" width="44" height="34" rx="7" fill="#fff" stroke="#ffc93c" stroke-width="3"/>${fr('bunny', 88, 67, 1)}
       <polygon points="${starPts(88, 25, 8, 3.5)}" fill="#fff"/><polygon points="${starPts(32, 65, 8, 3.5)}" fill="#fff"/>` },
-  claw: { name: '인형뽑기', t: '#ffe9c7', talk: '인형뽑기! 동전으로 할까, 타임 어택 할까? 기계를 골라요.',
+  claw: { name: '인형뽑기', t: '#ffe9c7', talk: '인형뽑기! 놀이 방법과 기계를 골라요.',
     art: `<rect x="26" y="2" width="68" height="86" rx="12" fill="#ff8ab3" stroke="#e0588c" stroke-width="3"/><rect x="33" y="14" width="54" height="46" rx="7" fill="#eaf6ff"/>
       <path d="M60 14 v12" stroke="#5d6688" stroke-width="2.5"/><rect x="53" y="24" width="14" height="8" rx="4" fill="#8a93b0"/><path d="M55 31 q-5 6 -1 11 M65 31 q5 6 1 11" stroke="#5d6688" stroke-width="2.6" fill="none" stroke-linecap="round"/>
       <g transform="translate(46 54) scale(.45)">${FR.bear[1]}</g><g transform="translate(74 54) scale(.45)">${FR.bunny[1]}</g>
@@ -1651,7 +1673,7 @@ function openPick(g) {
   $('#pickTitle').innerHTML = `<svg class="gic" viewBox="0 0 120 90" aria-hidden="true">${GAMES[S.game].art}</svg>${GAMES[S.game].name}`;
   syncOpts(); syncStickers();
   $('#sceneList').hidden = S.game === 'match' || S.game === 'color' || S.game === 'claw'; $('#sizeSec').hidden = S.game !== 'match'; $('#clawSec').hidden = S.game !== 'claw';
-  $('#colorList').hidden = S.game !== 'color'; if (S.game === 'color') renderColorList(); else syncGalBtn();
+  $('#colorSec').hidden = S.game !== 'color'; if (S.game === 'color') renderColorList(); else syncGalBtn();
   if (S.game === 'match') syncPace();
   if (S.game === 'claw' && typeof renderClawPick === 'function') renderClawPick();
   $('#start').hidden = true; $('#game').hidden = true; $('#book').hidden = true; $('#pick').hidden = false; $('#pick').scrollTop = 0;
@@ -2406,6 +2428,45 @@ const heartP = (x, y, s) => `p M${x} ${y + s * .9} C${x - s * 1.5} ${y} ${x - s 
 const flw = (x, y, stem = 285) => [`. p M${x} ${stem} V${y + 12}`, `c ${x} ${y} 13`, `c ${x} ${y} 6`];
 /* shape lines: "c cx cy r" / "e cx cy rx ry rot" / "r x y w h rx" / "s cx cy R r" (star) / "p d". Prefix "." = outline-only detail, "o " = dark detail (eyes, noses). Everything else is a colourable shape, painted in order. */
 const PAGES = {
+  penguinIce: { name: '펭귄과 빙산', d: [
+    'r 0 0 400 300', 'c 326 57 24', cloudP(45, 67, .8),
+    'p M0 213 Q120 187 215 213 T400 205 V300 H0Z',
+    'p M43 229 L101 189 L275 183 L353 225 L291 270 L105 270Z',
+    'p M43 229 L127 246 L296 238 L353 225 L291 270 L105 270Z',
+    'e 154 181 14 31 28', 'e 244 181 14 31 -28', 'e 199 172 51 65', 'e 199 194 34 41',
+    'e 176 232 18 9', 'e 224 232 18 9', 'c 199 116 42', 'e 199 124 33 26',
+    'o c 186 114 4', 'o c 212 114 4', 'p M187 123 H211 L199 139Z',
+    '. p M23 259 Q41 251 59 259 M321 280 Q344 270 367 280'] },
+  jelly: { name: '해파리 친구', d: [
+    'r 0 0 400 300', 'p M0 265 Q95 244 180 266 T400 258 V300 H0Z',
+    'p M110 249 Q91 222 115 191 Q135 166 123 140 L146 142 Q160 166 136 198 Q119 226 135 249Z',
+    'p M173 268 Q147 229 178 192 Q201 161 179 138 L206 135 Q229 166 201 204 Q184 231 200 268Z',
+    'p M246 258 Q223 229 250 200 Q268 179 246 143 L270 138 Q294 178 271 203 Q255 225 267 258Z',
+    'p M95 134 Q97 52 194 48 Q288 48 300 134 Q293 159 264 147 Q247 167 223 151 Q194 170 169 151 Q140 167 125 149 Q101 159 95 134Z',
+    'p M99 125 Q189 114 296 126 L300 134 Q293 159 264 147 Q247 167 223 151 Q194 170 169 151 Q140 167 125 149 Q101 159 95 134Z',
+    'c 159 92 11', 'c 229 86 14', 'o c 178 113 5', 'o c 215 113 5', '. p M191 116 Q197 124 203 116',
+    'c 334 62 11', 'c 353 96 7', 'c 63 173 11', 's 332 242 23 10'] },
+  airBalloon: { name: '하늘 열기구', d: [
+    'r 0 0 400 300', cloudP(23, 78, .9), cloudP(287, 118, .85), 'c 323 46 21',
+    'p M0 268 Q84 230 161 265 T400 257 V300 H0Z',
+    'p M150 177 L172 230 H225 L249 177Z',
+    'p M144 173 Q109 126 112 92 Q112 25 200 23 Q289 25 289 92 Q289 127 254 173 Q237 197 200 197 Q163 197 144 173Z',
+    'p M182 194 Q134 151 139 91 Q143 44 176 27 Q189 23 200 23 Q165 72 178 137 Q182 173 193 197Z',
+    'p M207 197 Q221 163 224 128 Q236 61 200 23 Q257 36 263 91 Q273 147 222 194Z',
+    'r 163 225 74 40 9', 'r 155 222 90 15 6', 'p M169 245 H231 V255 H169Z',
+    's 199 96 23 10', 'p M57 212 L74 200 L91 211 L74 224Z', 'p M315 190 L331 174 L349 190 L331 206Z',
+    '. p M74 223 Q67 232 78 243 M331 206 Q342 216 328 227'] },
+  foxTrail: { name: '여우의 산책', d: [
+    'r 0 0 400 300', 'c 339 56 27', cloudP(43, 85, .88),
+    'p M0 240 Q108 202 213 235 T400 228 V300 H0Z',
+    'p M231 231 Q293 247 310 191 Q324 168 365 167 Q361 221 320 249 Q268 275 228 246Z',
+    'p M313 241 Q315 223 334 221 L332 207 L348 204 L344 190 L361 182 Q350 224 313 241Z',
+    'e 198 204 54 48', 'e 205 220 35 27', 'e 171 245 22 12', 'e 224 245 22 12',
+    'p M147 127 L140 64 L185 96 Q201 90 220 96 L260 63 L255 128 Q252 150 201 175 Q153 154 147 127Z',
+    'p M153 112 L150 80 L175 100Z', 'p M235 101 L250 79 L246 113Z',
+    'p M151 124 Q182 118 201 151 Q218 119 252 124 Q242 147 201 175 Q162 153 151 124Z',
+    'o c 180 119 5', 'o c 224 119 5', 'o e 201 147 8 5',
+    ...flw(62, 245), ...flw(103, 259, 292)] },
   bunny: { name: '토끼', d: ['r 0 0 400 300', 'c 345 55 26', cloudP(40, 82), 'p M0 228 Q110 205 220 224 T400 218 V300 H0 Z', 'c 262 222 15',
     'e 176 64 16 46 -10', 'e 224 64 16 46 10', 'e 176 68 7 32 -10', 'e 224 68 7 32 10', 'e 200 205 62 56', 'e 200 215 34 33', 'c 200 128 48',
     'c 174 143 8', 'c 226 143 8', 'o c 183 122 5.5', 'o c 217 122 5.5', 'o e 200 138 6 4.5', '. p M200 142 Q194 151 187 148 M200 142 Q206 151 213 148',
@@ -2486,6 +2547,189 @@ const PAGES = {
   rainbow: { name: '무지개', d: ['r 0 0 400 300', 'c 352 48 24',
     ...[175, 153, 131, 109, 87, 65].map(R => { const r = R - 22; return `p M${200 - R} 262 A${R} ${R} 0 0 1 ${200 + R} 262 H${200 + r} A${r} ${r} 0 0 0 ${200 - r} 262 Z`; }),
     'r 0 262 400 38', cloudP(-6, 276, 1.25), cloudP(312, 276, 1.25), '. p M30 40 q10 -10 20 0 q10 -10 20 0 M70 62 q7 -7 14 0 q7 -7 14 0'] },
+  gardenShop: { name: '꼬마 온실', detail: true, d: [
+    'r 0 0 400 300', 'c 333 59 25', cloudP(24, 87, .8), 'p M0 247 Q93 229 201 248 T400 240 V300 H0Z',
+    'p M88 146 L200 56 L312 146Z', 'p M115 139 L200 69 L286 139Z',
+    'p M150 139 L200 69 L175 139Z', 'p M225 139 L200 69 L251 139Z',
+    'r 95 146 210 102 4', 'r 105 154 57 62 5', 'r 238 154 57 62 5',
+    'r 175 154 50 94 6', 'r 185 166 30 44 4', 'o c 214 224 3',
+    'p M110 198 H157 L150 223 H117Z', 'p M243 198 H291 L283 222 H250Z',
+    'p M130 194 Q107 181 118 165 Q134 168 134 187 Q136 167 149 164 Q159 185 136 194Z',
+    'p M264 194 Q245 186 250 170 Q264 170 270 189 Q271 166 282 163 Q297 183 275 194Z',
+    'r 91 224 80 10 3', 'r 228 224 80 10 3', 'p M193 248 H209 L238 300 H165Z',
+    'p M321 247 H369 L364 275 H333Z', 'p M334 247 Q331 226 317 220 L320 212 Q344 218 346 247Z',
+    'c 59 256 10', 'c 76 271 9', 's 324 113 9 4', 's 352 94 7 3'] },
+  fireEngine: { name: '소방차', detail: true, d: [
+    'r 0 0 400 300', cloudP(40, 62, .78), 'c 327 49 23', 'r 0 245 400 55',
+    'r 23 271 48 9 3', 'r 108 271 48 9 3', 'r 191 271 48 9 3', 'r 277 271 53 9 3',
+    'r 69 148 193 77 9', 'p M262 225 V126 H299 Q315 126 322 144 L348 176 V225Z',
+    'p M270 136 H302 L323 172 H270Z', 'r 330 183 19 14 4', 'r 69 204 18 10 4',
+    'r 88 156 72 51 7', 'r 171 156 71 51 7', 'r 104 171 42 6 2', 'r 185 171 42 6 2',
+    'r 69 119 184 17 6', 'r 82 103 158 12 5', 'r 102 103 9 33 3', 'r 143 103 9 33 3',
+    'r 185 103 9 33 3', 'r 223 103 9 33 3',
+    'p M273 126 V113 Q284 91 295 113 V126Z', 'p M279 114 Q284 106 289 114Z',
+    'c 122 229 25', 'c 122 229 10', 'c 298 229 25', 'c 298 229 10',
+    'r 355 220 15 26 4', 'r 349 215 26 9 4', 'r 351 227 9 8 2', '. p M363 219 Q363 209 371 203'] },
+  mailVillage: { name: '동네 우체국', detail: true, d: [
+    'r 0 0 400 300', 'c 69 55 24', cloudP(271, 58, .94), 'p M0 241 Q111 218 214 239 T400 234 V300 H0Z',
+    'r 96 132 202 115 6', 'p M78 138 L114 87 H283 L316 138Z',
+    'r 132 99 134 26 5', '. p M154 108 H175 L165 116Z M204 113 H244',
+    'r 111 154 57 52 5', 'r 119 162 18 36 3', 'r 141 162 18 36 3',
+    'r 224 154 57 52 5', 'r 232 162 18 36 3', 'r 254 162 18 36 3',
+    'r 177 162 45 85 8', 'r 185 173 28 34 4', 'o c 212 221 3',
+    'r 51 205 9 47 3', 'r 29 184 52 29 10', 'r 36 190 37 9 3', 'p M62 190 V165 H67 L75 172 L67 177 V190Z',
+    'r 327 218 50 35 7', 'p M328 219 L352 238 L376 219Z', 'r 360 222 10 10 2',
+    'p M186 247 H211 L237 300 H164Z', 'e 91 272 14 7', 'e 309 269 18 7'] },
+  bakery: { name: '동네 빵집', detail: true, d: [
+    'r 0 0 400 300', 'r 66 50 267 195 7', 'r 89 65 222 36 10', 'r 107 72 186 22 7',
+    'p M131 87 Q144 71 160 86 Q145 95 131 87Z', '. p M179 83 H270',
+    'p M66 106 H333 L356 140 H43Z',
+    ...Array.from({length: 7}, (_, i) => `p M${66 + i * 38} 106 h38 l3 34 h-44Z`),
+    'r 83 146 135 78 7', 'r 90 153 121 65 5', 'r 90 181 121 6 3',
+    'p M103 179 Q114 157 127 179Z', 'p M143 179 Q155 156 169 179Z', 'p M181 179 Q192 160 201 179Z',
+    'e 115 201 15 8', 'e 153 201 15 8', 'e 191 201 13 8',
+    'r 239 147 69 98 8', 'r 249 157 48 48 6', 'c 289 219 5',
+    'p M0 251 Q105 232 209 250 T400 246 V300 H0Z',
+    'r 52 237 48 33 8', 'p M56 242 L76 256 L97 242Z', 'e 343 264 21 8'] },
+  submarine: { name: '잠수함 탐험', detail: true, d: [
+    'r 0 0 400 300', 'p M0 250 Q91 224 187 250 T400 244 V300 H0Z',
+    'r 162 64 12 56 4', 'r 168 62 31 13 4', 'p M143 126 L157 107 H224 L243 126Z',
+    'p M84 155 Q84 120 139 119 H266 Q303 122 322 166 Q294 208 250 208 H132 Q84 207 84 171Z',
+    'p M86 157 Q77 143 58 142 H39 V155 H64 V180 H40 V194 H58 Q77 190 86 178Z',
+    'e 137 163 24 24', 'e 137 163 14 14', 'e 200 163 24 24', 'e 200 163 14 14',
+    'e 263 163 24 24', 'e 263 163 14 14', '. p M260 154 l-11 11 M197 154 l-11 11 M135 153 l-12 12',
+    'r 164 194 61 12 4', 'c 130 198 5', 'c 242 198 5', 'c 249 83 11', 'c 272 68 8', 'c 311 45 10',
+    'p M325 101 L345 86 V114Z', 'e 311 101 20 12', 'o c 302 98 3',
+    's 80 263 19 8', 's 327 272 23 10', 'e 110 279 15 7',
+    'p M365 264 Q343 230 368 201 Q383 221 376 241 L385 230 Q390 246 380 267Z'] },
+  football: { name: '축구 경기', detail: true, d: [
+    'r 0 0 400 300', 'c 325 45 24', cloudP(33, 63, .8),
+    'p M0 151 Q130 135 267 152 L400 147 V300 H0Z',
+    'p M0 186 Q95 168 192 187 L400 180 V208 Q282 216 180 205 Q88 193 0 218Z',
+    'r 116 88 168 90 8', '. p M136 90 V176 M158 90 V176 M180 90 V176 M202 90 V176 M224 90 V176 M246 90 V176 M268 90 V176 M119 110 H281 M119 132 H281 M119 154 H281',
+    'r 111 83 178 11 4', 'r 110 85 10 102 3', 'r 280 85 10 102 3',
+    'r 49 158 7 83 3', 'p M57 160 L102 174 L57 191Z', 'r 342 152 7 86 3',
+    'p M342 155 L304 169 L342 188Z', 'p M72 229 L82 215 Q93 215 106 236 L95 244 L70 241Z',
+    'p M300 241 Q310 218 326 223 L336 239 L329 248 L304 250Z',
+    'c 201 231 48', 'p M201 207 L219 220 L212 241 H190 L183 221Z', 'p M156 216 Q161 203 177 191 L183 207 L178 219Z',
+    'p M224 195 Q238 205 246 218 L229 222 L219 209Z', 'p M237 252 Q230 271 214 276 L211 258 L225 247Z',
+    'p M184 276 Q166 273 157 253 L175 246 L190 258Z', '. p M183 221 L178 219 M219 220 L229 222 M212 241 L225 247 M190 241 L175 246',
+    's 58 61 14 6', 's 93 85 9 4', 's 293 69 9 4'] },
+  mushroomTown: { name: '버섯 마을', detail: true, d: [
+    'r 0 0 400 300', 'c 312 50 23', cloudP(40, 65, .8),
+    'p M0 217 Q115 186 218 217 T400 203 V300 H0Z',
+    'p M78 230 L90 151 H157 L165 230Z', 'p M62 151 Q62 89 119 85 Q178 87 181 151 Q120 168 62 151Z',
+    'c 91 126 10', 'c 120 108 9', 'c 151 133 14', 'r 98 178 38 52 9', 'r 105 186 22 15 4', 'o c 125 212 3',
+    'p M233 240 L246 154 H313 L327 240Z', 'p M219 154 Q223 100 282 92 Q342 103 347 154 Q283 177 219 154Z',
+    'c 250 136 11', 'c 284 113 12', 'c 319 138 9', 'r 260 180 39 60 9', 'r 269 187 21 16 4', 'o c 289 222 3',
+    'p M113 230 H130 L201 272 L270 239 H290 L224 300 H177Z',
+    'p M27 246 L37 226 L52 243Z', 'p M39 259 L56 237 L74 259Z', 'e 340 267 19 8',
+    'p M187 187 Q194 173 209 177 Q218 181 213 191Z', 'r 198 187 8 12 3'] },
+  whaleBay: { name: '고래의 바다', detail: true, d: [
+    'r 0 0 400 300', 'c 329 51 25', cloudP(42, 68, .85),
+    'p M0 158 Q57 143 110 161 T220 157 T325 158 T400 154 V300 H0Z',
+    'p M0 239 Q73 220 148 240 T298 232 T400 232 V300 H0Z',
+    'p M282 170 Q281 136 306 120 Q320 127 318 147 Q330 120 358 119 Q357 152 320 176Z',
+    'p M71 172 Q76 121 146 118 Q225 114 286 163 Q314 169 323 159 Q321 210 275 230 Q183 272 120 240 Q66 219 71 172Z',
+    'p M72 183 Q152 211 257 199 Q286 195 316 184 Q295 230 249 243 Q148 267 103 225 Q82 208 72 183Z',
+    'p M194 192 Q211 190 248 203 Q234 220 202 215 L180 201Z',
+    'c 130 166 13', 'o c 127 166 5', 'c 104 183 8', '. p M85 183 Q88 193 102 199',
+    'p M157 111 Q131 101 134 77 Q149 80 162 105Z', 'p M165 107 Q157 72 171 57 Q180 79 172 108Z',
+    'p M177 110 Q184 86 207 83 Q207 99 181 113Z',
+    'p M270 96 H312 L302 108 H283Z', 'p M294 93 V67 L274 93Z', 'p M298 93 V72 L312 93Z',
+    'c 39 197 9', 'c 54 209 6', 'e 74 270 18 6', 's 309 267 20 9', 'e 359 255 14 6'] },
+  coral: { name: '산호 바다', detail: true, d: [
+    'r 0 0 400 300', 'p M0 252 Q86 219 178 254 T400 242 V300 H0Z',
+    'p M55 263 Q27 224 45 170 Q65 188 67 222 Q77 186 96 178 Q105 214 83 267Z',
+    'p M295 270 V204 Q280 195 278 169 Q290 155 299 173 L309 195 L314 143 Q324 131 332 145 L329 211 Q338 182 355 180 Q374 189 342 223 L333 270Z',
+    'p M72 102 L36 77 L39 126Z', 'e 133 103 64 36', 'p M105 70 Q90 102 103 137 L124 139 Q111 102 126 68Z',
+    'p M144 68 Q132 103 142 139 L157 137 Q150 105 162 73Z', 'c 173 95 8', 'o c 175 95 3', '. p M182 117 q6 4 10 -2',
+    'p M291 132 L325 108 V154Z', 'e 249 130 50 29', 'p M239 102 Q227 129 239 158 L257 159 Q246 128 259 102Z',
+    'c 218 125 7', 'o c 216 125 2.6', 'c 213 90 7', 'c 199 72 9', 'c 221 48 11', 'c 305 64 9', 'c 329 44 6',
+    's 168 265 24 11', 'c 166 264 6', 'p M214 271 Q209 245 237 245 Q264 245 261 271 L237 283Z',
+    '. p M237 278 l-17 -24 M237 278 v-28 M237 278 l17 -22', 'e 104 281 14 6', 'e 283 281 12 5'] },
+  lighthouse: { name: '바닷가 등대', detail: true, d: [
+    'r 0 0 400 300', 'c 65 54 24', cloudP(123, 77, .7), cloudP(286, 62, .96),
+    'p M0 157 Q100 140 200 159 T400 153 V300 H0Z', 'p M0 232 Q110 204 214 228 T400 222 V300 H0Z',
+    '. p M24 175 q16 -8 32 0 m47 24 q22 -8 44 0 m185 -17 q16 -8 32 0 M32 214 q18 -8 36 0',
+    'p M85 171 L66 145 H135 L120 171Z', 'p M100 142 V108 L74 142Z', 'p M106 142 V101 L130 142Z',
+    'p M218 230 L236 107 H279 L298 230Z', 'p M229 157 H287 L292 177 H226Z',
+    'p M221 196 H294 L297 213 H219Z', 'r 238 71 39 38 3', 'r 249 78 16 22 3',
+    'p M231 71 L258 45 L286 71Z', 'c 258 45 7', 'r 245 192 24 38 5', 'o c 264 214 2.5',
+    'r 248 122 18 21 4', 'p M249 230 H266 L309 300 H242Z', 'e 181 259 27 11', 'e 333 246 22 9',
+    'p M33 264 l10 -16 l12 14 l15 -9 l-5 21 l-21 4Z', 'e 123 279 18 7', 'c 348 269 8'] },
+  forestCamp: { name: '숲속 캠핑', detail: true, d: [
+    'r 0 0 400 300', 'c 332 56 26', 's 115 43 12 4', 's 173 70 9 3', 's 241 43 11 4',
+    'p M0 178 L77 99 L137 172 L223 104 L297 181 L366 113 L400 162 V245 H0Z',
+    'p M0 233 Q92 202 198 224 T400 220 V300 H0Z',
+    'r 44 149 14 87 4', 'p M51 95 L24 147 H78Z', 'p M51 127 L15 182 H87Z', 'p M51 163 L9 217 H93Z',
+    'r 347 155 14 80 4', 'p M354 106 L326 158 H382Z', 'p M354 138 L318 194 H390Z', 'p M354 174 L312 223 H396Z',
+    'p M80 245 L167 133 L252 245Z', 'p M167 133 L264 155 L309 245 H252Z',
+    'p M112 245 L167 166 L227 245Z', 'p M139 245 L167 196 L199 245Z',
+    '. p M264 166 L291 226 M113 237 l-26 24 M282 226 l35 36',
+    'e 263 269 30 8', 'p M248 267 Q232 255 244 239 Q246 250 254 249 Q253 232 265 225 Q261 240 268 248 Q277 242 280 236 Q287 257 275 267Z',
+    'p M255 266 Q250 256 263 248 Q273 258 267 266Z', 'r 58 249 29 24 7', 'r 63 253 20 12 3', 'e 111 281 15 6'] },
+  moonTrip: { name: '달 탐험대', detail: true, d: [
+    'r 0 0 400 300', 'c 63 58 29', 'e 63 58 52 10 -18', 'e 63 58 34 7 -18',
+    's 143 34 12 5', 's 196 62 9 4', 's 346 36 13 5', 's 365 109 8 3',
+    'p M0 232 Q126 193 224 226 T400 218 V300 H0Z', 'e 75 262 31 10', 'e 73 262 16 5', 'e 341 245 29 9',
+    'p M278 195 L257 236 H241 L259 191Z', 'p M317 195 L337 236 H354 L336 191Z',
+    'r 248 130 96 66 17', 'p M273 129 Q277 93 294 93 Q319 94 323 129Z', 'c 292 116 10',
+    'r 264 154 62 14 4', 's 298 180 10 4', 'r 146 139 48 60 12', 'r 151 151 36 25 7',
+    'r 113 165 34 19 9', 'r 191 160 30 19 9', 'r 151 190 17 37 6', 'r 172 190 17 37 6',
+    'r 141 222 26 14 5', 'r 173 222 26 14 5', 'c 170 123 36', 'r 147 107 46 28 12',
+    '. p M154 121 Q166 111 179 115', 'c 161 163 4', 'c 176 163 4', 'r 97 148 6 78',
+    'p M101 150 Q118 140 134 150 V176 Q118 166 101 176Z', 's 116 156 9 4'] },
+  wheel: { name: '놀이공원', detail: true, d: [
+    'r 0 0 400 300', 'c 55 58 25', cloudP(272, 57),
+    'p M0 241 Q118 205 245 238 T400 231 V300 H0Z',
+    'p M190 120 L129 262 H150 L200 145 L252 262 H272 L210 120Z',
+    'c 200 121 85', 'c 200 121 69',
+    ...Array.from({length: 8}, (_, i) => {
+      const a = i * Math.PI / 4, x = Math.round(200 + 81 * Math.cos(a)), y = Math.round(121 + 81 * Math.sin(a));
+      return [`. p M200 121 L${x} ${y}`, `r ${x - 13} ${y - 7} 26 23 6`, `r ${x - 7} ${y - 3} 14 8 2`];
+    }).flat(),
+    'c 200 121 21', 's 200 121 12 5', 'r 24 243 68 43 4',
+    'p M18 243 L37 224 H78 L98 243Z', 'r 45 252 23 20 4',
+    'r 321 242 55 44 5', 'p M315 242 L347 218 L384 242Z', 'r 337 253 23 33 5'] },
+  robotLab: { name: '로봇 공방', detail: true, d: [
+    'r 0 0 400 300', 'r 22 39 93 79 8', 'r 31 48 75 57 5',
+    'p M34 86 L57 67 L73 84 L84 71 L103 91 V103 H34Z', 'c 84 60 6',
+    'r 0 243 400 57', '. p M42 272 H83 M278 276 H354',
+    'r 186 39 8 26 3', 'c 190 34 10', 'c 145 96 14', 'c 235 96 14',
+    'r 149 61 82 64 12', 'r 158 72 64 40 8', 'c 175 89 8', 'c 205 89 8',
+    'r 182 100 16 5 2', 'r 181 125 18 12 4',
+    'r 111 147 51 15 6', 'c 107 154 12', 'r 218 147 53 15 6', 'c 275 154 12',
+    'r 152 137 76 72 12', 'r 162 148 56 40 8', 's 190 167 13 6', 'c 170 195 4', 'c 190 195 4', 'c 210 195 4',
+    'r 162 208 18 37 5', 'r 200 208 18 37 5', 'r 147 241 36 15 5', 'r 197 241 36 15 5',
+    'r 308 57 33 31 5', 'r 345 57 33 31 5', 'r 308 92 33 31 5', 'r 345 92 33 31 5',
+    'c 324 72 6', 'c 361 107 6', 'r 313 222 59 38 9', 'r 325 213 34 12 5'] },
+  owlTree: { name: '부엉이 나무', detail: true, d: [
+    'r 0 0 400 300', 'p M299 34 Q331 65 363 36 A35 35 0 1 1 299 34Z',
+    's 119 42 10 4', 's 202 59 12 5', 's 357 126 11 4', 's 269 103 8 3',
+    'p M0 270 Q110 243 202 269 T400 257 V300 H0Z',
+    'p M53 300 Q74 240 65 171 Q58 129 50 70 L93 67 Q96 156 108 184 Q168 150 213 128 L227 153 Q178 194 117 218 L126 300Z',
+    '. p M87 278 Q95 235 88 204 M128 206 Q182 188 214 152',
+    'c 61 60 37', 'c 104 52 34', 'c 140 75 21', 'e 61 59 14 9 -26', 'e 105 49 15 9 28',
+    'p M165 159 Q154 132 169 109 L169 81 L194 98 Q208 93 225 99 L246 81 L246 111 Q261 143 242 164 Q227 193 204 193 Q179 191 165 159Z',
+    'e 171 150 12 22 -15', 'e 241 150 12 22 15', 'c 191 127 18', 'c 224 127 18', 'c 191 127 8', 'c 224 127 8',
+    'o c 192 127 3', 'o c 222 127 3', 'p M201 141 H215 L208 153Z', 'e 207 169 20 14',
+    '. p M192 164 q5 7 10 0 m2 0 q5 7 10 0 m2 0 q5 7 10 0', 'e 196 188 9 6', 'e 221 186 9 6',
+    'c 267 238 8', 'c 317 218 8', 'e 151 270 13 6 18'] },
+  treasureCove: { name: '보물섬 지도', detail: true, d: [
+    'r 0 0 400 300',
+    'p M25 206 Q44 148 91 166 Q105 110 158 109 Q198 58 248 104 Q284 140 342 143 Q391 161 364 219 Q337 255 266 242 Q200 274 163 241 Q97 259 68 234 Q22 244 25 206Z',
+    'p M36 205 Q61 171 101 183 Q121 122 169 123 Q208 79 246 121 Q280 150 326 155 Q370 160 353 209 Q315 236 261 224 Q198 259 161 226 Q98 243 70 215 Q46 231 36 205Z',
+    'p M178 130 L205 77 L236 131Z', 'p M191 104 L205 77 L221 105 L211 101 L202 108Z',
+    'p M219 133 L247 90 L279 136Z', 'p M236 108 L247 90 L260 109 L254 105 L245 112Z',
+    'p M255 155 Q282 153 284 176 Q275 194 300 209 Q287 220 268 205 Q258 187 268 180 Q265 172 252 171Z',
+    'r 102 141 10 55 4', 'p M107 138 Q71 112 63 153 Q86 143 107 153 Q112 118 135 121 Q124 133 116 151 Q140 134 151 156 Q122 153 107 159Z',
+    '. p M116 207 Q157 215 161 185 Q166 151 213 154 Q236 152 236 181 Q230 206 256 210',
+    'c 119 208 6', 'c 155 194 6', 'c 165 169 6', 'c 191 155 6', 'c 220 156 6', 'c 236 184 6',
+    'p M254 202 L260 197 L266 204 L272 198 L278 204 L272 211 L279 218 L273 224 L266 217 L259 224 L253 219 L260 211Z',
+    'c 58 56 30', 's 58 56 23 7', '. p M58 31 V81 M33 56 H83',
+    'p M301 69 H365 L354 83 H315Z', 'p M334 66 V37 L306 66Z', 'p M341 64 V34 L362 64Z',
+    '. p M25 110 q14 -8 28 0 m251 163 q14 -8 28 0 M54 269 q16 -9 32 0 m249 -148 q9 -7 18 0'] },
   blank: { name: '빈 종이', d: ['r 0 0 400 300'] }
 };
 function shp(src) {
@@ -2503,7 +2747,8 @@ Object.values(PAGES).forEach(P => { P.sh = P.d.map(shp); });
 
 const COLORS = [['#ff4d4d', '빨강'], ['#ff9a3d', '주황'], ['#ffd93d', '노랑'], ['#9be15d', '연두'], ['#2fa35a', '초록'], ['#7fd0ff', '하늘색'], ['#3d6bff', '파랑'],
   ['#9b6bff', '보라'], ['#ff8fc1', '분홍'], ['#ffd3b0', '살구색'], ['#a0663a', '갈색'], ['#aab2c5', '회색'], ['#33354a', '검정'], ['#ffffff', '하양']];
-const SPECIAL = { rb: ['무지개', '#9b6bff'], gl: ['반짝이', '#ffcf3d'], dt: ['물방울', '#ff8fc1'], sp: ['줄무늬', '#5bbcf0'] };
+const SPECIAL = { rb: ['무지개', '#9b6bff'], gl: ['반짝이', '#ffcf3d'], dt: ['물방울', '#ff8fc1'], sp: ['줄무늬', '#5bbcf0'],
+  wv: ['물결무늬', '#6bd6c7'], cf: ['색종이무늬', '#ffd4a6'] };
 const PAINTS = [...COLORS.map(c => c[0]), ...Object.keys(SPECIAL)];
 const paintName = v => SPECIAL[v] ? SPECIAL[v][0] : (COLORS.find(c => c[0] === v) || ['', ''])[1];
 const okPaint = v => typeof v === 'string' && (/^#[0-9a-f]{6}$/i.test(v) || !!SPECIAL[v]);
@@ -2514,7 +2759,9 @@ const paintDefs = pre => `<linearGradient id="${pre}rbb">${rbStops}</linearGradi
   <linearGradient id="${pre}rb" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="150" y2="60" spreadMethod="reflect">${rbStops}</linearGradient>
   <pattern id="${pre}gl" width="26" height="26" patternUnits="userSpaceOnUse"><rect width="26" height="26" fill="#ffcf3d"/><polygon points="${starPts(7, 7, 5, 1.6)}" fill="#fff"/><polygon points="${starPts(19, 18, 3.5, 1.2)}" fill="#fff8d6"/><circle cx="20" cy="5" r="1.3" fill="#fff"/><circle cx="6" cy="20" r="1.6" fill="#fff6c2"/></pattern>
   <pattern id="${pre}dt" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#ff8fc1"/><circle cx="4" cy="4" r="3" fill="#fff"/><circle cx="12" cy="12" r="3" fill="#fff"/></pattern>
-  <pattern id="${pre}sp" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="14" fill="#5bbcf0"/><rect width="7" height="14" fill="#fff"/></pattern>`;
+  <pattern id="${pre}sp" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="14" fill="#5bbcf0"/><rect width="7" height="14" fill="#fff"/></pattern>
+  <pattern id="${pre}wv" width="28" height="14" patternUnits="userSpaceOnUse"><rect width="28" height="14" fill="#6bd6c7"/><path d="M0 7q7-6 14 0t14 0" fill="none" stroke="#fff" stroke-width="2.5"/></pattern>
+  <pattern id="${pre}cf" width="24" height="23" patternUnits="userSpaceOnUse"><rect width="24" height="23" fill="#ffd4a6"/><path d="m3 8 3-5 4 3-3 5Z" fill="#ff7fa8"/><path d="m16 8 4 1-1 5-4-1Z" fill="#a16af4"/><path d="m9 17 5 1-1 3-5-1Z" fill="#fff"/></pattern>`;
 /* stamps: drawn around 0,0; the first three take the chosen paint */
 const ANIMAL_FACE = (y, bear) => `<circle cx="-5.5" cy="${y - 3}" r="2" fill="${INK}"/><circle cx="5.5" cy="${y - 3}" r="2" fill="${INK}"/>` + (bear ? `<ellipse cy="${y + 4.5}" rx="2.6" ry="1.9" fill="${INK}"/>` : `<path d="M-2 ${y + 2}h4l-2 2.2z" fill="#ff7aa2"/><path d="M0 ${y + 4.2}q-2 2.6-4 1M0 ${y + 4.2}q2 2.6 4 1" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/>`);
 const STAMPS = {
@@ -2880,10 +3127,15 @@ $('#galBtn').addEventListener('click', () => { sfx.tap(); speak('내 그림 모�
 $('#galBack').addEventListener('click', () => { sfx.tap(); if ($('#gal').dataset.k) openGal(); else $('#gal').hidden = true; });
 $('#gal').addEventListener('click', e => { if (e.target === $('#gal')) $('#gal').hidden = true; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#gal').hidden) { $('#gal').hidden = true; try { $('#galBtn').focus(); } catch (err) {} } });
-function renderColorList() {
+let colorFilter = 'all';
+function renderColorList(filter = colorFilter) {
+  colorFilter = filter;
   syncGalBtn();
+  $('#colorFilters').querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.pages === filter)));
   const list = $('#colorList'); list.innerHTML = '';
-  Object.keys(PAGES).forEach(k => {
+  const keys = Object.keys(PAGES);
+  const detailed = keys.filter(key => PAGES[key].detail), large = keys.filter(key => !PAGES[key].detail);
+  (filter === 'detail' ? detailed : filter === 'large' ? large : [...detailed, ...large]).forEach(k => {
     const b = document.createElement('button');
     b.className = 'scard'; b.dataset.c = k; b.setAttribute('aria-label', PAGES[k].name + ' 색칠하기');
     b.innerHTML = pageSvg(k, loadArt(k), 't' + k + '-') + `<div class="nm"><span>${PAGES[k].name}</span><span class="play">${ICON.play}</span></div>`;
@@ -2891,6 +3143,10 @@ function renderColorList() {
     list.appendChild(b);
   });
 }
+$('#colorFilters').addEventListener('click', event => {
+  const button = event.target.closest('[data-pages]');
+  if (button) { sfx.tap(); renderColorList(button.dataset.pages); }
+});
 
 /* ---------- 인형뽑기: hold the arrows (or drag on the glass) to move the claw, press the red button to drop it ---------- */
 const CLAW = { slow: { speed: 70, grip: .93, time: 15, c: '#ff8ab3', d: '#e0588c', name: '천천히' }, fast: { speed: 135, grip: .8, time: 12, c: '#6aa6ff', d: '#3d72d6', name: '빨리' } };
@@ -2904,6 +3160,16 @@ const CLAW_ART = `<g class="carmL"><path d="M-9 4 C-22 16 -25 30 -17 44 L-10 41 
   <g transform="scale(-1 1)"><g class="carmR"><path d="M-9 4 C-22 16 -25 30 -17 44 L-10 41 C-15 30 -13 20 -3 10 Z" fill="#b9c2da" stroke="#5d6688" stroke-width="2.5" stroke-linejoin="round"/></g></g>
   <rect x="-19" y="-13" width="38" height="22" rx="9" fill="#8a93b0" stroke="#5d6688" stroke-width="2.5"/><rect x="-12" y="-9" width="14" height="5" rx="2.5" fill="#fff" opacity=".55"/><circle cy="4" r="4" fill="#ffc93c" stroke="#5d6688" stroke-width="2"/>`;
 const ARROW = d => `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="${d < 0 ? 'M30 10 L14 24 L30 38' : 'M18 10 L34 24 L18 38'}" stroke="currentColor" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const clawStatus = (P, text) => { if (P.hint.textContent !== text) P.hint.textContent = text; };
+const practiceHud = '<div class="cpractice">연습 <b class="ccount" aria-label="뽑은 선물 수" aria-live="polite">0</b></div>';
+function readyClaw(P) {
+  P.phase = 'move'; P.root.classList.remove('busy');
+  if (!P.prize && !P.prizes?.length) clawStatus(P, '집게를 옮기고 빨간 버튼!');
+}
+function showCaught(P) {
+  P.cnt.textContent = P.caught.length;
+  P.cnt.classList.remove('pop'); void P.cnt.offsetWidth; P.cnt.classList.add('pop');
+}
 let clawN = 0;
 function machineSvg(sp) {
   const M = CLAW[sp], id = 'cg' + (++clawN);
@@ -2969,11 +3235,13 @@ function startClaw(sp) {
   stopGame();
   if (!CLAW[sp]) sp = 'slow';
   NP = twoPlayers() ? 2 : 1;
-  G = { mode: 'claw', key: sp, over: false, tick: 0, beat: 0, players: [], cp: [], tws: [], raf: 0, last: 0 };
+  const practice = S.cmode === 'practice';
+  G = { mode: 'claw', key: sp, practice, over: false, tick: 0, beat: 0, players: [], cp: [], tws: [], raf: 0, last: 0 };
   G.off = () => G.cp.forEach(P => { if (P.mo) try { P.mo.g.gain.value = 0; P.mo.o.stop(); } catch (e) {} });
   const game = $('#game'); game.innerHTML = '';
-  const body = o => `<div class="bar">${o ? tagHtml(o) : HOME_BTN()}<div class="prog"><div class="pairs cslots">${`<span class="pr coin">${COIN}</span>`.repeat(C_TRIES)}</div></div><span class="spacer"></span></div>
-    <div class="cwrap"><div class="cin">${machineSvg(sp)}<div class="cpad">
+  const hud = practice ? practiceHud : `<div class="pairs cslots">${`<span class="pr coin">${COIN}</span>`.repeat(C_TRIES)}</div>`;
+  const body = o => `<div class="bar">${o ? tagHtml(o) : HOME_BTN()}<div class="prog">${hud}</div><span class="spacer"></span></div>
+    <div class="cwrap"><p class="chint" role="status">준비 중</p><div class="cin">${machineSvg(sp)}<div class="cpad">
       <button class="carr" data-d="-1" aria-label="왼쪽">${ARROW(-1)}</button>
       <button class="cbtn" aria-label="뽑기"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 8v24M13 22l11 11 11-11" stroke="#fff" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 41h20" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></button>
       <button class="carr" data-d="1" aria-label="오른쪽">${ARROW(1)}</button></div></div></div>
@@ -2991,26 +3259,32 @@ function startClaw(sp) {
     const svg = root.querySelector('.cmach'), q = s => svg.querySelector(s), x0 = C_MIN + 30 + Math.random() * 150;
     const P = { i, root, svg, label: NP === 2 ? P2[i].label : '', x: x0, y: C_TOP, open: 1, phase: 'wait', tries: C_TRIES, caught: [], pile: [], held: null, prize: null,
       vx: 0, px: x0, py: C_TOP, pvx: 0, sw: 0, sa: 0, wob: 0, hold: 0, tx: null, drag: null, left: 0, beepAt: 0, nLed: -1, moved: false, hinted: false,
-      slots: [...root.querySelectorAll('.cslots .pr')], btn: root.querySelector('.cbtn'), claw: q('.cclaw'), cable: q('.ccable'), car: q('.ccar'), shadow: q('.cshadow'), armL: q('.carmL'), armR: q('.carmR'),
+      slots: [...root.querySelectorAll('.cslots .pr')], btn: root.querySelector('.cbtn'), hint: root.querySelector('.chint'), cnt: root.querySelector('.ccount'), claw: q('.cclaw'), cable: q('.ccable'), car: q('.ccar'), shadow: q('.cshadow'), armL: q('.carmL'), armR: q('.carmR'),
       pileL: q('.cpile'), heldL: q('.cheld'), doorL: q('.cdoor'), leds: [...svg.querySelectorAll('.cled circle')] };
     const ce = q('.ccoin');
     P.coin = { y: 360, o: 0, sx: 1, draw() { ce.setAttribute('transform', `translate(154 ${this.y.toFixed(1)}) scale(${this.sx.toFixed(2)} 1)`); ce.setAttribute('opacity', this.o.toFixed(2)); } };
-    // nine toys in two rows; the back row peeks out between the front ones
-    const keys = shuffle(Object.keys(STK)).slice(0, 9);
-    [[156, 262], [208, 262], [260, 262], [312, 262], [130, 296], [182, 296], [234, 296], [286, 296], [338, 296]].forEach(([x, y], j) => {
-      const el = svgEl('g', { class: 'ctoy' }); el.innerHTML = `<g transform="translate(-39 -39) scale(.78)" filter="url(#stk)">${STK[keys[j]][1]}</g>`;
-      const t = { k: keys[j], x: x + Math.random() * 8 - 4, y, r: Math.random() * 26 - 13, s: 1, front: j > 3, el,
-        draw() { this.el.setAttribute('transform', `translate(${this.x.toFixed(1)} ${this.y.toFixed(1)}) rotate(${this.r.toFixed(1)}) scale(${this.s.toFixed(3)})`); } };
-      t.hy = t.y; t.draw(); P.pileL.appendChild(el); P.pile.push(t);
-    });
+    refillFlat(P);
     // big red button drops the claw
     P.btn.addEventListener('pointerdown', e => { e.preventDefault(); clawDrop(P); });
     P.btn.addEventListener('click', e => { if (e.detail === 0) clawDrop(P); }); // keyboard, switch access
     // arrows: hold to move, let go to stop
     root.querySelectorAll('.carr').forEach(b => {
       const d = +b.dataset.d;
-      b.addEventListener('pointerdown', e => { e.preventDefault(); audio(); P.hold = d; P.tx = null; P.moved = true; b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (x) {} });
-      const up = () => { if (P.hold === d) P.hold = 0; b.classList.remove('on'); };
+      let press;
+      b.addEventListener('pointerdown', e => {
+        if (P.phase !== 'move' || e.button !== 0 || press) return;
+        e.preventDefault(); audio(); press = { id: e.pointerId, time: performance.now() };
+        P.hold = d; P.tx = null; P.moved = true; b.classList.add('on');
+        try { b.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      const up = e => {
+        if (!press || press.id !== e.pointerId) return;
+        const tap = e.type === 'pointerup' && performance.now() - press.time < 170;
+        press = null;
+        if (P.hold === d) P.hold = 0;
+        b.classList.remove('on');
+        if (tap && P.phase === 'move') P.tx = clampX(P.x + d * 20);
+      };
       ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => b.addEventListener(t, up));
       b.addEventListener('click', e => { if (e.detail === 0 && P.phase === 'move') { P.tx = clampX(P.x + d * 34); P.moved = true; } });
     });
@@ -3032,6 +3306,16 @@ function startClaw(sp) {
   G.raf = requestAnimationFrame(clawLoop);
   later(() => G.cp.forEach(startTry), 500);
 }
+function refillFlat(P) {
+  const keys = shuffle(Object.keys(STK)).slice(0, 9);
+  [[156, 262], [208, 262], [260, 262], [312, 262], [130, 296], [182, 296], [234, 296], [286, 296], [338, 296]].forEach(([x, y], j) => {
+    const el = svgEl('g', { class: 'ctoy' });
+    el.innerHTML = `<g transform="translate(-39 -39) scale(.78)" filter="url(#stk)">${STK[keys[j]][1]}</g>`;
+    const toy = { k: keys[j], x: x + Math.random() * 8 - 4, y, hy: y, r: Math.random() * 26 - 13, s: 1, front: j > 3, el,
+      draw() { this.el.setAttribute('transform', `translate(${this.x.toFixed(1)} ${this.y.toFixed(1)}) rotate(${this.r.toFixed(1)}) scale(${this.s.toFixed(3)})`); } };
+    toy.draw(); P.pileL.appendChild(el); P.pile.push(toy);
+  });
+}
 function tw(o, to, ms, fn = easeIO) {
   return new Promise(res => { const from = {}; for (const k in to) from[k] = o[k]; G.tws.push({ o, from, to, ms: Math.max(1, ms), t0: performance.now(), fn, res }); });
 }
@@ -3052,6 +3336,7 @@ function clawLoop(now) {
     P.vx += (want - P.vx) * Math.min(1, dt * 10);
     P.x += P.vx * dt;
     if (P.x > C_MAX) { P.x = C_MAX; P.vx = 0; } else if (P.x < C_MIN) { P.x = C_MIN; P.vx = 0; }
+    if (G.practice) return;
     // the play timer: lights go out one by one, beeps for the last three seconds, then the claw drops by itself
     P.left -= dt;
     ledDraw(P, Math.max(0, Math.ceil(P.left / M.time * 10)));
@@ -3085,14 +3370,31 @@ function drawClaw(P, now) {
   P.cable.setAttribute('x1', P.x.toFixed(1)); P.cable.setAttribute('x2', (cx - s * 16).toFixed(1)); P.cable.setAttribute('y2', (cy - c * 16).toFixed(1));
   P.car.setAttribute('x', (P.x - 20).toFixed(1));
   P.armL.setAttribute('transform', `rotate(${op} -9 4)`); P.armR.setAttribute('transform', `rotate(${op} -9 4)`);
-  P.shadow.setAttribute('cx', cx.toFixed(1)); P.shadow.style.opacity = P.phase === 'move' || P.phase === 'coin' ? '' : '0';
+  P.shadow.setAttribute('cx', cx.toFixed(1));
+  P.shadow.style.opacity = P.phase === 'move' ? '.75' : '0';
+  const target = aimFlat(P, cx);
+  P.shadow.setAttribute('fill', target && Math.abs(target.x - cx) < C_TOL * .72 ? '#32b788' : '#e4b92f');
   if (P.held) { const t = P.held; t.x = cx + s * 57; t.y = cy + c * 57; t.r = -P.sw * 1.3 + Math.sin(now / 95) * P.wob; t.draw(); }
+}
+function aimFlat(P, x) {
+  let target = null, best = Infinity;
+  for (const toy of P.pile) {
+    const distance = Math.abs(toy.x - x) - (toy.front ? 3 : 0);
+    if (distance < best) { best = distance; target = toy; }
+  }
+  return target;
 }
 // one coin goes in: the coin in the bar spins away, a coin drops into the slot, the machine lights up
 async function startTry(P) {
   if (!G || G.mode !== 'claw' || G.over) return;
+  if (G.practice) {
+    if (!P.pile.length) refillFlat(P);
+    ledDraw(P, 10);
+    return readyClaw(P);
+  }
   const g = G, alive = () => G === g, M = CLAW[G.key];
   P.phase = 'coin'; P.root.classList.add('busy');
+  if (!P.prize) clawStatus(P, '동전이 들어가요');
   const slot = P.slots[C_TRIES - P.tries]; P.tries--; P.slot = slot;
   slot.classList.add('use');
   P.coin.y = 362; P.coin.o = 1; P.coin.sx = 1; P.coin.draw();
@@ -3101,7 +3403,7 @@ async function startTry(P) {
   await tw(P.coin, { sx: .1, o: 0 }, 150); if (!alive()) return;
   sfx.jingle(); P.svg.classList.add('flash'); later(() => P.svg.classList.remove('flash'), 700);
   P.left = M.time; P.beepAt = 0; P.moved = P.moved && P.tries < C_TRIES - 1; ledDraw(P, 10);
-  P.phase = 'move'; P.root.classList.remove('busy');
+  readyClaw(P);
 }
 // a toy that slipped: it tumbles down and lands back in the pile (or, if it was over the hole, in the prize chute)
 async function dropToy(P, alive) {
@@ -3126,6 +3428,7 @@ async function toChute(P, t, alive) {
   tw(t, { s: .55 }, 300, backOut);
   let res; const done = new Promise(r => res = r);
   P.prize = { t, slot: P.slot, res, done }; P.svg.classList.add('wait');
+  clawStatus(P, '아래 문에서 인형을 꺼내요!');
   const z = P.prize; later(() => { if (P.prize === z) takePrize(P); }, 3200);
   const first = !P.caught.length && !P.told;
   P.told = true;
@@ -3134,7 +3437,10 @@ async function toChute(P, t, alive) {
 function takePrize(P) {
   const z = P.prize; if (!z || !G) return;
   P.prize = null; P.svg.classList.remove('wait');
-  P.caught.push(z.t.k); z.slot.innerHTML = stickerSvg(z.t.k); z.slot.classList.add('on', 'pop');
+  clawStatus(P, P.phase === 'move' ? '집게를 옮기고 빨간 버튼!' : '인형을 꺼냈어요!');
+  P.caught.push(z.t.k);
+  if (z.slot) { z.slot.innerHTML = stickerSvg(z.t.k); z.slot.classList.add('on', 'pop'); }
+  else showCaught(P);
   sfx.found(); z.res();
   tw(z.t, { s: 1.1, y: 398 }, 240, backOut).then(() => z.t.el.remove());
 }
@@ -3142,10 +3448,10 @@ async function clawDrop(P) {
   if (!G || G.mode !== 'claw' || G.over || P.phase !== 'move') return;
   audio(); const g = G, alive = () => G === g, M = CLAW[G.key];
   P.phase = 'busy'; P.hold = 0; P.tx = null; P.vx = 0; P.root.classList.add('busy'); P.svg.classList.add('go'); ledDraw(P, 0); sfx.press();
+  if (!P.prize) clawStatus(P, '집게가 내려가요');
   await nap(260); if (!alive()) return;
   // the toy under the claw: the closest one (front row wins a near tie)
-  let hit = null, bd = Infinity;
-  P.pile.forEach(t => { const d = Math.abs(t.x - P.x) - (t.front ? 3 : 0); if (d < bd) { bd = d; hit = t; } });
+  let hit = aimFlat(P, P.x);
   const dx = hit ? Math.abs(hit.x - P.x) : Infinity, near = hit && dx < C_TOL * 2.1 ? hit : null;
   if (dx > C_TOL) hit = null;
   sfx.drop();
@@ -3157,6 +3463,7 @@ async function clawDrop(P) {
   await nap(220); if (!alive()) return;
   await tw(P, { open: 0 }, 340); if (!alive()) return;
   if (!hit) {
+    if (!P.prize) clawStatus(P, '인형 바로 위를 맞춰 봐요');
     sfx.empty(); await nap(200); if (!alive()) return;
     await tw(P, { y: C_TOP }, (P.y - C_TOP) * 6); if (!alive()) return;
     if (NP === 1) speak(['아까워요! 다시 해 봐요.', '음, 조금 옆이었어요!', '괜찮아요, 한 번 더!'][Math.random() * 3 | 0]);
@@ -3164,9 +3471,10 @@ async function clawDrop(P) {
   }
   // caught! edge grabs and the weaker fast machine wobble more and may let go on the way
   sfx.grab(); P.pile.splice(P.pile.indexOf(hit), 1); P.held = hit; P.heldL.appendChild(hit.el);
+  if (!P.prize) clawStatus(P, '인형을 들어 올려요');
   const qd = dx / C_TOL, keep = Math.random() < M.grip * (1 - .55 * qd * qd), stage = keep ? '' : ['lift', 'top', 'top', 'carry', 'carry'][Math.random() * 5 | 0];
   P.wob = 2 + qd * 7 + (keep ? 0 : 3);
-  const up = P.y - C_TOP, oops = () => { sfx.miss(); if (NP === 1) speak(['앗, 떨어졌어요!', '아이고, 미끄러졌어요!', '앗, 아까워요!'][Math.random() * 3 | 0]); };
+  const up = P.y - C_TOP, oops = () => { if (!P.prize) clawStatus(P, '앗, 인형이 미끄러졌어요'); sfx.miss(); if (NP === 1) speak('앗, 인형이 미끄러졌어요!'); };
   let won = false;
   if (stage === 'lift') {
     await tw(P, { y: P.y - up * .5 }, up * .5 * 8); if (!alive()) return;
@@ -3198,7 +3506,7 @@ async function afterTry(P, alive) {
   tw(P, { open: 1 }, 240);
   if (P.y > C_TOP + 1) { await tw(P, { y: C_TOP }, (P.y - C_TOP) * 6); if (!alive()) return; }
   if (Math.abs(P.x - C_MIN) > 1 && (P.x < C_MIN || P.tries > 0)) { await tw(P, { x: C_MIN }, Math.abs(P.x - C_MIN) * 6); if (!alive()) return; }
-  if (!P.tries || !P.pile.length) {
+  if (!G.practice && (!P.tries || !P.pile.length)) {
     if (P.prize) await P.prize.done;
     if (!alive()) return;
     P.phase = 'done'; P.root.classList.add('done');
@@ -3389,11 +3697,12 @@ function build3(P, mk) {
   sc.add(box3(body, 7.2, 2.4, 4.8, 0, -1.2, 0));
   sc.add(box3(deep, 7.3, .22, 4.9, 0, -.02, 0));
   [-1, 1].forEach(sx => [-1, 1].forEach(sz => sc.add(box3(body, .3, 5.7, .3, sx * 3.3, 2.85, sz * 2.25))));
-  sc.add(box3(body, 7.2, 1.1, 4.8, 0, 6.15, 0));
-  sc.add(box3(whiteM, 6.2, .75, .1, 0, 6.15, 2.42));
+  P.roof = new T3.Group(); sc.add(P.roof);
+  P.roof.add(box3(body, 7.2, 1.1, 4.8, 0, 6.15, 0));
+  P.roof.add(box3(whiteM, 6.2, .75, .1, 0, 6.15, 2.42));
   // LED strip under the roof, glowing down into the box
-  sc.add(box3(new T3.MeshBasicMaterial({ color: '#fffbe8' }), 6.0, .06, .12, 0, 5.56, 1.9));
-  P.bulbs = Array.from({ length: 9 }, (_, i) => { const b = new T3.Mesh(SPH3, new T3.MeshBasicMaterial({ color: RBS[i % 6] })); b.scale.setScalar(.15); b.position.set(-2.6 + i * .65, 6.15, 2.5); sc.add(b); b.userData.c = new T3.Color(RBS[i % 6]); return b; });
+  P.roof.add(box3(new T3.MeshBasicMaterial({ color: '#fffbe8' }), 6.0, .06, .12, 0, 5.56, 1.9));
+  P.bulbs = Array.from({ length: 9 }, (_, i) => { const b = new T3.Mesh(SPH3, new T3.MeshBasicMaterial({ color: RBS[i % 6] })); b.scale.setScalar(.15); b.position.set(-2.6 + i * .65, 6.15, 2.5); P.roof.add(b); b.userData.c = new T3.Color(RBS[i % 6]); return b; });
   const wall = new T3.Mesh(new T3.PlaneGeometry(6.6, 5.4), new T3.MeshStandardMaterial({ map: dotsTex('#fff4fa', M.c + '55'), roughness: .9 })); wall.material.map.repeat.set(5, 4); wall.position.set(0, 2.7, -2.06); wall.receiveShadow = true; sc.add(wall);
   const floorM = m3('#ffc2da', { roughness: .9 });
   const f1 = new T3.Mesh(new T3.PlaneGeometry(4.8, 4.15), floorM); f1.rotation.x = -Math.PI / 2; f1.position.set(.75, .0, .025); f1.receiveShadow = true; sc.add(f1);
@@ -3412,6 +3721,9 @@ function build3(P, mk) {
   P.cart = box3(m3('#6d7699', { metalness: .6, roughness: .35 }), .55, .3, .55, 0, RAIL3 - .08, 0, true); sc.add(P.cart);
   P.cable = new T3.Mesh(new T3.CylinderGeometry(.03, .03, 1, 8), m3('#4a5280', { metalness: .5, roughness: .4 })); sc.add(P.cable);
   const cl = claw3(); P.clawG = cl.g; P.arms = cl.arms; sc.add(cl.g);
+  P.guide = new T3.Mesh(new T3.TorusGeometry(.42, .028, 8, 30),
+    new T3.MeshBasicMaterial({ color: '#ffd24c', transparent: true, opacity: .9, depthWrite: false }));
+  P.guide.rotation.x = -Math.PI / 2; P.guide.visible = false; sc.add(P.guide);
   sc.add(box3(navy, 1.5, 1.25, .08, -2.3, -1.25, 2.42));
   P.doorHit = box3(new T3.MeshBasicMaterial({ visible: false }), 1.7, 1.45, .6, -2.3, -1.25, 2.6); sc.add(P.doorHit);
   P.flap = new T3.Mesh(new T3.PlaneGeometry(1.3, .95), new T3.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0, transparent: true, opacity: .22, depthWrite: false })); P.flap.position.set(-2.3, -.82, 2.75); P.flap.geometry.translate(0, -.475, 0); sc.add(P.flap);
@@ -3521,9 +3833,17 @@ function fit3(P) {
   cam3(P, 0);
 }
 function cam3(P, now) {
-  const c = P.cam, d = P.dist * (1 - P.zoom * .07), sh = P.shake > .01 ? P.shake : 0, j = () => (Math.random() - .5) * sh * .12;
+  const want = P.overhead ? 1 : 0;
+  P.view += (want - P.view) * .16;
+  if (Math.abs(want - P.view) < .01) P.view = want;
+  const v = P.view, front = 1 - v;
+  const c = P.cam, d = P.dist * (1 - P.zoom * .07 * front);
+  const sh = P.shake > .01 ? P.shake * front : 0, j = () => (Math.random() - .5) * sh * .12;
   P.camX += ((P.x || 0) * .1 - P.camX) * .06;
-  c.position.set(P.camX * 1.6 + j(), 1.9 + d * .4 + j(), 1.2 + d * .92); c.lookAt(P.camX, 1.95 - P.zoom * .25, .3); c.updateProjectionMatrix();
+  P.roof.visible = v < .18;
+  c.position.set(P.camX * 1.6 * front + j(), 1.9 + d * (.4 * front + .78 * v) + j(), 1.2 + d * (.92 * front + .26 * v));
+  c.lookAt(P.camX * front, (1.95 - P.zoom * .25) * front + .55 * v, .3 * front);
+  c.updateProjectionMatrix();
   P.shake *= .88;
 }
 const prizeName = b => b.kind === 'snack' ? SNACK[b.k][0] : b.kind === 'giant' ? '왕 곰돌이' : FR[b.k][0];
@@ -3534,16 +3854,16 @@ function startClaw3(mk) {
   stopGame();
   if (!MACH[mk]) mk = 'plush';
   NP = twoPlayers() ? 2 : 1;
-  const ta = S.cmode === 'time';
+  const ta = S.cmode === 'time', practice = S.cmode === 'practice';
   if (!SPH3) { SPH3 = new T3.SphereGeometry(1, 22, 16); CAP3 = new T3.CapsuleGeometry(.065, .5, 6, 10); }
-  G = { mode: 'claw', d3: true, key: mk, ta, over: false, tick: 0, beat: 0, players: [], cp: [], tws: [], raf: 0, last: 0, icon: ICON3, endAt: 0, warned: false, beepAt: 0, seed: Math.random() * 2147483647 | 0 };
+  G = { mode: 'claw', d3: true, key: mk, ta, practice, over: false, tick: 0, beat: 0, players: [], cp: [], tws: [], raf: 0, last: 0, icon: ICON3, endAt: 0, warned: false, beepAt: 0, seed: Math.random() * 2147483647 | 0 };
   G.off = () => G.cp.forEach(P => { if (P.mo) try { P.mo.g.gain.value = 0; P.mo.o.stop(); } catch (e) {} try { P.ren.dispose(); P.ren.forceContextLoss(); } catch (e) {} });
   const game = $('#game'); game.innerHTML = '';
-  const hud = ta ? `<div class="ctime"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="8.5" fill="#fff" stroke="#ff6a3d" stroke-width="2.6"/><path d="M12 13.5V9M12 13.5l3 2" stroke="#243064" stroke-width="2.2" stroke-linecap="round"/><rect x="9.5" y="1.5" width="5" height="3" rx="1.2" fill="#ff6a3d"/></svg><div class="ctbar"><i></i></div><b class="ccount">0</b></div>`
+  const hud = practice ? practiceHud : ta ? `<div class="ctime"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="8.5" fill="#fff" stroke="#ff6a3d" stroke-width="2.6"/><path d="M12 13.5V9M12 13.5l3 2" stroke="#243064" stroke-width="2.2" stroke-linecap="round"/><rect x="9.5" y="1.5" width="5" height="3" rx="1.2" fill="#ff6a3d"/></svg><div class="ctbar"><i></i></div><b class="ccount">0</b></div>`
     : `<div class="pairs cslots">${`<span class="pr coin">${COIN}</span>`.repeat(C_TRIES)}</div>`;
   const body = o => `<div class="bar">${o ? tagHtml(o) : HOME_BTN()}<div class="prog">${hud}</div><span class="spacer"></span></div>
     <div class="cwrap"><div class="cin3">
-      <div class="cstage"></div>
+      <div class="cstage"><p class="chint" role="status">준비 중</p><button type="button" class="cview" aria-pressed="false">위에서 보기</button><button type="button" class="cprize" hidden>선물 꺼내기</button></div>
       <div class="cpad3"><button class="carr" data-dx="0" data-dz="-1" aria-label="안쪽으로">${ARR4(-90)}</button><button class="carr" data-dx="-1" data-dz="0" aria-label="왼쪽">${ARR4(180)}</button><span class="cknob"></span><button class="carr" data-dx="1" data-dz="0" aria-label="오른쪽">${ARR4(0)}</button><button class="carr" data-dx="0" data-dz="1" aria-label="앞으로">${ARR4(90)}</button></div>
       <button class="cbtn" aria-label="뽑기"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 8v24M13 22l11 11 11-11" stroke="#fff" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 41h20" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></button>
     </div></div><div class="result" hidden></div>`;
@@ -3558,43 +3878,97 @@ function startClaw3(mk) {
   }
   showGame();
   G.cp = roots.map((root, i) => {
-    const P = { i, root, label: NP === 2 ? P2[i].label : '', x: HOME3.x, z: HOME3.z, y: TOP3, cx: HOME3.x, cy: TOP3, cz: HOME3.z, open: 1, phase: 'wait', tries: ta ? 999 : C_TRIES, caught: [], held: null, prizes: [], bodies: [], grabbing: null,
+    const P = { i, root, label: NP === 2 ? P2[i].label : '', x: HOME3.x, z: HOME3.z, y: TOP3, cx: HOME3.x, cy: TOP3, cz: HOME3.z, open: 1, phase: 'wait', tries: C_TRIES, caught: [], held: null, prizes: [], bodies: [], grabbing: null,
       vx: 0, vz: 0, px: HOME3.x, pz: HOME3.z, py: TOP3, pvx: 0, pvz: 0, ax: 0, aax: 0, az: 0, aaz: 0, wob: 0, hx: 0, hz: 0, tx: null, tz: null, drag: null, left: 0, beepAt: 0, nLed: -1, moved: false, hinted: false,
-      zoom: 0, shake: 0, camX: 0, dist: 14, tick: 0, edge: false, acc: 0,
-      slots: [...root.querySelectorAll('.cslots .pr')], btn: root.querySelector('.cbtn'), stage: root.querySelector('.cstage'), tbar: root.querySelector('.ctbar i'), cnt: root.querySelector('.ccount') };
+      zoom: 0, shake: 0, camX: 0, dist: 14, overhead: false, view: 0, tick: 0, edge: false, acc: 0,
+      slots: [...root.querySelectorAll('.cslots .pr')], btn: root.querySelector('.cbtn'), stage: root.querySelector('.cstage'), hint: root.querySelector('.chint'),
+      collect: root.querySelector('.cprize'), tbar: root.querySelector('.ctbar i'), cnt: root.querySelector('.ccount') };
     P.ren = new T3.WebGLRenderer({ antialias: true, alpha: true }); P.ren.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); P.ren.shadowMap.enabled = true; P.ren.shadowMap.type = T3.PCFSoftShadowMap;
     P.stage.appendChild(P.ren.domElement); P.svg = P.ren.domElement;
     build3(P, mk); fill3(P, mk, G.seed);
     P.cam = new T3.PerspectiveCamera(34, 1, .5, 60); fit3(P);
     P.btn.addEventListener('pointerdown', e => { e.preventDefault(); drop3(P, true); });
     P.btn.addEventListener('click', e => { if (e.detail === 0) drop3(P, true); });
+    P.collect.addEventListener('click', () => { audio(); take3(P); });
+    const viewButton = root.querySelector('.cview');
+    viewButton.addEventListener('click', () => {
+      P.overhead = !P.overhead;
+      viewButton.setAttribute('aria-pressed', String(P.overhead));
+      if (window.ModuData?.reducedMotion() || matchMedia('(prefers-reduced-motion: reduce)').matches) P.view = Number(P.overhead);
+      sfx.tap();
+    });
     root.querySelectorAll('.carr').forEach(b => {
       const dx = +b.dataset.dx, dz = +b.dataset.dz;
-      b.addEventListener('pointerdown', e => { e.preventDefault(); audio(); buzz(8, true); if (dx) P.hx = dx; if (dz) P.hz = dz; P.tx = P.tz = null; P.moved = true; b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (x) {} });
-      const up = () => { if (dx && P.hx === dx) P.hx = 0; if (dz && P.hz === dz) P.hz = 0; b.classList.remove('on'); };
+      let press = null;
+      const nudge = () => { setTarget3(P, (P.tx ?? P.x) + dx * .35, (P.tz ?? P.z) + dz * .35); P.moved = true; };
+      b.addEventListener('pointerdown', e => {
+        if (P.phase !== 'move' || e.button !== 0 || press) return;
+        e.preventDefault(); audio(); buzz(8, true);
+        press = { id: e.pointerId, time: performance.now() };
+        if (dx) P.hx = dx; if (dz) P.hz = dz;
+        P.tx = P.tz = null; P.moved = true; b.classList.add('on');
+        try { b.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      const up = e => {
+        if (!press || press.id !== e.pointerId) return;
+        const tap = e.type === 'pointerup' && performance.now() - press.time < 170;
+        press = null;
+        if (dx && P.hx === dx) P.hx = 0; if (dz && P.hz === dz) P.hz = 0;
+        b.classList.remove('on');
+        if (tap && P.phase === 'move') nudge();
+      };
       ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => b.addEventListener(t, up));
-      b.addEventListener('click', e => { if (e.detail === 0 && P.phase === 'move') { P.tx = P.x + dx * .5; P.tz = P.z + dz * .5; P.moved = true; } });
+      b.addEventListener('click', e => { if (e.detail === 0 && P.phase === 'move') nudge(); });
     });
     const ray = new T3.Raycaster(), plane = new T3.Plane(new T3.Vector3(0, 1, 0), -.9), v = new T3.Vector2(), hitP = new T3.Vector3();
     const cast = e => { const r = P.svg.getBoundingClientRect(); v.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(v, P.cam); };
-    const steer = () => { if (ray.ray.intersectPlane(plane, hitP)) { P.tx = hitP.x; P.tz = hitP.z; } };
+    const steer = () => { if (ray.ray.intersectPlane(plane, hitP)) setTarget3(P, hitP.x, hitP.z); };
     P.svg.addEventListener('pointerdown', e => {
       e.preventDefault(); audio(); cast(e);
       if (ray.intersectObject(P.doorHit).length) { buzz(15, true); return take3(P); }
-      if (P.phase === 'move') { P.drag = e.pointerId; P.moved = true; steer(); try { P.svg.setPointerCapture(e.pointerId); } catch (x) {} }
+      if (P.phase !== 'move' || e.button !== 0 || P.drag) return;
+      P.drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      P.moved = true;
+      const prizes = new Map(P.bodies.map(prize => [prize.g, prize]));
+      let object = ray.intersectObjects([...prizes.keys()], true)[0]?.object;
+      while (object && !prizes.has(object)) object = object.parent;
+      const prize = prizes.get(object);
+      if (prize) setTarget3(P, prize.px, prize.pz); else steer();
+      try { P.svg.setPointerCapture(e.pointerId); } catch (err) {}
     });
-    P.svg.addEventListener('pointermove', e => { if (P.drag !== e.pointerId || P.phase !== 'move') return; cast(e); steer(); });
-    ['pointerup', 'pointercancel'].forEach(t => P.svg.addEventListener(t, e => { if (P.drag === e.pointerId) P.drag = null; }));
+    P.svg.addEventListener('pointermove', e => {
+      const drag = P.drag;
+      if (drag?.id !== e.pointerId || P.phase !== 'move') return;
+      if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return;
+      drag.moved = true; cast(e); steer();
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => P.svg.addEventListener(t, e => { if (P.drag?.id === e.pointerId) P.drag = null; }));
     P.svg.style.touchAction = 'none';
     led3(P, 0); draw3(P, 0);
     return P;
   });
   G.ro = new ResizeObserver(() => G && G.cp && G.cp.forEach(fit3)); G.cp.forEach(P => G.ro.observe(P.stage));
   keepAwake();
-  speak(MACH[mk].talk + (ta ? ' 타임 어택! 1분 동안 많이 뽑아요.' : ' 화살표로 집게를 옮기고, 빨간 버튼!') + (NP === 2 ? ' 누가 더 많이 뽑을까?' : ''));
+  const instruction = practice ? ' 연습! 천천히 집게를 옮겨 봐요.' : ta ? ' 타임 어택! 1분 동안 많이 뽑아요.' : ' 화살표로 집게를 옮기고, 빨간 버튼!';
+  speak(MACH[mk].talk + instruction + (NP === 2 && !practice ? ' 누가 더 많이 뽑을까?' : ''));
   G.tick = setInterval(clawTune, 180);
   G.raf = requestAnimationFrame(loop3);
   later(() => { if (ta) { G.endAt = performance.now() + TA_S * 1000; sfx.jingle(); buzz([20, 60, 20]); } G.cp.forEach(try3); }, ta ? 1600 : 500);
+}
+function setTarget3(P, x, z) {
+  P.tx = Math.max(X3[0], Math.min(X3[1], x));
+  P.tz = Math.max(Z3[0], Math.min(Z3[1], z));
+}
+function aim3(P, x, z, tipY = -Infinity) {
+  let target = null, best = -Infinity;
+  for (const b of P.bodies) {
+    if (b.held || tipY >= b.py + b.gy) continue;
+    const distance = Math.hypot(b.px - x, b.pz - z);
+    if (distance >= b.gr) continue;
+    const off = distance / b.gr, score = b.py + b.top + (1 - off) * .3;
+    if (score > best) { best = score; target = { item: b, off }; }
+  }
+  return target;
 }
 function led3(P, n) {
   if (n === P.nLed) return; P.nLed = n;
@@ -3611,14 +3985,19 @@ function hud3(now) {
 function loop3(now) {
   if (!G || G.mode !== 'claw' || !G.d3) return;
   if (G.pausedAt) { G.raf = requestAnimationFrame(loop3); return; }
-  const dt = Math.min(50, G.last ? now - G.last : 16) / 1000; G.last = now;
+  const dt = Math.max(1, Math.min(50, G.last ? now - G.last : 16)) / 1000; G.last = now;
   hud3(now);
   G.cp.forEach(P => {
     if (P.phase !== 'move') return;
     let wx = P.hx * SPEED3, wz = P.hz * SPEED3;
     if (!P.hx && !P.hz && P.tx != null) {
       const dx = P.tx - P.x, dz = P.tz - P.z, d = Math.hypot(dx, dz);
-      if (d < .03 && Math.hypot(P.vx, P.vz) < .3) P.tx = P.tz = null; else { const sp = Math.min(SPEED3, d * 4); wx = dx / d * sp; wz = dz / d * sp; }
+      if (d < .03) {
+        if (Math.hypot(P.vx, P.vz) < .3) P.tx = P.tz = null;
+      } else {
+        const sp = Math.min(SPEED3, d * 4);
+        wx = dx / d * sp; wz = dz / d * sp;
+      }
     }
     const k = Math.min(1, dt * 9); P.vx += (wx - P.vx) * k; P.vz += (wz - P.vz) * k;
     P.x += P.vx * dt; P.z += P.vz * dt;
@@ -3626,10 +4005,9 @@ function loop3(now) {
     if (P.x < X3[0] || P.x > X3[1]) { P.x = Math.max(X3[0], Math.min(X3[1], P.x)); P.vx = 0; edge = true; }
     if (P.z < Z3[0] || P.z > Z3[1]) { P.z = Math.max(Z3[0], Math.min(Z3[1], P.z)); P.vz = 0; edge = true; }
     if (edge && !P.edge && (P.hx || P.hz)) { buzz(30); sfx.bump(); P.shake = .5; } P.edge = edge;
-    if (P.tx != null) { P.tx = Math.max(X3[0], Math.min(X3[1], P.tx)); P.tz = Math.max(Z3[0], Math.min(Z3[1], P.tz)); }
     // a little motor "ratchet" in the hand while the claw travels
     const sp = Math.hypot(P.vx, P.vz); if (sp > .4) { P.tick -= dt; if (P.tick <= 0) { P.tick = .12; buzz(5); } } else P.tick = 0;
-    if (!G.ta) {
+    if (!G.ta && !G.practice) {
       P.left -= dt;
       led3(P, Math.max(0, Math.ceil(P.left / TRY_S * 10)));
       const s = Math.ceil(P.left);
@@ -3650,9 +4028,10 @@ function loop3(now) {
     const vx = (P.x - P.px) / dt, vz = (P.z - P.pz) / dt, vy = (P.y - P.py) / dt;
     const accx = Math.max(-40, Math.min(40, (vx - P.pvx) / dt)), accz = Math.max(-40, Math.min(40, (vz - P.pvz) / dt));
     P.px = P.x; P.pz = P.z; P.py = P.y; P.pvx = vx; P.pvz = vz; P.acc = Math.hypot(accx, accz);
-    const wob = P.held ? 1.25 : 1; // a prize hanging under the claw makes it swing heavier
-    P.aax += (-30 * P.ax - 2.2 * P.aax - accx * .11 * wob) * dt; P.ax = Math.max(-.32, Math.min(.32, P.ax + P.aax * dt));
-    P.aaz += (-30 * P.az - 2.2 * P.aaz - accz * .11 * wob) * dt; P.az = Math.max(-.32, Math.min(.32, P.az + P.aaz * dt));
+    const length = Math.max(.9, RAIL3 - P.y), spring = 24 / length, force = (P.held ? .15 : .12) / length;
+    P.aax += (-spring * P.ax - 4 * P.aax - accx * force) * dt; P.ax = Math.max(-.32, Math.min(.32, P.ax + P.aax * dt));
+    P.aaz += (-spring * P.az - 4 * P.aaz - accz * force) * dt; P.az = Math.max(-.32, Math.min(.32, P.az + P.aaz * dt));
+    if (P.held && wearsGrip3(P.hold, P.acc, vy, dt)) release3(P, true);
     motor(P, Math.min(1, (Math.hypot(vx, vz) + Math.abs(vy) * .8) / 2));
     draw3(P, now);
     const n = Math.max(1, Math.round(dt * 120)); for (let i = 0; i < n; i++) phys3(P, dt / n);
@@ -3670,6 +4049,12 @@ function draw3(P, now) {
   const top = new T3.Vector3(P.x, RAIL3 - .2, P.z), bot = new T3.Vector3(P.cx, P.cy + .3, P.cz), mid = top.clone().add(bot).multiplyScalar(.5), len = top.distanceTo(bot);
   P.cable.position.copy(mid); P.cable.scale.set(1, Math.max(.01, len), 1); P.cable.quaternion.setFromUnitVectors(new T3.Vector3(0, 1, 0), top.sub(bot).normalize());
   const op = OPA(P.open); P.arms.forEach(a => { a.rotation.z = op; });
+  P.guide.visible = P.phase === 'move';
+  if (P.guide.visible) {
+    const target = aim3(P, P.cx, P.cz);
+    P.guide.position.set(P.cx, target ? target.item.py + target.item.top + .09 : .06, P.cz);
+    P.guide.material.color.set(target && target.off < .72 ? '#36bd88' : '#ffd24c');
+  }
   if (P.held) { // the prize hangs where the fingers hold it, swinging with the claw
     const b = P.held, o = P.hold, sx = Math.sin(P.ax), sz = Math.sin(P.az);
     b.ox = b.px; b.oy = b.py; b.oz = b.pz;
@@ -3682,9 +4067,17 @@ function draw3(P, now) {
 }
 async function try3(P) {
   if (!G || G.mode !== 'claw' || G.over) return;
-  if (G.ta) { if (G.timeUp) return end3(P); P.phase = 'move'; P.root.classList.remove('busy'); return; }
+  if (G.ta || G.practice) {
+    if (G.timeUp) return end3(P);
+    if (G.practice) {
+      if (!P.bodies.length) fill3(P, G.key, G.seed + P.caught.length + 1);
+      led3(P, 10);
+    }
+    return readyClaw(P);
+  }
   const g = G, alive = () => G === g;
   P.phase = 'coin'; P.root.classList.add('busy');
+  if (!P.prizes.length) clawStatus(P, '동전이 들어가요');
   const slot = P.slots[C_TRIES - P.tries]; P.tries--; P.slot = slot;
   slot.classList.add('use');
   const c = { y: -.3, z: 2.6, s: 1, draw() { P.coin3.position.set(-.85, this.y, this.z); P.coin3.scale.set(this.s, 1, this.s); } };
@@ -3695,7 +4088,7 @@ async function try3(P) {
   P.coin3.visible = false;
   sfx.jingle(); P.svg.classList.add('flash'); later(() => P.svg.classList.remove('flash'), 700);
   P.left = TRY_S; P.beepAt = 0; P.moved = P.moved && P.tries < C_TRIES - 1; led3(P, 10);
-  P.phase = 'move'; P.root.classList.remove('busy');
+  readyClaw(P);
 }
 // something dropped through the hole: thunk, the flap swings, it waits behind the door
 function prize3(P, b) {
@@ -3708,6 +4101,8 @@ function prize3(P, b) {
   b.q.setFromEuler(new T3.Euler(-.15, 0, .1)); b.held = true;
   const o = { s: .2, draw() { b.g.position.set(-2.3 + P.prizes.indexOf(z) * .25, -1.25 - (b.kind === 'plush' || b.kind === 'giant' ? .55 : 0) + (b.kind === 'plush' ? b.r * .35 : b.kind === 'giant' ? .12 : 0), 2.5); b.g.quaternion.copy(b.q); b.g.scale.setScalar(this.s); } };
   const z = { b, slot: P.slot, o }; P.prizes.push(z);
+  P.collect.hidden = false;
+  clawStatus(P, '아래에서 선물을 꺼내요!');
   tw(o, { s: sc }, 320, backOut);
   P.caughtNow = true;
   const name = prizeName(b), first = !P.caught.length && !P.told; P.told = true;
@@ -3717,78 +4112,86 @@ function prize3(P, b) {
 function take3(P, which) {
   const z = which || P.prizes[0]; if (!z || !G) return;
   P.prizes.splice(P.prizes.indexOf(z), 1);
+  P.collect.hidden = P.prizes.length === 0;
+  if (P.collect.hidden) clawStatus(P, P.phase === 'move' ? '집게를 옮기고 빨간 버튼!' : '선물을 꺼냈어요!');
   const b = z.b, key = (b.kind === 'snack' ? 'snack:' : b.kind === 'giant' ? 'giant:' : 'fr:') + b.k;
   P.caught.push(key);
-  if (G.ta) { if (P.cnt) { P.cnt.textContent = P.caught.length; P.cnt.classList.remove('pop'); void P.cnt.offsetWidth; P.cnt.classList.add('pop'); } }
+  if (P.cnt) showCaught(P);
   else if (z.slot) { z.slot.innerHTML = ICON3(key); z.slot.classList.add('on', 'pop'); }
   sfx.found(); buzz([15, 30, 25]); P.svg.classList.add('flash'); later(() => P.svg.classList.remove('flash'), 600);
   if (b.kind === 'capsule') { const t = b.model.userData.top; tw(t.rotation, { x: -1.6 }, 260, backOut); speak(`${FR[b.k][0]}${josa(FR[b.k][0], '이', '가')} 나왔어요!`); }
   if (b.kind === 'giant') { sfx.win(); confetti(); }
   tw(z.o, { s: z.o.s * 1.4 }, 260, backOut).then(() => tw(z.o, { s: .01 }, 200)).then(() => P.scene.remove(b.g));
 }
+function wearsGrip3(hold, acceleration, vy, dt) {
+  const pull = hold.load + Math.min(acceleration, 18) * .018 + Math.abs(vy) * .025;
+  hold.slip = Math.max(0, hold.slip + (pull - hold.strength) * dt);
+  return hold.slip > .23;
+}
+function release3(P, slipped = false) {
+  const prize = P.held;
+  if (!prize) return;
+  prize.held = false;
+  P.held = null;
+  P.grabbing = prize;
+  later(() => { if (P.grabbing === prize) P.grabbing = null; }, 700);
+  if (slipped) {
+    P.open = Math.max(P.open, .45);
+    if (!P.prizes.length) clawStatus(P, '앗, 선물이 미끄러졌어요');
+    sfx.miss(); buzz(45);
+  }
+}
 async function drop3(P, tap) {
   if (!G || G.mode !== 'claw' || !G.d3 || G.over || P.phase !== 'move') return;
   audio(); const g = G, alive = () => G === g, M = MACH[G.key];
   P.phase = 'busy'; P.hx = P.hz = 0; P.tx = P.tz = null; P.vx = P.vz = 0; P.root.classList.add('busy'); P.svg.classList.add('go'); if (!G.ta) led3(P, 0); sfx.press(); buzz(25, tap);
+  if (!P.prizes.length) clawStatus(P, '집게가 내려가요');
   P.caughtNow = false;
   await nap(240); if (!alive()) return;
   // the claw drops until its hub meets whatever is under it
   let stop = .98;
   P.bodies.forEach(b => { const d = Math.hypot(b.px - P.x, b.pz - P.z), rr = b.r + .12; if (d < rr) stop = Math.max(stop, b.py + b.top * Math.sqrt(1 - (d / rr) ** 2) + .3); });
   // the prize right under the claw is not shoved aside by the fingers on the way down
-  let nb = null, nd = Infinity; P.bodies.forEach(b => { const d = Math.hypot(b.px - P.x, b.pz - P.z); if (d < b.gr && d < nd) { nd = d; nb = b; } }); P.grabbing = nb;
+  P.grabbing = aim3(P, P.x, P.z)?.item || null;
   sfx.drop(); P.zoom = 0; tw(P, { zoom: 1 }, 600);
-  await tw(P, { y: stop }, Math.max(200, (P.y - stop) * 420), k => k); if (!alive()) return;
+  stop = Math.min(TOP3, stop);
+  await tw(P, { y: stop }, Math.max(200, (P.y - stop) * 420), easeIO); if (!alive()) return;
   sfx.bump(); buzz(30); P.shake = .6;
   await nap(200); if (!alive()) return;
   // the fingers close around the nearest prize low enough between them
-  const tipY = P.cy - 1.0;
-  let hit = null, bd = Infinity;
-  P.bodies.forEach(b => { const d = Math.hypot(b.px - P.cx, b.pz - P.cz); if (d < b.gr && tipY < b.py + b.gy && d < bd) { bd = d; hit = b; } });
+  const target = aim3(P, P.cx, P.cz, P.cy - 1.0);
+  const hit = target?.item;
   let close = 0;
   if (hit) { const want = Math.max(.08, Math.min(.42, hit.r * .7)); let lo = 0, hi = 1; for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; if (tipR(m) < want) lo = m; else hi = m; } close = lo; P.grabbing = hit; }
   await tw(P, { open: close }, 420); if (!alive()) return;
   sfx.grab(); buzz(hit ? [12, 40, 18] : 10);
-  let keep = 0;
   if (hit) {
-    const off = bd / hit.gr, power = .9 + Math.random() * .2;
-    keep = Math.max(.02, Math.min(.96, M.grip * power * (1 - .65 * off * off)));
+    const { off } = target;
+    const extra = hit.kind === 'giant' ? .17 : hit.kind === 'capsule' ? .07 : 0;
     P.held = hit; hit.held = true; P.grabbing = null;
     const e = new T3.Euler().setFromQuaternion(hit.q);
-    P.hold = { x: (hit.px - P.cx) * .7, z: (hit.pz - P.cz) * .7, d: P.cy - hit.py, rx: e.x * .4, ry: e.y, rz: e.z * .4 };
+    P.hold = { x: (hit.px - P.cx) * .7, z: (hit.pz - P.cz) * .7, d: P.cy - hit.py, rx: e.x * .4, ry: e.y, rz: e.z * .4,
+      slip: 0, strength: M.grip * (.94 - .45 * off), load: .27 + extra + .26 * off };
     P.wob = .04 + off * .1;
-  } else P.grabbing = null;
-  // whether, and where, this grab gives way: while lifting, at the jolt on top, or on the way to the hole
-  const fails = hit && Math.random() > keep, when = fails ? ['lift', 'top', 'top', 'carry', 'carry'][Math.random() * 5 | 0] : '';
-  const let3 = b => { b.held = false; P.held = null; P.grabbing = b; later(() => { if (P.grabbing === b) P.grabbing = null; }, 1500); }; // the fingers spread wide: the prize falls free
-  const giveWay = () => { if (!P.held) return; let3(P.held); P.open = Math.max(P.open, .4); sfx.miss(); buzz(45); };
+    if (!P.prizes.length) clawStatus(P, '선물을 들어 올려요');
+  } else {
+    P.grabbing = null;
+    if (!P.prizes.length) clawStatus(P, '선물 바로 위를 맞춰 봐요');
+  }
   P.zoom = 1; tw(P, { zoom: 0 }, 900);
-  if (when === 'lift') {
-    const f = .25 + Math.random() * .6;
-    await tw(P, { y: P.y + (TOP3 - P.y) * f }, (TOP3 - P.y) * f * 480); if (!alive()) return;
-    giveWay();
-  }
   if (P.y < TOP3 - .01) { await tw(P, { y: TOP3 }, (TOP3 - P.y) * 480); if (!alive()) return; }
-  sfx.bump(); buzz(35); P.aax += (Math.random() - .5) * 2.4; P.aaz += .9; P.shake = .4; // the jolt at the top
-  await nap(380); if (!alive()) return;
-  if (when === 'top') giveWay();
-  const d0 = Math.hypot(P.x - HOME3.x, P.z - HOME3.z);
-  if (when === 'carry') {
-    const f = .2 + Math.random() * .7, to = { x: P.x + (HOME3.x - P.x) * f, z: P.z + (HOME3.z - P.z) * f };
-    await tw(P, to, d0 * f * 380 + 150); if (!alive()) return;
-    giveWay();
-  }
+  sfx.bump(); buzz(35); P.aaz += .65; P.shake = .3;
+  await nap(320); if (!alive()) return;
   const d1 = Math.hypot(P.x - HOME3.x, P.z - HOME3.z);
+  if (P.held && !P.prizes.length) clawStatus(P, '출구 쪽으로 옮겨요');
   if (d1 > .02) { await tw(P, { x: HOME3.x, z: HOME3.z }, d1 * 380 + 150); if (!alive()) return; }
-  await nap(200); if (!alive()) return;
-  if (P.held) let3(P.held);
+  await nap(320); if (!alive()) return;
+  release3(P);
   await tw(P, { open: 1 }, 260); if (!alive()) return;
   await nap(900); if (!alive()) return; // give a falling prize time to drop through
   P.svg.classList.remove('go');
   if (!P.caughtNow && NP === 1) speak(hit ? ['앗, 떨어졌어요!', '아이고, 미끄러졌어요!', '아까워요! 거의 다 왔는데!'][Math.random() * 3 | 0] : ['아까워요! 다시 해 봐요.', '음, 조금 옆이었어요!', '괜찮아요, 한 번 더!'][Math.random() * 3 | 0]);
-  if (G.ta && G.timeUp) return end3(P);
-  if (!G.ta && (!P.tries || !P.bodies.length)) return end3(P);
-  if (G.ta && !P.bodies.length) return end3(P);
+  if (!G.practice && (G.timeUp || !P.bodies.length || (!G.ta && !P.tries))) return end3(P);
   await nap(150); if (!alive()) return;
   try3(P);
 }
@@ -3839,13 +4242,20 @@ function machPick(mk) {
     ${inside}<rect x="26" y="86" width="22" height="20" rx="5" fill="#3b4270"/><circle cx="80" cy="96" r="8" fill="#ff3d5e"/></svg>`;
 }
 function renderClawPick() {
-  $('#clawMode').hidden = !HAS3D; // the flat fallback machine has one machine and coins only
-  if (!HAS3D) GAMES.claw.talk = '인형뽑기! 기계를 눌러요.';
+  $('#clawMode [data-cmode="time"]').hidden = !HAS3D;
+  const mode = !HAS3D && S.cmode === 'time' ? 'coin' : S.cmode;
+  $('#clawModeHint').hidden = mode !== 'practice';
   $('#clawRow').innerHTML = Object.keys(MACH).filter(mk => HAS3D || mk === 'plush').map(mk => { const b = S.best['claw:' + mk + ':t']; return `<button class="opt" data-claw="${mk}">${machPick(mk)}<span class="lbl">${MACH[mk].name}${S.cmode === 'time' && b ? `<span class="cap best">최고 ${b}개</span>` : ''}</span></button>`; }).join('');
-  document.querySelectorAll('#clawMode .opt').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cmode === S.cmode)));
+  document.querySelectorAll('#clawMode .opt').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cmode === mode)));
 }
 $('#clawRow').addEventListener('click', e => { const b = e.target.closest('[data-claw]'); if (b) { sfx.tap(); play('claw', b.dataset.claw); } });
-$('#clawMode').addEventListener('click', e => { const b = e.target.closest('[data-cmode]'); if (!b) return; S.cmode = b.dataset.cmode; save(); renderClawPick(); sfx.tap(); speak(S.cmode === 'time' ? '타임 어택! 1분 동안 몇 개나 뽑을까?' : '동전 다섯 개로 뽑아요!'); });
+$('#clawMode').addEventListener('click', e => {
+  const option = e.target.closest('[data-cmode]');
+  if (!option || option.hidden) return;
+  S.cmode = option.dataset.cmode; save(); renderClawPick(); sfx.tap();
+  const talk = { practice: '시간 제한 없이 마음껏 뽑아요!', coin: '동전 다섯 개로 뽑아요!', time: '타임 어택! 1분 동안 몇 개나 뽑을까?' };
+  speak(talk[S.cmode]);
+});
 
 /* ---------- sticker book ---------- */
 $('#book [data-act="home"]').innerHTML = ICON.home;

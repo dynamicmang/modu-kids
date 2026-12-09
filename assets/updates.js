@@ -1,6 +1,7 @@
 (() => {
   'use strict';
-  const RELEASE = '2026.12.04.1';
+  const RELEASE = '2026.12.09.7';
+  const APPLY_LABEL = '업데이트 적용';
   const $ = id => document.getElementById(id);
   let registration, applying = false, applyTimer;
   const status = text => { if ($('update-status')) $('update-status').textContent = text; };
@@ -16,7 +17,7 @@
   function showReady() {
     if (!registration?.waiting) return false;
     $('update-note').hidden = false;
-    status('새 버전이 준비됐어요. 첫 화면의 ‘새 버전으로 시작’을 눌러 주세요.');
+    status(`새 버전이 준비됐어요. 첫 화면의 ‘${APPLY_LABEL}’을 눌러 주세요.`);
     return true;
   }
   function follow(worker) {
@@ -50,17 +51,17 @@
     $('apply-update').addEventListener('click', async () => {
       if (applying) return;
       if (!reg.waiting) { $('update-note').hidden = true; await check(); return; }
-      applying = true; $('apply-update').disabled = true; $('apply-update').textContent = '새 버전 적용 중…';
+      applying = true; $('apply-update').disabled = true; $('apply-update').textContent = '업데이트 중…';
       try {
         const result = await message(reg.waiting, 'APPLY_UPDATE');
         if (!result.accepted) throw new Error(result.playing ? '다른 창에 열린 놀이를 닫은 뒤 다시 눌러 주세요.' : '확인을 마치지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.');
         if (!applying) return;
         applyTimer = setTimeout(() => {
-          applying = false; $('apply-update').disabled = false; $('apply-update').textContent = '새 버전으로 시작';
+          applying = false; $('apply-update').disabled = false; $('apply-update').textContent = APPLY_LABEL;
           $('update-message').textContent = '확인을 마치지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.';
         }, 12000);
       } catch (error) {
-        applying = false; $('apply-update').disabled = false; $('apply-update').textContent = '새 버전으로 시작';
+        applying = false; $('apply-update').disabled = false; $('apply-update').textContent = APPLY_LABEL;
         $('update-message').textContent = error.message || '확인을 마치지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.';
       }
     });

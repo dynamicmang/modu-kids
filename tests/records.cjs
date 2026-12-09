@@ -3,7 +3,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const source = fs.readFileSync(path.join(__dirname, '../assets/data.js'), 'utf8');
-function load(initial = {}, pathname = '/modu-kids/index.html') {
+function load(initial = {}) {
   const entries = new Map(Object.entries(initial));
   let failKey = null;
   const localStorage = {
@@ -16,7 +16,7 @@ function load(initial = {}, pathname = '/modu-kids/index.html') {
   let canceled = 0;
   window.speechSynthesis = { cancel: () => canceled++ };
   const document = { documentElement: { dataset: {} } };
-  vm.runInNewContext(source, { window, document, localStorage, location: { pathname }, CustomEvent, setTimeout, clearTimeout });
+  vm.runInNewContext(source, { window, document, localStorage, CustomEvent, setTimeout, clearTimeout });
   return { api: window.ModuData, entries, window, document, failOnce: key => { failKey = key; }, canceled: () => canceled };
 }
 const raw = value => JSON.stringify(value);
@@ -60,7 +60,4 @@ a.api.setSetting('effects', false); assert.equal(a.api.allowed('music'), true);
 a.api.setSetting('reducedMotion', true); assert.equal(a.document.documentElement.dataset.moduReducedMotion, 'true');
 assert.throws(() => a.api.setSetting('__proto__', false));
 const c = load({ 'modu-kids:settings': '{invalid' }); assert.equal(c.api.allowed('voice'), true);
-const d = load({}, '/modu-kids/yogijogi/yogijogi.html');
-assert.equal(d.api.recent().name, '요기조기');
-const e = load({ 'modu-kids:recent': raw('https://malicious.example') }); assert.equal(e.api.recent(), null);
-console.log('PASS records: bitmap/text round trip, per-project keys, validation without mutation, quota rollback, preferences, recent game whitelist.');
+console.log('PASS records: bitmap/text round trip, per-project keys, validation without mutation, quota rollback, preferences.');

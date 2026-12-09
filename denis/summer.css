@@ -1,0 +1,157 @@
+:root {
+  color-scheme: light;
+  --ink: #183851;
+  --muted: #415c6e;
+  --paper: #fffdf6;
+  font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: linear-gradient(#eaf9fa, #fff7e6);
+  color: var(--ink);
+}
+button, a, canvas { touch-action: manipulation; }
+button, textarea { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, a:focus-visible, textarea:focus-visible {
+  outline: 3px solid #1d64a7;
+  outline-offset: 4px;
+}
+.summer {
+  max-width: 850px;
+  min-height: 100svh;
+  margin: auto;
+  padding: max(18px, var(--modu-safe-top)) max(16px, var(--modu-safe-right))
+    max(24px, var(--modu-safe-bottom)) max(16px, var(--modu-safe-left));
+}
+.summer-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+}
+.summer-header h1 {
+  margin: 0;
+  font-size: clamp(2.6rem, 8vw, 4rem);
+  line-height: 1.08;
+  letter-spacing: -.06em;
+}
+.summer-header p, .control-hint {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+  word-break: keep-all;
+}
+.play, .idea {
+  border: 2px solid #badbde;
+  border-radius: 24px;
+  background: var(--paper);
+}
+.play { box-shadow: 0 5px 0 #d5e6e2; }
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  padding: 12px 16px;
+}
+.hud p { margin: 0; }
+.hud .shark-count { margin-left: auto; }
+.game-status { color: #24516d; font-weight: 750; }
+.shark-count {
+  flex-shrink: 0;
+  padding: 3px 9px;
+  border-radius: 12px;
+  background: #e2f5f2;
+  font-size: .88rem;
+}
+#sea {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 7 / 4;
+  background: #b5ecfb;
+}
+.controls { padding: 12px 16px; text-align: center; }
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+}
+.action {
+  min-width: 128px;
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 2px solid #b9822d;
+  border-radius: 14px;
+  background: #ffda78;
+  color: var(--ink);
+  font-size: 1.18rem;
+  font-weight: 750;
+  box-shadow: 0 3px 0 #e8b957;
+}
+.action:active { transform: translateY(2px); box-shadow: 0 1px 0 #e8b957; }
+.control-hint { font-size: .875rem; }
+.keyboard-hint { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .control-hint { display: none; }
+  .keyboard-hint { display: block; }
+}
+.idea {
+  margin-top: 20px;
+  padding: 18px 18px 8px;
+}
+.idea h2 { margin: 0 0 10px; font-size: 1.2rem; }
+.idea label { display: block; margin-bottom: 10px; color: var(--muted); line-height: 1.5; word-break: keep-all; }
+.idea textarea {
+  display: block;
+  width: 100%;
+  min-height: 80px;
+  padding: 12px;
+  border: 1px solid #92bdc8;
+  border-radius: 10px;
+  color: var(--ink);
+  resize: vertical;
+}
+.idea-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 10px; }
+.idea-actions p { margin: 0; color: var(--muted); }
+
+@media (orientation: portrait) {
+  #sea { aspect-ratio: 3 / 2; }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  #sea { aspect-ratio: 5 / 4; }
+}
+@media (max-width: 420px) {
+  .hud { padding: 10px 12px; font-size: .9rem; }
+  .controls { padding-inline: 10px; }
+}
+@media (orientation: landscape) and (max-height: 530px) {
+  .summer {
+    max-width: min(850px, max(320px, calc((100svh - 172px) * 2 + 32px)));
+    padding-block: max(8px, var(--modu-safe-top)) max(14px, var(--modu-safe-bottom));
+  }
+  .summer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-bottom: 8px;
+  }
+  .summer-header h1 { font-size: 1.75rem; }
+  .summer-header p { font-size: .875rem; }
+  #sea { aspect-ratio: 2; }
+  .hud { padding-block: 6px; }
+  .controls { padding-block: 6px 8px; }
+  .buttons { margin-bottom: 4px; }
+  .action { min-height: 44px; padding-block: 5px; }
+  .control-hint { line-height: 1.25; }
+}

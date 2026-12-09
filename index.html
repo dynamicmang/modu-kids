@@ -5,7 +5,7 @@
   <script src="./assets/data.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#edf6ff">
-  <meta name="description" content="만들고, 발견하고, 배우는 우리 아이의 작은 놀이터. 반짝반짝 트리, 요기조기, 글자 놀이터를 만나 보세요.">
+  <meta name="description" content="만들고, 발견하고, 배우는 우리 아이의 작은 놀이터. 반짝반짝 트리, 요기조기, 글자 놀이터, Denis의 게임을 만나 보세요.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="모두키즈">
@@ -27,7 +27,7 @@
         <span>모두<span class="brand-kids">키즈</span></span>
       </a>
       <button class="guide-button" id="guide-open" type="button" aria-haspopup="dialog">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M9 10h6m-3-3v6m-2 5h4"/></svg>
         홈 화면에 추가
       </button>
     </header>
@@ -36,18 +36,15 @@
       <section class="welcome" aria-labelledby="welcome-title">
         <div class="hello"><span aria-hidden="true">✦</span> 우리들의 작은 놀이터</div>
         <h1 id="welcome-title">오늘은 어떤 <span>놀이</span>를 할까?</h1>
-        <p>만들고, 발견하고, 배우는 즐거움.<br class="mobile-break"> 마음에 드는 놀이를 골라 봐!</p>
+        <p>만들고, 발견하고, 배우는 즐거움. 마음에 드는 놀이를 골라 봐!</p>
         <svg class="welcome-doodle" viewBox="0 0 100 100" aria-hidden="true"><path d="m50 8 8 27 28-5-20 21 19 22-28-7-9 27-8-28-28 5 21-20-20-22 28 8Z" fill="#ffd363"/><path d="M39 46v4m18-4v4m-17 9q8 8 16 0" stroke="#735128" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
       </section>
 
       <section class="update-note" id="update-note" aria-labelledby="update-heading" hidden>
-        <div><h2 id="update-heading">새로운 모두키즈가 준비됐어요</h2><p id="update-message" role="status">놀이를 시작하기 전에 새 버전을 적용할 수 있어요.</p></div>
-        <button class="primary-action" id="apply-update" type="button">새 버전으로 시작</button>
+        <div><h2 id="update-heading">모두키즈 업데이트</h2><p id="update-message" role="status">새 기능과 수정 사항을 적용할 수 있어요.</p></div>
+        <button class="primary-action" id="apply-update" type="button">업데이트 적용</button>
       </section>
-      <section class="recent-play" id="recent-play" aria-label="최근에 한 놀이" hidden>
-        <p>최근에 한 놀이</p><a id="recent-link" href="#games"><span id="recent-name"></span><span>다시 놀기</span></a>
-      </section>
-      <section class="games" id="games" aria-label="놀이 고르기">
+      <section class="games" id="games" aria-label="놀이 고르기" tabindex="-1">
         <a class="game-card tree-card" href="./xmas-tree/xmas-tree.html">
           <div class="art tree-art">
             <span class="category">상상 쑥쑥 · 만들기</span>
@@ -97,9 +94,14 @@
           </div>
           <div class="card-copy"><h2>글자 놀이터</h2><p>가나다부터 ABC까지, <br>듣고 맞히고 따라 써 봐!</p><span class="play-label">글자랑 놀기 <span aria-hidden="true">✦</span></span></div>
         </a>
+
+        <a class="game-card denis-card" id="denis-link" href="./denis/index.html">
+          <div class="art denis-art" aria-hidden="true"><span>🎮</span></div>
+          <div class="card-copy"><h2>Denis</h2><p>Denis가 상상한 게임</p><span class="play-label">게임 고르기 <span aria-hidden="true">→</span></span></div>
+        </a>
       </section>
 
-      <aside class="little-note"><span aria-hidden="true">☀</span><p>조금씩, 천천히. <strong>오늘도 신나게 놀면 충분해!</strong></p></aside>
+      <p class="little-note">조금씩 천천히, 오늘도 신나게 놀면 충분해!</p>
     </main>
 
     <footer class="site-footer"><span>작은 호기심이 자라는 곳, 모두키즈</span><button id="parent-open" type="button" aria-haspopup="dialog">보호자 메뉴</button></footer>
@@ -136,9 +138,9 @@
       </section>
       <section aria-labelledby="version-title"><h3 id="version-title">업데이트</h3><p id="app-version"></p><button id="check-update" class="secondary-action" type="button">업데이트 확인</button><p id="update-status" class="guide-note" role="status"></p></section>
       <details class="more-help"><summary>설치·오프라인·기록 안내</summary>
-      <section><h3>한 주소로 세 가지 놀이</h3><p>놀이를 마치면 각 게임의 ‘놀이 선택’ 버튼으로 돌아올 수 있어요. 요기조기에서는 게임 안의 처음으로 버튼으로 나온 뒤 선택해 주세요.</p></section>
-      <section><h3>인터넷이 없어도</h3><p>첫 화면 아래 ‘오프라인 놀이 준비 완료’ 표시가 나온 뒤에는 세 게임을 인터넷 없이도 열 수 있어요. 웹 글꼴은 기본 글꼴로 보일 수 있고, 글자 읽기 음성은 기기에 설치된 음성과 브라우저에 따라 인터넷 연결이 필요할 수 있어요. 기기에서 저장 공간을 정리하면 다시 준비해야 할 수 있어요.</p></section>
-      <section><h3>새로운 놀이 내용 받기</h3><p>첫 화면에서 새 버전 안내가 보이면 ‘새 버전으로 시작’을 눌러 주세요. 이 메뉴의 ‘업데이트 확인’으로도 확인할 수 있어요. 놀이 중인 화면은 자동으로 새로고침하지 않아요.</p></section>
+      <section><h3>한 주소로 여러 가지 놀이</h3><p>놀이를 마치면 각 게임의 ‘놀이 선택’ 버튼으로 돌아올 수 있어요. 요기조기에서는 게임 안의 처음으로 버튼으로 나온 뒤 선택해 주세요. ‘여름’에서는 ‘Denis 메뉴’로 돌아올 수 있어요.</p></section>
+      <section><h3>인터넷이 없어도</h3><p>첫 화면 아래 ‘오프라인 놀이 준비 완료’ 표시가 나온 뒤에는 저장된 게임을 인터넷 없이도 열 수 있어요. 웹 글꼴은 기본 글꼴로 보일 수 있고, 글자 읽기 음성은 기기에 설치된 음성과 브라우저에 따라 인터넷 연결이 필요할 수 있어요. 기기에서 저장 공간을 정리하면 다시 준비해야 할 수 있어요.</p></section>
+      <section><h3>새로운 놀이 내용 받기</h3><p>첫 화면에서 새 버전 안내가 보이면 ‘업데이트 적용’을 눌러 주세요. 이 메뉴의 ‘업데이트 확인’으로도 확인할 수 있어요. 놀이 중인 화면은 자동으로 새로고침하지 않아요.</p></section>
       <section><h3>놀이 기록</h3><p>게임 기록은 지금 사용하는 기기와 브라우저에 저장돼요. 다른 기기나 설치된 앱으로 자동 이전·동기화되지는 않아요.</p></section>
       </details>
     </div>

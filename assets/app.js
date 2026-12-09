@@ -1,6 +1,11 @@
 (() => {
   'use strict';
   const appRoot = new URL('../', document.currentScript.src);
+  const denisLink = document.getElementById('denis-link');
+  if (denisLink && location.hash === '#denis') {
+    location.replace(denisLink.href);
+    return;
+  }
   // Scope the shared responsive rules without changing each standalone game's markup.
   const game = document.getElementById('treeName') ? 'tree'
     : document.getElementById('set-con') ? 'language'
@@ -79,7 +84,7 @@
     });
     await navigator.serviceWorker.ready;
     refreshStatus();
-    if (!game) window.ModuUpdates?.setup(registration);
+    if (document.getElementById('check-update')) window.ModuUpdates?.setup(registration);
     // Check on each visit; never interrupt a game with an automatic page reload.
     registration.update().catch(() => {});
   })().catch(() => {

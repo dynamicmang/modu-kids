@@ -10,12 +10,6 @@
     try { data.setSetting(input.dataset.setting, input.checked); $('settings-status').textContent = '저장했어요. 모든 놀이에 적용돼요.'; }
     catch { syncSettings(); $('settings-status').textContent = '설정을 저장하지 못했어요. 기기의 저장 공간과 브라우저 설정을 확인해 주세요.'; }
   });
-  const recent = data.recent();
-  if (recent) {
-    $('recent-name').textContent = recent.name;
-    $('recent-link').href = './' + recent.path;
-    $('recent-play').hidden = false;
-  }
   let pending = null;
   let reading = 0;
   function cancelRestore() {

@@ -1,8 +1,40 @@
 /* Kept in normal document flow so no game controls are covered. */
-body .modu-home{display:inline-flex;align-items:center;justify-content:center;gap:7px;align-self:flex-start;width:max-content;max-width:100%;min-height:44px;box-sizing:border-box;padding:8px 13px;border:1.5px solid #cbdbea;border-radius:14px;background:#fff;color:#30466d;text-decoration:none;font-family:'Jua','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:16px;line-height:1.3;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-body .modu-home svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-body .modu-home:focus-visible{outline:3px solid #3d7bff;outline-offset:3px}
-body .modu-home:active{transform:translateY(2px)}
+body :is(.modu-home,.modu-quiet) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: 650 16px/1.3 'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+body .modu-home { align-self: flex-start; width: max-content; }
+body .modu-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  font: 650 18px/1 system-ui,sans-serif;
+}
+body :is(.modu-home,.modu-quiet):focus-visible { outline: 3px solid #3d7bff; outline-offset: 3px; }
+body :is(.modu-home,.modu-quiet):active { transform: translateY(2px); }
+.modu-page-heading {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+  margin-bottom: 18px;
+}
 
 /* Installed apps expose the notch and home indicator through viewport-fit=cover. */
 :root{

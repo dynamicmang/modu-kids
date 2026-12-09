@@ -28,6 +28,7 @@ const flush = () => new Promise(resolve => setTimeout(resolve, 20));
   elements['apply-update'].click(); await flush();
   assert.equal(reloads, 0); assert.match(elements['update-message'].textContent, /다른 창/);
   assert.equal(elements['apply-update'].disabled, false, 'blocked updates can be retried');
+  assert.equal(elements['apply-update'].textContent, '업데이트 적용');
   deny = false; elements['apply-update'].click(); await flush();
   assert.equal(elements['apply-update'].disabled, true);
   sw.dispatchEvent(new Event('controllerchange')); assert.equal(reloads, 1);
