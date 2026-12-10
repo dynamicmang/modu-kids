@@ -499,12 +499,12 @@ button.fic.on{border-color:var(--sun)}
 .color-card-meta,.color-card-foot{display:flex;justify-content:space-between;gap:4px;min-width:0}
 .color-card-meta{align-items:center;min-height:23px;padding-inline:3px;color:var(--color-type)}
 .color-kind{display:inline-flex;align-items:center;gap:4px;font-size:clamp(11px,3.3vw,14px);font-weight:800;white-space:nowrap}
-.color-length{font-size:clamp(10px,2.9vw,13px);font-weight:700;white-space:nowrap}
+#colorList [data-color-kind="mural"] .color-thumb svg{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
 .color-card-foot{align-items:center;min-height:2.3em;padding-inline:3px;font:400 clamp(16px,4.4vw,23px)/1.14 var(--display)}
 .color-card-name{min-width:0;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
 #colorList .color-card .play{width:27px;height:27px;flex:none}
 #colorList .color-card .play svg{width:15px;height:15px}
-@media (max-width:360px){.color-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:460px){.color-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 .mural-space{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;justify-content:center;container-type:size;--mural-control:44px}
 .pstage.mural-stage{display:block;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:16px}
 @supports (height:1cqh){.pstage.mural-stage{flex:none;height:max(0px,min(75cqw,calc(100cqh - var(--mural-control) - 7px)))}}
@@ -543,7 +543,7 @@ button.fic.on{border-color:var(--sun)}
 .paint{flex:1;min-height:0;display:grid;gap:12px;padding-block:10px 12px;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);grid-template-areas:"main a"}
 @media (orientation:portrait){
   .paint{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"main" "a"}
-  .paint.mural .ptools{max-height:min(390px,calc(var(--vh) * .51))}
+  .paint.mural .ptools{max-height:min(400px,calc(var(--vh) * .51))}
 }
 @media (orientation:landscape){.paint.one .ptools{width:clamp(220px,32vw,330px)}.ptools{align-self:center;max-height:100%}}
 .pmain{grid-area:main;display:flex;flex-direction:column;min-height:0;min-width:0;container:painting / inline-size}
@@ -585,7 +585,12 @@ button.fic.on{border-color:var(--sun)}
 .opts .ob{flex:0 1 auto;height:auto;aspect-ratio:1;min-width:30px}
 .opts.stamp-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));justify-items:center}
 .stamp-options .ob{max-width:100%;width:44px}
-.sticker-tip{margin:0;text-align:center;color:var(--soft);font-size:13px}
+.sticker-tip{margin:4px 0 0;text-align:center;color:var(--soft);font-size:13px;line-height:1.25}
+.opt-slot{display:grid}
+.opt-slot>*{grid-area:1/1;align-self:center;min-width:0}
+.opt-slot>.off{visibility:hidden}
+@media (max-height:720px){.sticker-tip{display:none}} /* the same hint is spoken when the sticker tool is picked */
+.sw:disabled{opacity:.28;cursor:default}
 .mix-preview{display:flex;align-items:center;justify-content:center;gap:5px;width:100%}
 .mix-preview span{width:26px;aspect-ratio:1;border:2px solid #d3d9f1;border-radius:50%;background:#f5f7ff}
 .mix-preview output{width:32px;aspect-ratio:1;border:2px solid #fff;box-shadow:0 0 0 2px #d3d9f1;border-radius:50%;background:#f5f7ff}
@@ -626,12 +631,16 @@ button.fic.on{border-color:var(--sun)}
 .artist-choices button[aria-pressed="true"]{border-color:#4766a2;background:#e5edff}
 .artist-choices button[aria-pressed="true"]::after{content:"";position:absolute;top:2px;right:2px;width:11px;height:11px;border-radius:50%;background:#355386 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m3 6 2 2 4-4' fill='none' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/cover}
 .artist-choices button:disabled{opacity:.45;cursor:default}
-.paint-preview .preview-save{margin-left:auto;min-height:44px;padding:6px 11px;font-size:16px;white-space:nowrap}
-.paint-preview .preview-save svg{width:19px;height:19px}
+.preview-buttons{display:flex;gap:7px;margin-left:auto}
+.paint-preview .preview-save,.paint-preview .preview-replay{min-height:44px;padding:6px 11px;font-size:16px;white-space:nowrap}
+.paint-preview .preview-save svg,.paint-preview .preview-replay svg{width:19px;height:19px}
+.preview-replay .replay-dot{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#ff6a3d}
+.preview-replay .replay-dot svg{width:12px;height:12px;margin-left:2px}
+.preview-replay:disabled{opacity:.55;cursor:default}
 @media (max-width:400px){
   .paint-preview{padding:10px 12px 12px}
   .paint-preview .paint-preview-tools{gap:7px;justify-content:center}
-  .paint-preview .preview-save{margin-left:0}
+  .preview-buttons{margin-left:0}
   #artistPicker h3{text-align:center}
   .artist-choices{justify-content:center}
 }
@@ -641,7 +650,7 @@ button.fic.on{border-color:var(--sun)}
   .paint-preview:not(.is-mural) .paint-preview-art svg{width:min(100%,calc(max(100px,var(--vh) - 96px) * var(--preview-ratio)))}
   .paint-preview.is-mural .paint-preview-art svg{width:min(100%,calc(max(60px,var(--vh) - 180px) * var(--preview-ratio)))}
   .paint-preview .paint-preview-tools{justify-content:center}
-  .paint-preview .preview-save{margin-left:0}
+  .preview-buttons{margin-left:0}
   #artistPicker h3{text-align:center}
   .artist-choices{justify-content:center}
 }
@@ -656,7 +665,8 @@ button.fic.on{border-color:var(--sun)}
 @media (max-height:360px){.ptools{padding:7px;gap:4px}.tb{height:40px}.tb svg{width:26px;height:26px}.opts{min-height:36px}.ob{width:36px;height:36px}.pal{grid-template-columns:repeat(auto-fill,minmax(32px,1fr));gap:4px}}
 /* phone on its side: a slightly wider panel so every paint stays a full finger-size (44px+) */
 @media (max-height:500px) and (orientation:landscape){
-  .paint.one .ptools{width:clamp(256px,34vw,330px)}
+  .paint.one .ptools{width:clamp(256px,34vw,330px);align-self:start}
+  .opt-slot>.off,.sticker-tip{display:none}
   .pal{grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px}
 }
 @media (min-width:700px) and (min-height:700px){
@@ -754,9 +764,9 @@ button.fic.on{border-color:var(--sun)}
       <div id="colorSec" hidden>
         <div class="color-filters" id="colorFilters" role="group" aria-label="그림 고르기">
           <button type="button" data-pages="all" aria-pressed="true">모두</button>
-          <button type="button" data-pages="large" aria-pressed="false">큰 칸</button>
-          <button type="button" data-pages="detail" aria-pressed="false">작은 칸</button>
-          <button type="button" data-pages="mural" aria-pressed="false">이어 그리기</button>
+          <button type="button" data-pages="large" aria-pressed="false">쉬운 그림</button>
+          <button type="button" data-pages="detail" aria-pressed="false">자세한 그림</button>
+          <button type="button" data-pages="mural" aria-pressed="false">긴 그림</button>
         </div>
         <div class="scenes" id="colorList"></div>
       </div>
@@ -826,7 +836,7 @@ button.fic.on{border-color:var(--sun)}
         <h3 id="artistTitle">그린 사람</h3>
         <div class="artist-choices" role="group" aria-label="그린 사람 표시 고르기"></div>
       </section>
-      <button class="btn primary preview-save" id="paintPreviewSave" type="button"></button>
+      <div class="preview-buttons"><button class="btn preview-replay" id="paintPreviewReplay" type="button"></button><button class="btn primary preview-save" id="paintPreviewSave" type="button"></button></div>
     </div>
   </div>
 </dialog>
@@ -1702,6 +1712,7 @@ S.players = +S.players === 2 ? 2 : 1;
 S.sound = S.sound !== false && S.sound !== 'false';
 S.pace = S.pace === 'timed' ? 'timed' : 'relax';
 S.cmode = ['practice', 'time'].includes(S.cmode) ? S.cmode : 'coin';
+S.paintPortrait = S.paintPortrait === true; // "세로로 계속" once is enough on this device
 S.best = Object.fromEntries(Object.entries(S.best && typeof S.best === 'object' ? S.best : {}).map(([k, v]) => [k, +v]).filter(([k, v]) => v > 0));
 S.stickers = Object.fromEntries(Object.entries(S.stickers && typeof S.stickers === 'object' ? S.stickers : {}).map(([k, n]) => [k, Math.floor(+n) || 0]).filter(([k, n]) => n > 0));
 const save = () => { try { localStorage.setItem('yogijogi', JSON.stringify(S)); } catch (e) {} };
@@ -3591,6 +3602,7 @@ const TICON = {
   save: '<svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8.5 6.5 10 4h4l1.5 2.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>'
 };
 $('#paintPreviewSave').innerHTML = TICON.save + '사진 저장';
+$('#paintPreviewReplay').innerHTML = `<span class="replay-dot" aria-hidden="true">${ICON.play}</span>다시 보기`;
 const TOOLS = [['brush', '붓'], ['fill', '채우기'], ['stamp', '스티커'], ['splash', '물감 팡팡'], ['mix', '색 섞기'], ['eraser', '지우개']];
 const IDEA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9a5 5 0 1 1 9 3c-1 1.5-2 2-2 4h-4c0-2-1-2.5-2-4a5 5 0 0 1-1-3Z" fill="#ffdf69" stroke="#243064" stroke-width="1.8"/><path d="M10 19h4m-3 2h2M3 9H1m21 0h-2M6 4 4 2m14 2 2-2" fill="none" stroke="#243064" stroke-width="1.7" stroke-linecap="round"/></svg>';
 const IDEA_CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
@@ -3601,10 +3613,12 @@ const SURPRISE = '<svg viewBox="0 0 28 28" aria-hidden="true"><rect x="4" y="4" 
 function panelHtml(i) {
   return `<div class="ptools" data-p="${i}">
     <div class="tools">${TOOLS.map(([t, n]) => `<button class="tb" type="button" data-t="${t}" aria-label="${n}">${TICON[t]}</button>`).join('')}<button class="tb" type="button" data-surprise aria-label="깜짝 색 고르기">${SURPRISE}</button><button class="tb undo" type="button" data-t="undo" aria-label="되돌리기">${TICON.undo}</button></div>
-    <div class="opts"></div>
-    <div class="mix-preview" hidden><span aria-hidden="true"></span><b aria-hidden="true">+</b><span aria-hidden="true"></span><b aria-hidden="true">=</b><output aria-label="섞은 색 미리보기"></output><button type="button" data-use-mix disabled>이 색 쓰기</button></div>
-    <p class="sticker-tip" hidden>톡 누르면 하나, 쭉 움직이면 줄줄이!</p>
-    <div class="pal"><button class="sw" type="button" data-mixed aria-label="내가 섞은 색" hidden></button>${PAINTS.map(v => `<button class="sw${SPECIAL[v] ? ' ' + v : ''}" type="button" data-v="${v}" style="--c:${SPECIAL[v] ? SPECIAL[v][1] : v}" aria-label="${paintName(v)}"></button>`).join('')}</div>
+    <div class="opt-slot">
+      <div class="opts"></div>
+      <div class="stamp-pick"><div class="opts stamp-options">${Object.keys(STAMPS).map(n => `<button class="ob" type="button" data-n="${n}" aria-label="${STAMP_NAMES[n]} 스티커"><svg viewBox="-24 -24 48 48" aria-hidden="true">${STAMPS[n]('var(--cur)')}</svg></button>`).join('')}</div><p class="sticker-tip">톡 누르면 하나, 쭉 움직이면 줄줄이!</p></div>
+      <div class="mix-preview"><span aria-hidden="true"></span><b aria-hidden="true">+</b><span aria-hidden="true"></span><b aria-hidden="true">=</b><output aria-label="섞은 색 미리보기"></output><button type="button" data-use-mix disabled>이 색 쓰기</button></div>
+    </div>
+    <div class="pal">${PAINTS.map(v => `<button class="sw${SPECIAL[v] ? ' ' + v : ''}" type="button" data-v="${v}" style="--c:${SPECIAL[v] ? SPECIAL[v][1] : v}" aria-label="${paintName(v)}"></button>`).join('')}<button class="sw" type="button" data-mixed aria-label="내가 섞은 색" hidden></button></div>
   </div>`;
 }
 function syncPanel(i) {
@@ -3621,24 +3635,24 @@ function syncPanel(i) {
     const cursor = TICON[T.tool].replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" ').replaceAll('var(--cur)', show);
     G.stage.style.setProperty('--paint-cursor', `url("data:image/svg+xml,${encodeURIComponent(cursor)}") ${PAINT_HOTSPOT[T.tool]}, crosshair`);
   }
-  el.querySelector('.sticker-tip').hidden = T.tool !== 'stamp';
   el.style.setProperty('--cur', show);
   el.querySelector('[data-surprise]').disabled = mixing;
   el.querySelectorAll('.tb[data-t]').forEach(b => b.dataset.t !== 'undo' && b.setAttribute('aria-pressed', String(b.dataset.t === T.tool)));
+  // every option set shares one slot of fixed height, and the palette keeps every swatch in place,
+  // so switching tools never moves the buttons under a finger or resizes the picture
   const mixed = el.querySelector('[data-mixed]');
-  mixed.hidden = !G.st.mix;
+  mixed.hidden = !G.st.mix; // it sits last, so showing it never moves the other paints
   mixed.dataset.v = G.st.mix || '';
   mixed.style.setProperty('--c', G.st.mix || '');
   el.querySelectorAll('.pal .sw[data-v]').forEach(b => {
     const color = b.dataset.v;
-    b.hidden = !color || (mixing && !solidPaint(color));
-    const selected = (b === mixed || color !== G.st.mix) && (mixing ? T.mixPicks.includes(color) : color === T.paint);
+    if (b !== mixed) b.disabled = mixing && !solidPaint(color);
+    const selected = !!color && (b === mixed || color !== G.st.mix) && (mixing ? T.mixPicks.includes(color) : T.tool !== 'eraser' && color === T.paint);
     b.setAttribute('aria-pressed', String(selected));
   });
-  const o = el.querySelector('.opts');
-  o.hidden = mixing;
-  const preview = el.querySelector('.mix-preview');
-  preview.hidden = !mixing;
+  const o = el.querySelector('.opts:not(.stamp-options)'), stamps = el.querySelector('.stamp-pick'), preview = el.querySelector('.mix-preview');
+  const slot = (part, on) => { part.classList.toggle('off', !on); part.inert = !on; };
+  slot(o, !mixing && T.tool !== 'stamp'); slot(stamps, !mixing && T.tool === 'stamp'); slot(preview, mixing);
   if (mixing) {
     const output = preview.querySelector('output'), result = T.mixPicks.length === 2 ? mixPaints(...T.mixPicks) : null;
     preview.querySelectorAll('span').forEach((slot, j) => { slot.style.backgroundColor = T.mixPicks[j] || ''; });
@@ -3647,13 +3661,9 @@ function syncPanel(i) {
     preview.querySelector('[data-use-mix]').disabled = !result;
     return;
   }
-  o.classList.toggle('stamp-options', T.tool === 'stamp');
   if (T.tool === 'fill') o.innerHTML = `<span class="sw curc${SPECIAL[T.paint] ? ' ' + T.paint : ''}" style="--c:${show}" aria-hidden="true"></span>`;
   else if (T.tool === 'stamp') {
-    if (!o.querySelector('[data-n]')) {
-      o.innerHTML = Object.keys(STAMPS).map(n => `<button class="ob" data-n="${n}" aria-label="${STAMP_NAMES[n]} 스티커"><svg viewBox="-24 -24 48 48" aria-hidden="true">${STAMPS[n]('var(--cur)')}</svg></button>`).join('');
-    }
-    for (const stamp of o.children) stamp.setAttribute('aria-pressed', String(stamp.dataset.n === T.stamp));
+    for (const stamp of stamps.querySelectorAll('[data-n]')) stamp.setAttribute('aria-pressed', String(stamp.dataset.n === T.stamp));
   } else {
     if (!o.querySelector('[data-z]')) {
       o.innerHTML = ['가늘게', '보통', '굵게'].map((name, z) => `<button class="ob" data-z="${z}" aria-label="${name}"><svg viewBox="-24 -24 48 48" aria-hidden="true"><circle r="${[4, 8, 14][z]}" stroke-width="2.5"/></svg></button>`).join('');
@@ -3796,7 +3806,7 @@ let markN = 0;
 function startColor(key) {
   stopGame();
   NP = 1; // a screen can't tell whose finger is whose, so coloring is solo
-  G = { mode: 'color', key, over: false, tick: 0, st: loadArt(key), ops: [], live: new Map(), allowPortrait: false,
+  G = { mode: 'color', key, over: false, tick: 0, st: loadArt(key), ops: [], live: new Map(), allowPortrait: S.paintPortrait,
     pl: [{ tool: 'brush', paint: '#ff4d4d', size: 2, stamp: 'star', mixBack: 'brush', mixPicks: [] }] };
   const page = PAGES[key], mural = !!page.sections;
   const game = $('#game'); game.innerHTML = '';
@@ -3807,7 +3817,7 @@ function startColor(key) {
       <p class="paint-current"><span class="paint-current-icon" aria-hidden="true"></span><span class="paint-current-label"></span></p>
       <button class="icon pclear" aria-label="모두 지우기">${TICON.clear}</button>
       <button class="btn primary pdone" type="button" data-act="paint-preview">${ICON.picture}<span>그림 보기</span></button></div>
-      ${mural ? `<div class="mural-space">${stage}<div class="mural-controls"><div class="mural-nav" role="group" aria-label="이어 그리기 도구">
+      ${mural ? `<div class="mural-space">${stage}<div class="mural-controls"><div class="mural-nav" role="group" aria-label="긴 그림 옮기기">
         <div class="mural-map">
           <input class="mural-scroll" type="range" min="0" max="1000" value="0" aria-label="그림 좌우로 옮기기" title="그림 지도를 누르거나 끌어서 옮겨요">
           <div class="mural-map-art" aria-hidden="true">${pageSvg(key, null, 'mini-', { artists: false }).replace('class="pz"', 'preserveAspectRatio="none" class="pz"')}<span class="mural-window"></span></div>
@@ -3828,7 +3838,7 @@ function startColor(key) {
     <div class="actions"><button type="button" data-act="pick">그림 다시 고르기</button><button type="button" data-stay-portrait>세로로 계속</button></div>
   </div>`;
   rotate.querySelector('[data-stay-portrait]').addEventListener('click', () => {
-    G.allowPortrait = true; sfx.tap(); syncPaintOrientation();
+    G.allowPortrait = true; S.paintPortrait = true; save(); sfx.tap(); syncPaintOrientation();
   });
   game.append(root, rotate);
   G.stage = root.querySelector('.pstage');
@@ -3850,8 +3860,14 @@ function startColor(key) {
   G.pl.forEach((_, i) => syncPanel(i));
   G.ro = new ResizeObserver(fitPaint); G.ro.observe(G.stage);
   if (mural) G.ro.observe(G.muralMap);
-  root.addEventListener('pointerdown', e => { const b = e.target.closest('.ptools button, .bar button'); if (b && !b.dataset.act && !b.disabled) { e.preventDefault(); G.pdBtn = b; colorClick(e); } });
-  root.addEventListener('click', e => { if (!G) return; const b = e.target.closest('button'); if (b && b === G.pdBtn && e.detail > 0) { G.pdBtn = null; return; } G.pdBtn = null; colorClick(e); }); // keyboard, VoiceOver, switch access
+  // buttons answer on touch-down; the click that follows that same press is skipped even if it lands on another button
+  // (a second finger resting on the picture must not clear the mark, or that press would count twice)
+  root.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.ptools button, .bar button'), took = !!(b && !b.dataset.act && !b.disabled);
+    if (took || e.isPrimary) G.pdTook = took;
+    if (took) { e.preventDefault(); colorClick(e); }
+  });
+  root.addEventListener('click', e => { if (!G) return; const took = G.pdTook; G.pdTook = false; if (took && e.detail > 0) return; colorClick(e); }); // keyboard, VoiceOver, switch access
   G.stage.addEventListener('pointerdown', colorDown);
   G.stage.addEventListener('pointermove', colorMove);
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => G.stage.addEventListener(t, colorUp));
@@ -4033,6 +4049,35 @@ paintPreview.addEventListener('close', () => {
   const focus = G.rotate.hidden ? G.root.querySelector('.pdone') : G.rotate.querySelector('h2');
   focus.focus({ preventScroll: true });
 });
+/* 다시 보기: the picture builds itself up again, fills first and then every mark in the order it was made */
+let replayRun = 0;
+function replayPaint() {
+  if (!paintPreview.open || G?.mode !== 'color' || !hasArt(G.st)) return;
+  const run = ++replayRun, key = G.key, st = G.st, button = $('#paintPreviewReplay');
+  const fills = Object.keys(st.f), steps = fills.length + st.s.length;
+  const frames = Math.min(steps, 60), frameMs = Math.max(45, Math.min(380, 4200 / frames));
+  const opts = { reserveArtistStrip: true };
+  const draw = part => { paintPreviewArt.innerHTML = pageSvg(key, part, 'preview-', opts); };
+  button.disabled = true; sfx.tap(); speak('처음부터 다시 봐요!');
+  draw({ f: {}, s: [], authors: [], mix: st.mix });
+  let frame = 0;
+  const next = () => {
+    if (run !== replayRun || !paintPreview.open || G?.st !== st) return;
+    frame++;
+    const done = Math.round(steps * frame / frames), f = {};
+    for (const r of fills.slice(0, done)) f[r] = st.f[r];
+    if (frame < frames) {
+      draw({ f, s: st.s.slice(0, Math.max(0, done - fills.length)), authors: [], mix: st.mix });
+      if (frame % 2) sfx.scrib();
+      later(next, frameMs);
+    } else {
+      draw(st); button.disabled = false; sfx.part(); speak('짠! 내 그림 완성!');
+    }
+  };
+  later(next, 450);
+}
+$('#paintPreviewReplay').addEventListener('click', replayPaint);
+paintPreview.addEventListener('close', () => { replayRun++; $('#paintPreviewReplay').disabled = false; });
 $('#paintPreviewSave').addEventListener('click', () => {
   if (!paintPreview.open || G?.mode !== 'color') return;
   sfx.tap(); savePng();
@@ -4061,6 +4106,7 @@ artistChoices.addEventListener('click', event => {
 });
 function showPaintPreview() {
   if (paintPreview.open) return;
+  replayRun++; $('#paintPreviewReplay').disabled = false; // a replay left half-way never carries over
   const page = PAGES[G.key], painted = hasArt(G.st);
   $('#paintPreviewTitle').textContent = page.name;
   paintPreview.classList.toggle('is-mural', !!page.sections);
@@ -4141,20 +4187,19 @@ $('#galBack').addEventListener('click', () => { sfx.tap(); if ($('#gal').dataset
 $('#gal').addEventListener('click', e => { if (e.target === $('#gal')) $('#gal').hidden = true; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#gal').hidden) { $('#gal').hidden = true; try { $('#galBtn').focus(); } catch (err) {} } });
 const COLOR_KINDS = {
-  large: ['큰 칸', '<rect x="4" y="4" width="16" height="16" rx="4"/>'],
-  detail: ['작은 칸', '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 4v16M4 12h16"/>'],
-  mural: ['이어 그리기', '<rect x="2" y="6" width="20" height="12" rx="3"/><path d="M9 6v12m6-12v12"/>']
+  large: ['쉬운 그림', '<rect x="4" y="4" width="16" height="16" rx="4"/>'],
+  detail: ['자세한 그림', '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 4v16M4 12h16"/>'],
+  mural: ['긴 그림', '<rect x="2" y="7" width="20" height="10" rx="3"/><path d="m6 12h12m-3-3 3 3-3 3"/>']
 };
 function colorKindLabel(kind) {
   const [label, drawing] = COLOR_KINDS[kind];
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${drawing}</svg><span>${label}</span>`;
 }
 function colorCard(key, kind) {
-  const page = PAGES[key], label = COLOR_KINDS[kind][0];
-  const length = kind === 'mural' ? page.sections.length === 2 ? '두 장면' : '세 장면' : '';
-  const description = length ? `${label}, ${length}` : `${label} 색칠하기`;
-  let thumb = pageSvg(key, loadArt(key), `t${key}-`, { artists: !length });
-  if (length) {
+  const page = PAGES[key], label = COLOR_KINDS[kind][0], long = kind === 'mural';
+  const description = long ? `${label}, 옆으로 이어져요` : `${label} 색칠하기`;
+  let thumb = pageSvg(key, loadArt(key), `t${key}-`, { artists: !long });
+  if (long) {
     const section = page.sections[Math.floor((page.sections.length - 1) / 2)];
     thumb = thumb.replace(`viewBox="0 0 ${page.width} 300"`, `viewBox="${section.x} 0 400 300"`);
   }
@@ -4162,7 +4207,7 @@ function colorCard(key, kind) {
   button.className = 'scard color-card'; button.type = 'button'; button.dataset.colorKind = kind;
   button.dataset.colorKey = key;
   button.setAttribute('aria-label', `${page.name}, ${description}`);
-  button.innerHTML = `<span class="color-card-meta"><span class="color-kind">${colorKindLabel(kind)}</span>${length ? `<span class="color-length">${length}</span>` : ''}</span>
+  button.innerHTML = `<span class="color-card-meta"><span class="color-kind">${colorKindLabel(kind)}</span></span>
     <span class="color-thumb">${thumb}</span>
     <span class="color-card-foot"><span class="color-card-name">${page.name}</span><span class="play" aria-hidden="true">${ICON.play}</span></span>`;
   button.addEventListener('click', () => { sfx.tap(); play('color', key); });

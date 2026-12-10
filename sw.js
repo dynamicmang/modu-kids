@@ -1,5 +1,5 @@
 // Network first: reopening a game online receives published changes, without reloading active play.
-const VERSION = '2026.12.10.18';
+const VERSION = '2026.12.10.19';
 const ROOT = new URL('./', self.location.href);
 const PREFIX = `modu-kids:${ROOT.pathname}:`;
 const CACHE = PREFIX + VERSION;
