@@ -3,7 +3,7 @@
 빌드 도구 없이 HTML 파일로 실행하는 어린이 놀이 모음입니다.
 
 - `index.html`: 놀이 선택 화면
-- `ssukssuk/index.html`: 쑥쑥 마을. 아이 캐릭터가 쿼터뷰 3D로 그린 우리 집(Three.js, [MIT 라이선스](ssukssuk/vendor/LICENSE))을 걸어 다니며 하루를 보내고, 안전·예절·마음 상황에서 스스로 판단해 봅니다. 기획 내용은 `ssukssuk/PLAN.md`에 있습니다.
+- `ssukssuk/index.html`: 쑥쑥 마을(만드는 중, 아직 공개하지 않음). 첫 화면 카드는 `localhost`·`127.0.0.1`에서 열 때만 보이고, 오프라인 저장 목록에도 넣지 않습니다. 아이 캐릭터가 쿼터뷰 3D로 그린 우리 집(Three.js, [MIT 라이선스](ssukssuk/vendor/LICENSE))을 걸어 다니며 하루를 보내고, 안전·예절·마음 상황에서 스스로 판단해 봅니다. 기획 내용은 `ssukssuk/PLAN.md`에 있습니다.
 - `xmas-tree/xmas-tree.html`: 반짝반짝 트리
 - `yogijogi/yogijogi.html`: 요기조기
 - `language-playground/language-playground.html`: 글자 놀이터

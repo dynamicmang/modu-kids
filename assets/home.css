@@ -147,6 +147,7 @@ dialog{--dialog-pad:27px}.dialog-top{position:sticky;top:calc(-1 * var(--dialog-
   .update-note button { width: auto; }
 }
 
+.game-card[hidden] { display: none; }
 /* 쑥쑥 마을: the featured card spans the whole row above the other games. */
 .town-card { grid-column: 1 / -1; flex-direction: row; }
 .town-card .art { flex: 0 0 42%; display: grid; place-items: center; padding: 34px 12px 8px; }

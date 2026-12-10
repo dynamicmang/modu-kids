@@ -1,6 +1,9 @@
 (() => {
   'use strict';
   const appRoot = new URL('../', document.currentScript.src);
+  // Games still being made show only when the site is opened on this computer, never on the published site.
+  if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))
+    for (const item of document.querySelectorAll('[data-local-only]')) item.hidden = false;
   const denisLink = document.getElementById('denis-link');
   if (denisLink && location.hash === '#denis') {
     location.replace(denisLink.href);

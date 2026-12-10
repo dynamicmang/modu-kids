@@ -5,7 +5,7 @@
   <script src="./assets/data.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#edf6ff">
-  <meta name="description" content="만들고, 발견하고, 배우는 우리 아이의 작은 놀이터. 쑥쑥 마을, 반짝반짝 트리, 요기조기, 글자 놀이터, Denis의 게임을 만나 보세요.">
+  <meta name="description" content="만들고, 발견하고, 배우는 우리 아이의 작은 놀이터. 반짝반짝 트리, 요기조기, 글자 놀이터, Denis의 게임을 만나 보세요.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="모두키즈">
@@ -46,7 +46,8 @@
         <button class="primary-action" id="apply-update" type="button">업데이트 적용</button>
       </section>
       <section class="games" id="games" aria-label="놀이 고르기" tabindex="-1">
-        <a class="game-card town-card" href="./ssukssuk/index.html">
+        <!-- 쑥쑥 마을은 아직 만드는 중: 이 컴퓨터(localhost)에서 열 때만 보인다. assets/app.js 참고 -->
+        <a class="game-card town-card" href="./ssukssuk/index.html" data-local-only hidden>
           <div class="art town-art">
             <span class="category">마음 쑥쑥 · 생활 이야기</span>
             <svg viewBox="0 0 360 240" aria-hidden="true">
@@ -151,7 +152,7 @@
         <label class="setting-row"><span>화면 효과 줄이기</span><input type="checkbox" data-setting="reducedMotion"></label>
         <p id="settings-status" class="guide-note" role="status"></p>
       </section>
-      <section aria-labelledby="backup-title"><h3 id="backup-title">놀이 기록 옮기기</h3><p>트리, 스티커, 그림, 학습 기록과 쑥쑥 마을 이야기 기록을 파일 하나에 담아요. 다른 기기에서는 이 파일을 불러와 주세요.</p>
+      <section aria-labelledby="backup-title"><h3 id="backup-title">놀이 기록 옮기기</h3><p>트리, 스티커, 그림, 학습 기록을 파일 하나에 담아요. 다른 기기에서는 이 파일을 불러와 주세요.</p>
         <div class="parent-actions"><button id="export-records" class="secondary-action" type="button">기록 파일 저장</button><button id="choose-records" class="secondary-action" type="button">기록 파일 불러오기</button></div>
         <input id="import-records" type="file" accept=".json,application/json" hidden>
         <div id="restore-preview" class="restore-preview" hidden><p id="restore-description"></p><p>복원하면 이 기기의 놀이 기록을 파일의 기록으로 바꿔요. 현재 기록을 남기려면 먼저 ‘기록 파일 저장’을 눌러 주세요. 다른 창의 놀이는 닫아 주세요.</p><div class="parent-actions"><button id="confirm-restore" class="primary-action" type="button">이 기록으로 복원</button><button id="cancel-restore" class="secondary-action" type="button">취소</button></div></div>

@@ -45,7 +45,7 @@ async function request(path){let result;handlers.get('fetch')({request:new Reque
   assert(stores.has('another-app:cache') && stores.has('modu-kids:/other-project/:v1'));
   assert(!stores.has('modu-kids:/modu-kids/:v0'));
   assert(!stores.has('modu-kids:/modu-kids/:v1'));
-  assert(stores.has('modu-kids:/modu-kids/:2026.12.10.17'));
+  assert(stores.has('modu-kids:/modu-kids/:2026.12.10.18'));
   let work,ready;
   handlers.get('message')({data:{type:'OFFLINE_STATUS'},ports:[{postMessage:v=>ready=v.ready}],waitUntil:p=>work=p});await work;assert.equal(ready,true);
   context.self.registration.active = {}; skipped = false;
@@ -69,8 +69,8 @@ async function request(path){let result;handlers.get('fetch')({request:new Reque
   assert.match(await (await request('denis/summer.html')).text(),/<title>여름/);
   assert.match(await (await request('denis/summer.css')).text(),/#sea/);
   assert.match(await (await request('denis/summer.js')).text(),/sharkTimes/);
-  assert.match(await (await request('ssukssuk/index.html')).text(),/<title>쑥쑥 마을/);
-  for (const file of ['ssukssuk.css', 'story.js', 'world.js', 'vendor/three.min.js', 'world3d.js', 'game.js']) assert((await request('ssukssuk/' + file)).ok, file);
+  // 쑥쑥 마을 is unreleased: the published app neither saves nor serves it offline.
+  assert.equal(await request('ssukssuk/index.html'),undefined);
   assert.equal(await request('unknown.html'),undefined);
   assert.equal(await request('https://another.example/script.js'),undefined);
   network='online';networkText='Published revision 2';
