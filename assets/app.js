@@ -34,6 +34,82 @@
     }});
   }
 
+  let voiceGuide;
+  for (const button of document.querySelectorAll('[data-voice-guide]')) {
+    button.addEventListener('click', () => {
+      if (!voiceGuide) {
+        voiceGuide = document.createElement('dialog');
+        voiceGuide.className = 'modu-leave modu-voice-guide';
+        voiceGuide.setAttribute('aria-labelledby', 'voice-guide-title');
+        voiceGuide.innerHTML = `<h2 id="voice-guide-title">음성 설치 방법</h2>
+          <label for="voice-device">내 기기</label>
+          <select id="voice-device">
+            <option value="">기기 선택</option>
+            <option value="ios">아이폰 · 아이패드</option>
+            <option value="android">안드로이드</option>
+            <option value="mac">맥</option>
+            <option value="windows">윈도우</option>
+          </select>
+          <section data-voice-device="ios" hidden>
+            <ol>
+              <li><b>설정 → 손쉬운 사용</b></li>
+              <li><b>읽기 및 말하기 → 음성</b><small>이전 버전에서는 ‘콘텐츠 말하기’</small></li>
+              <li>한국어 등 필요한 음성 받기</li>
+            </ol>
+          </section>
+          <section data-voice-device="android" hidden>
+            <a class="modu-quiet" data-settings-link href="intent:#Intent;action=android.settings.ACCESSIBILITY_SETTINGS;package=com.android.settings;end" hidden>접근성 설정 열기</a>
+            <ol>
+              <li>설정에서 <b>텍스트 음성 변환</b> 검색</li>
+              <li>음성 항목 옆 톱니 → <b>음성 데이터 설치</b></li>
+              <li>한국어 등 필요한 언어 선택</li>
+            </ol>
+          </section>
+          <section data-voice-device="mac" hidden>
+            <ol>
+              <li><b>시스템 설정 → 손쉬운 사용</b></li>
+              <li><b>읽기 및 말하기 → 시스템 음성</b><small>이전 버전에서는 ‘콘텐츠 말하기’</small></li>
+              <li>한국어 등 필요한 음성 받기</li>
+            </ol>
+          </section>
+          <section data-voice-device="windows" hidden>
+            <a class="modu-quiet" data-settings-link href="ms-settings:speech" hidden>음성 설정 열기</a>
+            <ol>
+              <li><b>설정 → 시간 및 언어 → 음성</b></li>
+              <li><b>음성 추가</b></li>
+              <li>한국어 등 필요한 음성 받기</li>
+            </ol>
+          </section>
+          <p data-voice-return hidden>설치 뒤 모두키즈로 돌아오세요.</p>
+          <div><button type="button" autofocus>닫기</button></div>`;
+        const { userAgent, maxTouchPoints } = navigator;
+        const device = voiceGuide.querySelector('select');
+        if (/Android/i.test(userAgent)) device.value = 'android';
+        else if (/iPhone|iPad|iPod/i.test(userAgent) || (/Macintosh/i.test(userAgent) && maxTouchPoints > 1)) device.value = 'ios';
+        else if (/Windows/i.test(userAgent)) device.value = 'windows';
+        else if (/Macintosh/i.test(userAgent)) device.value = 'mac';
+        const currentDevice = device.value;
+        const steps = voiceGuide.querySelectorAll('[data-voice-device]');
+        const returnNote = voiceGuide.querySelector('[data-voice-return]');
+        for (const section of steps) {
+          const link = section.querySelector('[data-settings-link]');
+          if (link && section.dataset.voiceDevice === currentDevice) {
+            link.hidden = currentDevice === 'android' && !/Chrome\//i.test(userAgent);
+          }
+        }
+        const showSteps = () => {
+          for (const section of steps) section.hidden = section.dataset.voiceDevice !== device.value;
+          returnNote.hidden = !device.value;
+        };
+        device.addEventListener('change', showSteps);
+        showSteps();
+        document.body.append(voiceGuide);
+        voiceGuide.querySelector('button').addEventListener('click', () => voiceGuide.close());
+      }
+      if (!voiceGuide.open) voiceGuide.showModal();
+    });
+  }
+
   window.addEventListener('beforeinstallprompt', event => {
     if (!installButton) return;
     event.preventDefault();

@@ -65,6 +65,7 @@ h1 span:nth-child(4){color:var(--ink)} h1 span:nth-child(5){color:var(--sun)}
 
 .stage{background:var(--paper);border:2px solid var(--line);border-radius:28px;padding:16px clamp(10px,3vw,28px);position:relative;min-width:0}
 .foot{font-size:.85rem;color:var(--muted);text-align:center;margin:0}
+.foot p{margin:0}
 .head-right{display:flex;align-items:center;gap:8px}
 .sound-btn{width:48px;height:48px;border-radius:50%;background:var(--paper);border:2px solid var(--line);display:grid;place-items:center;color:var(--sea)}
 .sound-btn svg{width:24px;height:24px;fill:currentColor}
@@ -149,8 +150,6 @@ h1 span:nth-child(4){color:var(--ink)} h1 span:nth-child(5){color:var(--sun)}
 .more button{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:4px 14px 4px 8px;border-radius:999px;background:var(--soft);font-family:var(--display);font-size:1.1rem;color:var(--ink)}
 .more .mp{font-family:var(--emoji);font-size:1.6rem;line-height:1}
 .more b{font-weight:400;color:var(--c)}
-.talk{background:var(--ink)}
-.talk.on{background:var(--berry);animation:pulse 1s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.06)}}
 .chips{position:relative;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px;padding-top:14px;border-top:2px dashed var(--line)}
 /* 칸이 많아도 화면이 길어지지 않게 세 줄까지만 보이고 그 안에서 굴린다 */
@@ -243,7 +242,7 @@ h1 span:nth-child(4){color:var(--ink)} h1 span:nth-child(5){color:var(--sun)}
   .more button{min-height:40px;font-size:.95rem;padding:2px 12px 2px 6px} .more .mp{font-size:1.3rem}
 }
 @media (pointer:coarse) and (min-width:700px){.nav{width:64px;height:64px}}
-@media (prefers-reduced-motion:reduce){.card.pop,.choice.wrong,.choice.hintme,.talk.on,.prompt.playing .hint,.stars.bump{animation:none}.confetti{display:none}}
+@media (prefers-reduced-motion:reduce){.card.pop,.choice.wrong,.choice.hintme,.prompt.playing .hint,.stars.bump{animation:none}.confetti{display:none}}
 
 /* confetti */
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
@@ -288,7 +287,7 @@ h1 span:nth-child(4){color:var(--ink)} h1 span:nth-child(5){color:var(--sun)}
   </div>
 
   <main class="stage" id="stage" aria-live="polite"></main>
-  <p class="foot" id="foot">소리가 안 들리면 기기 볼륨과 무음 모드를 확인해 주세요.</p>
+  <div class="foot"><p id="foot">소리가 안 들리면 기기 볼륨과 무음 모드를 확인해 주세요.</p><button class="modu-quiet" id="voiceGuideButton" type="button" data-voice-guide hidden>음성 설치 방법</button></div>
 </div>
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-label="소리 확인">
   <div class="gate-card">
@@ -331,7 +330,6 @@ h1 span:nth-child(4){color:var(--ink)} h1 span:nth-child(5){color:var(--sun)}
 
 <script>
 const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 010 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
-const MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0012 0M12 17v4M9 21h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
 const ERASE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20h12M5 15l8.5-8.5a2 2 0 012.8 0l2.2 2.2a2 2 0 010 2.8L11 19H8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -489,43 +487,45 @@ const colorVars = () => `--c:var(--${cur().color});--soft:var(--soft-${cur().col
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const pick = a => a[Math.floor(Math.random()*a.length)];
 
-/* ---------- 소리: 글을 못 읽는 아이도 쓸 수 있게 안내는 모두 목소리로 ---------- */
-const canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
-if (!canSpeak) $('#foot').textContent = '이 브라우저에서는 목소리가 나오지 않아요. 그림과 글자로 놀 수 있어요.';
+/* ---------- 기기에 설치된 목소리 ---------- */
+const voiceEnabled = () => window.ModuData?.allowed('voice') !== false;
+const voiceFor = lang => window.ModuData?.localVoice?.(lang, /^(yuna|유나)$/i);
+const canRead = lang => voiceEnabled() && Boolean(voiceFor(lang));
+const quizLanguage = () => isEn() ? 'en-US' : 'ko-KR';
+const missingVoice = lang => `기기에 설치된 ${lang === 'en-US' ? '영어' : '한국어'} 음성을 찾지 못했어요. 그림과 글자로 놀아요.`;
 let speakId = 0, failStreak = 0;
-function voiceFor(lang){
-  try{ const vs = speechSynthesis.getVoices(); return vs.find(v => v.lang && v.lang.replace('_','-') === lang) || vs.find(v => v.lang && v.lang.startsWith(lang.slice(0,2))); }catch{ return null; }
-}
-/* parts: [[text, lang], ...] — 이어서 말하고, 마지막 말이 끝나면 resolve */
+/* parts: [[text, lang], ...] — 설치된 목소리만 이어서 읽는다 */
 function speakSeq(parts){
   const id = ++speakId;
   return new Promise(resolve => {
-    if (window.ModuData?.allowed('voice') === false || !canSpeak || !parts.length) return resolve();
-    const est = parts.reduce((t,[s]) => t + 700 + s.length*170, 0);
-    const fallback = setTimeout(resolve, est + 1500);
-    const done = () => { clearTimeout(fallback); resolve(); };
+    if (!voiceEnabled() || !parts.length) return resolve(false);
     const go = () => {
-      if (id !== speakId || window.ModuData?.allowed('voice') === false) return done();
+      if (id !== speakId || !voiceEnabled()) return resolve(false);
+      const ready = parts.map(([text, lang]) => ({ text, lang, voice: voiceFor(lang) })).filter(item => item.voice);
+      if (!ready.length) return resolve(false);
+      const est = ready.reduce((t, item) => t + 700 + item.text.length*170, 0);
+      const fallback = setTimeout(() => resolve(false), est + 1500);
+      const done = played => { clearTimeout(fallback); resolve(played); };
       let started = false;
       try{
         try{ if (speechSynthesis.paused) speechSynthesis.resume(); }catch{}
-        parts.forEach(([text, lang], i) => {
+        ready.forEach(({ text, lang, voice }, i) => {
           const u = new SpeechSynthesisUtterance(text);
           u.lang = lang; u.rate = lang === 'ko-KR' ? 0.85 : 0.8; u.pitch = 1.1; u.volume = 1;
-          const v = voiceFor(lang); if (v) u.voice = v;
+          u.voice = voice;
           u.onstart = () => { started = true; failStreak = 0; };
           u.onerror = e => {
             // 다른 말로 끊긴 것은 정상, 그 밖의 오류는 소리 문제로 본다
             if (e && e.error && e.error !== 'interrupted' && e.error !== 'canceled') soundTrouble();
-            if (i === parts.length-1) done();
+            if (i === ready.length-1) done(false);
           };
-          if (i === parts.length-1) u.onend = done;
+          if (i === ready.length-1) u.onend = () => done(true);
           speechSynthesis.speak(u);
         });
         // 4초가 지나도 말이 시작되지 않는 일이 두 번 이어지면 소리가 막힌 것
         // (안드로이드는 처음 한 번 음성 엔진을 깨우느라 늦을 수 있어서 한 번은 봐준다)
         setTimeout(() => { if (!started && id === speakId && ++failStreak >= 2) soundTrouble(); }, 4000);
-      }catch{ done(); soundTrouble(); }
+      }catch{ done(false); soundTrouble(); }
     };
     let busy = false;
     try{ busy = speechSynthesis.speaking || speechSynthesis.pending; speechSynthesis.cancel(); }catch{}
@@ -534,8 +534,7 @@ function speakSeq(parts){
   });
 }
 function hush(){ speakId++; try{ speechSynthesis.cancel(); }catch{} }
-if (canSpeak){ try{ speechSynthesis.getVoices(); speechSynthesis.addEventListener?.('voiceschanged', () => {}); }catch{} }
-document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); else syncVoiceUI(); });
 
 const KO = t => [t, 'ko-KR'];
 function itemSeq(it){
@@ -596,93 +595,12 @@ const hlVowel = (w, v) => {
   return cs.map((c,i) => i===k ? `<b>${c}</b>` : c).join('');
 };
 
-/* ---------- 말해 보기 (dictation, 되는 곳에서만 버튼이 보임) ---------- */
-const LETTER_NAMES = {a:['a','ay','eh'],b:['b','bee','be'],c:['c','see','sea','si'],d:['d','dee'],e:['e','ee'],f:['f','ef','eff'],g:['g','gee','ji'],h:['h','aitch','age','each'],i:['i','eye','aye'],j:['j','jay'],k:['k','kay','okay','ok'],l:['l','el','elle'],m:['m','em'],n:['n','en','and'],o:['o','oh','owe'],p:['p','pee','pea'],q:['q','queue','cue','kew'],r:['r','are','ar'],s:['s','es','ess'],t:['t','tee','tea'],u:['u','you','yu'],v:['v','vee'],w:['w','double'],x:['x','ex','ax'],y:['y','why'],z:['z','zee','zed']};
-let dict = null, listenFor = null, heard = '', listenTimer = null, timedOut = false;
-const talkStars = new Set();
-function talkMsg(t, c){ const m = $('#talkMsg'); if (!m) return; m.textContent = t; m.className = 'feedback' + (c ? ' '+c : ''); }
-function talkMsgFor(code){
-  if (code === 'not_granted') return '마이크를 쓸 수 없어요. 페이지의 권한 메뉴에서 켤 수 있어요.';
-  if (code === 'dismissed') return '다시 눌러서 마이크를 허락해 주세요.';
-  if (code === 'rate_limited') return '잠깐 쉬었다가 다시 해 봐요.';
-  if (code === 'hidden' || code === 'viewer_stopped') return '멈췄어요. 다시 눌러 보세요.';
-  return '소리가 잘 안 들렸어요. 조금 더 크게 말해 볼까요?';
-}
-function isMatch(it, text){
-  if (state.set === 'word') return text.toLowerCase().replace(/[^a-z]/g, '').includes(it.word);
-  if (state.set === 'abc'){
-    const s = text.toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
-    const word = it.word.toLowerCase().replace(/[^a-z]/g, '');
-    if (s.replace(/ /g, '').includes(word)) return true;
-    return s.split(' ').some(t => LETTER_NAMES[it.ch.toLowerCase()].includes(t));
-  }
-  const s = text.replace(/[^가-힣ㄱ-ㅣ]/g, '');
-  const targets = state.set === 'bat' ? [it.ch] : state.set === 'vow' ? [it.name, it.word] : [it.name, it.word, it.ch];
-  return targets.some(t => s.includes(t));
-}
-function judgeTalk(){
-  const it = listenFor; if (!it || !heard.trim()) return;
-  listenFor = null; clearTimeout(listenTimer);
-  dict.stop().catch(() => {});
-  const said = heard.trim();
-  if (isMatch(it, said)){
-    talkMsg(`"${said}" 아주 잘 말했어요!`, 'good');
-    const key = state.set + it.ch;
-    if (!talkStars.has(key)){ talkStars.add(key); addStar(); }
-    yay(); confetti();
-    wait(400).then(() => speakSeq([KO(pick(['아주 잘 말했어요!','정확해요!','최고예요!']))]));
-  } else {
-    talkMsg(`"${said}"(이)라고 들렸어요. 한 번 더 해 볼까요?`, 'try');
-    wait(300).then(() => speakSeq([KO('한 번 더 따라 해 볼까요?'), ...itemSeq(it)]));
-  }
-}
-function startTalk(it){
-  if (dict.active()){ dict.stop().catch(() => {}); return; }
-  const p = dict.start({ language: isEn() ? 'en' : 'ko' }); // 클릭 안에서 바로 호출해야 함
-  hush(); // 안내 목소리가 마이크에 들어가지 않게
-  listenFor = it; heard = ''; timedOut = false;
-  talkMsg(isWord() ? `"${it.word}"라고 말해 보세요.` : state.set === 'abc' ? `"${it.ch}" 또는 "${it.word}"라고 말해 보세요.`
-    : state.set === 'bat' ? `"${it.ch}"라고 말해 보세요.`
-    : `"${it.name}" 또는 "${it.word}"라고 말해 보세요.`);
-  p.catch(e => {
-    listenFor = null;
-    if (e && e.code === 'unavailable'){ dict = null; if (state.mode === 'card') renderCard(false); return; }
-    talkMsg(talkMsgFor(e && e.code), 'try');
-  });
-}
-function stopTalk(){ if (dict && dict.active()){ listenFor = null; dict.stop().catch(() => {}); } }
-if (window.claude && typeof window.claude.use === 'function'){
-  window.claude.use('dictation').then(d => {
-    if (!d) return;
-    dict = d;
-    d.onPartial(({text}) => { if (listenFor && text) talkMsg(`듣는 중… "${text}"`); });
-    d.onFinal(({text}) => { if (!listenFor) return; heard += text; judgeTalk(); });
-    d.onState(({state: st, reason}) => {
-      const b = $('#talk');
-      if (b){ b.classList.toggle('on', st !== 'idle'); b.lastChild.textContent = st === 'idle' ? ' 말해 보기' : ' 듣는 중'; }
-      if (st === 'listening' && listenFor){
-        clearTimeout(listenTimer);
-        listenTimer = setTimeout(() => { timedOut = true; dict && dict.stop().catch(() => {}); }, 6000);
-      }
-      if (st === 'idle'){
-        clearTimeout(listenTimer);
-        if (listenFor && !heard.trim() && reason !== 'not_granted' && reason !== 'dismissed'){
-          talkMsg(timedOut ? talkMsgFor('upstream_error') : talkMsgFor(reason), 'try');
-        }
-        listenFor = null;
-      }
-    });
-    if (state.mode === 'card') renderCard(false);
-  }).catch(() => {});
-}
-
 /* ---------- 글자 카드 ---------- */
 function goCard(d){
   const s = cur(); state.idx = (state.idx + d + s.items.length) % s.items.length;
   renderCard(true); sayItem(s.items[state.idx]);
 }
 function renderCard(anim){
-  stopTalk();
   const s = cur(), it = s.items[state.idx];
   state.seen.add(state.set+it.ch); store.set('seen',[...state.seen]);
   stage.innerHTML = `
@@ -699,9 +617,7 @@ function renderCard(anim){
           ${MORE() && MORE()[it.ch] ? `<div class="more" aria-label="다른 단어">${MORE()[it.ch].map(([w,pc]) => `<button data-w="${w}" lang="${isEn()?'en':'ko'}"><span class="mp" aria-hidden="true">${pc}</span><span>${isEn() ? hlLetter(w, it.ch) : state.set==='vow' ? hlVowel(w, it.ch) : `<b>${w[0]}</b>${w.slice(1)}`}</span></button>`).join('')}</div>` : ''}
           <div class="say-row">
             <button class="say" id="say">${SPK} 듣기</button>
-            ${dict ? `<button class="say talk" id="talk">${MIC}<span> 말해 보기</span></button>` : ''}
           </div>
-          ${dict ? '<p class="feedback" id="talkMsg"></p>' : ''}
         </div>
       </article>
       <button class="nav" id="next" aria-label="다음 글자">›</button>
@@ -712,7 +628,6 @@ function renderCard(anim){
   $('#prev').onclick = () => goCard(-1);
   $('#next').onclick = () => goCard(1);
   $('#say').onclick = $('#bigLetter').onclick = $('#picBtn').onclick = () => sayItem(it);
-  if (dict) $('#talk').onclick = () => startTalk(it);
   stage.querySelectorAll('.more button').forEach(b => b.onclick = () => speakSeq(isEn() ? [[`${it.ch}.`, 'en-US'], [b.dataset.w, 'en-US']] : [KO(`${it.name}.`), KO(b.dataset.w)]));
   stage.querySelectorAll('.chip').forEach(c => c.onclick = () => { state.idx = +c.dataset.i; renderCard(true); sayItem(cur().items[state.idx]); });
   // 현재 글자 칩을 보이게(페이지는 움직이지 않고 칩 줄만 옆으로)
@@ -752,9 +667,15 @@ function promptSeq(it){
   return [KO(it.word)];
 }
 function playPrompt(it, withHelp){
-  const p = $('#prompt'); if (p) p.classList.add('playing');
+  const p = $('#prompt');
+  if (!canRead(quizLanguage())) { syncQuizPrompt(); return Promise.resolve(false); }
+  if (p) p.classList.add('playing');
   const seq = withHelp ? [KO(QUIZ_HELP[state.set]), ...promptSeq(it)] : promptSeq(it);
-  return speakSeq(seq).then(() => { const p2 = $('#prompt'); if (p2) p2.classList.remove('playing'); });
+  return speakSeq(seq).then(played => {
+    if (!p || p !== $('#prompt')) return;
+    p.classList.remove('playing');
+    if (!played) syncQuizPrompt(true);
+  });
 }
 function startQuiz(){ newQuiz(); render(); playPrompt(quiz.qs[0], true); }
 /* 보기 고르기: 아이가 맞게 골랐는데 틀렸다고 나오는 일이 없게 한다 */
@@ -779,11 +700,22 @@ function distractorPool(it, items){
   }
   return pool;
 }
+function syncQuizPrompt(showText = false){
+  const it = quiz?.qs[quiz.n], prompt = $('#prompt');
+  if (!it || !prompt) return;
+  const silent = showText || !canRead(quizLanguage());
+  const question = isPicQuiz() ? it.word : it.ch;
+  prompt.classList.toggle('silent-prompt', silent);
+  prompt.setAttribute('aria-label', silent ? `문제: ${question}` : '문제 다시 듣기');
+  prompt.querySelector('.pic').textContent = silent ? question : isPicQuiz() ? '👂' : it.pic;
+  prompt.querySelector('.hint').innerHTML = silent ? '보고 골라요' : SPK + ' 다시 듣기';
+  $('#quizQuestion').textContent = silent ? (isPicQuiz() ? '이 낱말에 맞는 그림을 찾아요' : '같은 글자를 찾아요')
+    : state.set==='bat' || isBWord() ? '받침 소리를 잘 들어 봐요' : isWord() ? '어떤 그림일까요?' : '어떤 글자일까요?';
+}
 function renderQuiz(){
   if (!quiz) newQuiz();
   if (quiz.n >= quiz.qs.length) return renderQuizDone();
   const items = cur().items, it = quiz.qs[quiz.n], run = quiz, n = quiz.n;
-  const silent = window.ModuData?.allowed('voice') === false;
   let opts;
   if (state.set==='bat'){
     const d = decomp(it.ch);
@@ -800,12 +732,13 @@ function renderQuiz(){
       <div class="dots" aria-label="${n+1}번째 문제, 모두 ${quiz.qs.length}문제">
         ${quiz.qs.map((_,i)=>`<span class="dot ${quiz.results[i]===true?'ok':quiz.results[i]===false?'miss':''} ${i===n?'now':''}"></span>`).join('')}
       </div>
-      <button class="prompt${silent ? ' silent-prompt' : ''}" id="prompt" aria-label="${silent ? '문제: ' + (isPicQuiz() ? it.word : it.ch) : '문제 다시 듣기'}"><span class="pic" aria-hidden="true">${silent ? (isPicQuiz() ? it.word : it.ch) : isPicQuiz() ? '👂' : it.pic}</span><span class="hint">${silent ? '보고 골라요' : SPK + ' 다시 듣기'}</span></button>
-      <p class="q">${silent ? (isPicQuiz() ? '이 낱말에 맞는 그림을 찾아요' : '같은 글자를 찾아요') : state.set==='bat' || isBWord() ? '받침 소리를 잘 들어 봐요' : isWord() ? '어떤 그림일까요?' : '어떤 글자일까요?'}</p>
+      <button class="prompt" id="prompt"><span class="pic" aria-hidden="true"></span><span class="hint"></span></button>
+      <p class="q" id="quizQuestion"></p>
       <div class="choices">${opts.map(o=>isPicQuiz() ? `<button class="choice picc" data-ch="${o.ch}" aria-label="${isKWord() ? o.word : o.name}">${o.pic}</button>` : `<button class="choice${isBWord()?' two':''}" data-ch="${o.ch}">${o.ch}</button>`).join('')}</div>
       <div class="reveal" id="reveal"></div>
     </div>`;
   quiz.misses = 0;
+  syncQuizPrompt();
   const alive = () => quiz === run && quiz.n === n && state.mode === 'quiz';
   $('#prompt').onclick = () => playPrompt(it, false);
   let locked = false;
@@ -1035,11 +968,15 @@ function welcome(){
   if (state.mode === 'quiz'){ if (quiz && quiz.n < quiz.qs.length) playPrompt(quiz.qs[quiz.n], true); }
   else speakSeq(state.mode === 'trace' ? [KO(TRACE_HELP), ...itemSeq(it)] : itemSeq(it));
 }
-const openSoundCheck = () => { if (window.ModuData?.allowed('voice') === false) { window.ModuData.announce('목소리는 보호자 메뉴에서 켤 수 있어요.'); return; } unlockAudio(); showGate('gateAsk'); soundTest(); };
+const openSoundCheck = () => {
+  if (!voiceEnabled()) { window.ModuData?.announce('목소리는 보호자 메뉴에서 켤 수 있어요.'); return; }
+  if (!canRead('ko-KR')) { closeGate(); $('#voiceGuideButton').click(); return; }
+  unlockAudio(); showGate('gateAsk'); soundTest();
+};
 $('#gateGo').onclick = () => {
   unlockAudio();
-  if (window.ModuData?.allowed('voice') === false) { toastOff = true; closeGate(); return; }
-  if (store.get('soundok', false)){ closeGate(); welcome(); }
+  if (!voiceEnabled()) { toastOff = true; closeGate(); return; }
+  if (store.get('soundok', false) || !canRead('ko-KR')){ closeGate(); welcome(); }
   else { showGate('gateAsk'); soundTest(); }
 };
 $('#gateReplay').onclick = () => soundTest();
@@ -1053,17 +990,24 @@ $('#toastClose').onclick = () => { toastOff = true; toast.hidden = true; };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !gate.hidden && $('#gateStart').hidden) closeGate(); });
 
 /* ---------- 바깥 틀 ---------- */
+function syncVoiceUI(){
+  const lang = quizLanguage(), available = canRead(lang);
+  $('#mode-quiz').lastChild.textContent = available ? '소리 찾기' : '보고 찾기';
+  $('#foot').textContent = !voiceEnabled() ? '지금은 목소리를 껐어요. 그림과 글자로 놀아요.'
+    : available ? '소리가 안 들리면 기기 볼륨과 무음 모드를 확인해 주세요.' : missingVoice(lang);
+  const listen = $('#say');
+  if (listen) listen.parentElement.hidden = !available;
+  $('#voiceGuideButton').hidden = !voiceEnabled() || available;
+  syncQuizPrompt();
+}
 function render(anim){
-  const silent = window.ModuData?.allowed('voice') === false;
-  $('#mode-quiz').lastChild.textContent = silent ? '보고 찾기' : '소리 찾기';
-  $('#foot').textContent = silent ? '지금은 목소리를 껐어요. 그림과 글자로 놀아요.' : canSpeak ? '소리가 안 들리면 기기 볼륨과 무음 모드를 확인해 주세요.' : '이 브라우저에서는 목소리가 나오지 않아요. 그림과 글자로 놀 수 있어요.';
   document.querySelectorAll('.set').forEach(b => b.setAttribute('aria-pressed', b.dataset.set===state.set));
   document.querySelectorAll('.mode').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode===state.mode));
   if (state.mode!=='trace' && traceCleanup){ traceCleanup(); traceCleanup = null; }
-  stopTalk();
   if (state.mode==='card') renderCard(anim);
   else if (state.mode==='quiz') renderQuiz();
   else renderTrace();
+  syncVoiceUI();
 }
 function setMode(m){
   state.mode = m; store.set('mode',m);
@@ -1082,6 +1026,8 @@ document.querySelectorAll('.mode').forEach(b => b.onclick = () => setMode(b.data
 const retheme = () => { if (traceRelayout) traceRelayout(); };
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', retheme);
 new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+window.speechSynthesis?.addEventListener?.('voiceschanged', syncVoiceUI);
+window.addEventListener('modu:settings', syncVoiceUI);
 
 $('#starCount').textContent = state.stars;
 render(false);

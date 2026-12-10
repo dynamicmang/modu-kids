@@ -1,18 +1,19 @@
 // Network first: reopening a game online receives published changes, without reloading active play.
-const VERSION = '2026.12.09.7';
+const VERSION = '2026.12.10.17';
 const ROOT = new URL('./', self.location.href);
 const PREFIX = `modu-kids:${ROOT.pathname}:`;
 const CACHE = PREFIX + VERSION;
 const GAME_PAGES = [
   './xmas-tree/xmas-tree.html', './yogijogi/yogijogi.html',
-  './language-playground/language-playground.html', './denis/summer.html'
+  './language-playground/language-playground.html', './denis/summer.html', './ssukssuk/index.html'
 ].map(path => new URL(path, ROOT).href);
 const CORE = [
   './index.html', './assets/home.css', './assets/shared.css', './assets/app.js', './assets/data.js', './assets/updates.js', './assets/parent.js',
   './manifest.webmanifest', './assets/icon.svg', './assets/icon-192.png', './assets/icon-512.png',
   './xmas-tree/manifest.webmanifest',
   './xmas-tree/icon-192.png', './xmas-tree/icon-512.png',
-  './denis/index.html', './denis/summer.css', './denis/summer.js'
+  './denis/index.html', './denis/summer.css', './denis/summer.js',
+  './ssukssuk/ssukssuk.css', './ssukssuk/story.js', './ssukssuk/world.js', './ssukssuk/vendor/three.min.js', './ssukssuk/world3d.js', './ssukssuk/game.js'
 ].map(path => new URL(path, ROOT).href).concat(GAME_PAGES);
 const KNOWN = new Set(CORE);
 const GAMES = new Set(GAME_PAGES);

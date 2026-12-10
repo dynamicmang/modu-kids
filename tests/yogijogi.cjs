@@ -12,32 +12,193 @@ function section(from, to) {
 }
 
 const fixture = {
-  bunny: { f: { 3: '#ff4d4d' }, s: [{ r: 5, k: 'l', p: '#3d6bff', d: '161,70 176,76', w: 13 }] },
-  robotLab: { f: { 23: 'wv' }, s: [{ r: 20, k: 't', p: 'cf', n: 'star', x: 169, y: 159, a: 0 }] }
+  bunny: { f: { 3: '#ff4d4d', 5: '#7fd0ff' }, s: [
+    { r: 3, k: 'l', p: '#39c998', d: '161,70 176,76', w: 13 },
+    { r: 5, k: 'l', p: '#3d6bff', d: '161,70 176,76', w: 13 },
+    { r: 5, k: 'l', p: '#ffffff', d: '170,65 170,82', w: 26 },
+    { r: 5, k: 'l', p: '#ffffff', d: '176,77 179,82', w: 13 },
+    { r: null, k: 'l', p: '#fca444', d: '161,70 176,76', w: 13 }
+  ] },
+  robotLab: { authors: ['fox', 'unknown', 'fox', 'bunny', 'bear'], mix: '#9d62d8', f: { 23: 'wv' }, s: [
+    { r: 20, k: 't', p: 'cf', n: 'star', x: 169, y: 159, a: 0 },
+    { r: null, k: 'l', p: '#39c998', d: '40,145 330,145', w: 13 },
+    { r: null, k: 'e', d: '180,120 180,170', w: 26 },
+    { r: null, k: 'l', p: '#fca444', d: '170,145 190,145', w: 6 },
+    { r: null, k: 'l', p: '#9d62d8', d: '60,130 90,170', w: 13, m: true },
+    { r: null, k: 't', p: '#9d62d8', n: 'paw', x: 25, y: 245, a: 0, trail: '56,245 87,245' },
+    { r: null, k: 'splash', p: '#66af5e', x: 290, y: 215, a: 42, z: 1 },
+    { r: null, k: 'splash', p: '#ff4d4d', x: 150, y: 200, a: 12, z: 7 }
+  ] },
+  muralRailStation: { f: { 0: '#7fd0ff' }, authors: ['sprout'], mix: '#66af5e' },
+  muralRailBridge: { f: { 0: '#ffd93d' }, authors: ['cloud'], s: [
+    { r: null, k: 'l', p: '#39c998', d: '30,100 80,100', w: 13 },
+    { r: null, k: 'e', d: '60,95 60,106', w: 26 },
+    { r: null, k: 't', p: '#9d62d8', n: 'paw', x: 15, y: 90, trail: '46,90', a: 0 }
+  ] },
+  muralRailBeach: { authors: ['sunshine'], s: [{ r: null, k: 'splash', p: '#66af5e', x: 200, y: 260, a: 42, z: 1 }] }
 };
+let storedArt;
 const colors = vm.createContext({
-  localStorage: { getItem: () => JSON.stringify(fixture) },
+  localStorage: { getItem: () => JSON.stringify(fixture), setItem: (_, data) => { storedArt = JSON.parse(data); } },
+  setTimeout() {}, clearTimeout() {},
   addEventListener() {},
   document: { addEventListener() {} },
   starPts: () => '0,0 1,0 1,1'
 });
 vm.runInContext(section("const INK = ", 'const TICON =') +
-  '\nthis.painting = { pages: PAGES, loadArt, pageSvg };', colors);
-const { pages, loadArt, pageSvg } = colors.painting;
+  '\nthis.painting = { pages: PAGES, loadArt, pageSvg, connectedRegions, saveArtSoon, flushArt, mixPaints, extendStickerTrail };', colors);
+const { pages, loadArt, pageSvg, connectedRegions, mixPaints, extendStickerTrail } = colors.painting;
+assert.equal(mixPaints('#ff4d4d', '#3d6bff'), '#9d62d8', 'red and blue make purple');
+assert.equal(mixPaints('#ffd93d', '#3d6bff'), '#66af5e', 'yellow and blue make green');
+assert.equal(mixPaints('#3d6bff', '#ffd93d'), '#66af5e', 'selection order does not affect a mix');
+assert.equal(mixPaints('#33354a', '#ffffff'), '#999aa5');
+const draggedStamp = { x: 20, y: 80, trail: [] };
+assert.equal(extendStickerTrail(draggedStamp, 27, 80).length, 0);
+assert.equal(extendStickerTrail(draggedStamp, 117, 80).length, 3);
+assert.equal(JSON.stringify(draggedStamp.trail), '[[51,80],[82,80],[113,80]]');
 const detailed = Object.keys(pages).filter(key => pages[key].detail);
-assert.equal(Object.keys(pages).length, 37);
-assert.equal(detailed.length, 16);
+assert.equal(Object.values(pages).filter(page => !page.mural && !page.width).length, 77);
+assert.equal(Object.values(pages).filter(page => page.mural).length, 3);
+assert.equal(detailed.length, 38);
+const smallMurals = Object.keys(pages).filter(key => pages[key].sections?.length === 2);
+assert.deepEqual(smallMurals, ['flowerMural', 'picnicMural', 'roofMural', 'shellMural']);
+for (const key of smallMurals) {
+  const page = pages[key];
+  assert.equal(page.width, 800);
+  assert.equal(page.sections[1].x, 400);
+  assert(page.sections.every(({ first, last }) => page.sh.slice(first, last).filter(shape => !shape.det).length >= 10), key);
+  assert.deepEqual([...connectedRegions(key, 0)], [0, page.sections[1].first]);
+  assert(page.ideas.length >= 2 && page.ideas.every(idea => idea.length));
+}
 for (const key of Object.keys(pages)) {
   if (pages[key].detail) assert(pages[key].sh.filter(region => !region.det).length >= 20, key);
-  assert.match(pageSvg(key, null, key), /viewBox="0 0 400 300"/);
+  assert.match(pageSvg(key, null, key), new RegExp(`viewBox="0 0 ${pages[key].width || 400} 300"`));
   assert.doesNotMatch(pageSvg(key, null, key), /NaN|undefined/);
 }
-assert.equal(loadArt('bunny').f[3], '#ff4d4d');
-assert.equal(loadArt('bunny').s[0].p, '#3d6bff');
-assert.equal(loadArt('robotLab').f[23], 'wv');
-const restored = pageSvg('robotLab', loadArt('robotLab'), 'saved-');
+const rail = loadArt('railMural');
+const sky = [...connectedRegions('railMural', 0)];
+assert.equal(sky.length, 3);
+assert.deepEqual([...connectedRegions('railMural', sky[2])], sky);
+assert.deepEqual(sky.map(r => rail.f[r]), ['#7fd0ff', '#ffd93d', undefined], 'saved sky colors survive until the sky is repainted');
+assert.deepEqual([...rail.authors], ['sprout', 'cloud', 'sunshine']);
+assert.equal(rail.mix, '#66af5e');
+assert.equal(JSON.stringify(rail.s[0].d), '[[430,100],[480,100]]');
+assert.equal(JSON.stringify(rail.s[2].trail), '[[446,90]]');
+assert.equal(rail.s[3].x, 1000);
+const mural = pageSvg('railMural', rail, 'joined-');
+assert.match(mural, /viewBox="0 0 1200 336"/);
+assert.match(mural, /id="joined-part1"><rect x="400" width="400"/);
+assert.match(mural, /id="joined-part2"><rect x="800" width="400"/);
+assert.match(mural, /clip-path="url\(#joined-part1\)" d="M460 95L460 106"/);
+assert.match(mural, /maskUnits="userSpaceOnUse" x="0" y="0" width="1200"/);
+assert.match(mural, /data-artist="sprout"[\s\S]+data-artist="sunshine"/);
+assert.doesNotMatch(mural, /width="396"|NaN|undefined/, 'joined panels have square edges and valid SVG');
+assert.match(pageSvg('railMural', rail, 'thumb-', { artists: false }), /viewBox="0 0 1200 300"/);
+colors.G = { mode: 'color', key: 'railMural', st: rail };
+colors.painting.saveArtSoon(); colors.painting.flushArt();
+assert.equal(storedArt.railMural.s[0].sheet, 1);
+assert.equal(storedArt.railMural.s[0].d, '430,100 480,100');
+assert.equal(JSON.stringify(loadArt('railMural')), JSON.stringify(rail), 'migrated positions and signatures round-trip');
+colors.G.st = { f: {}, s: [], authors: [], mix: null };
+colors.painting.saveArtSoon(); colors.painting.flushArt();
+assert.deepEqual(storedArt.railMural, { f: {}, s: [] }, 'cleared mural stays blank instead of loading legacy art again');
+assert.equal(loadArt('railMural').s.length, 0);
+const flower = loadArt('flowerMural');
+const flowerSky = [...connectedRegions('flowerMural', 0)];
+for (const region of flowerSky) flower.f[region] = '#7fd0ff';
+colors.G = { mode: 'color', key: 'flowerMural', st: flower };
+colors.painting.saveArtSoon(); colors.painting.flushArt();
+assert.deepEqual(flowerSky.map(region => storedArt.flowerMural.f[region]), ['#7fd0ff', '#7fd0ff']);
+assert.equal(Object.keys(loadArt('picnicMural').f).length, 0, 'painting a new mural does not change the others');
+const legacy = loadArt('bunny');
+assert.equal(legacy.f[3], '#ff4d4d');
+assert.equal(legacy.s[1].p, '#3d6bff');
+assert.equal(legacy.s[2].k, 'e', 'a legacy eraser no longer paints a white line over fills');
+assert.equal(legacy.s[2].r, 5, 'the legacy eraser only applies to its original region');
+assert.equal(legacy.s[3].k, 'l', 'an intentional white brush stroke stays white');
+assert.equal(legacy.authors.length, 0, 'drawings saved before artist stamps still open');
+const recolored = pageSvg('bunny', legacy, 'legacy-');
+assert.match(recolored, /class="rf" data-r="5" fill="#7fd0ff"/);
+assert.match(recolored, /class="rs"><g mask="url\(#legacy-mask0\)"><path[^>]*stroke="#3d6bff"[^>]*\/><\/g><path[^>]*stroke="#ffffff"/);
+assert.match(recolored, /class="rs"><path[^>]*stroke="#39c998"/, 'a stroke in another region stays intact');
+assert.match(recolored, /class="free-ink"><path[^>]*stroke="#fca444"/, 'new brush strokes show on top of the erased area');
+const signed = loadArt('robotLab');
+assert.equal(signed.f[23], 'wv');
+assert.deepEqual([...signed.authors], ['fox', 'bunny']);
+const restored = pageSvg('robotLab', signed, 'saved-');
 assert.match(restored, /fill="url\(#saved-wv\)"/);
 assert.match(restored, /fill="url\(#saved-cf\)"/);
+assert.match(restored, /<mask id="saved-mask0"[^>]*><rect[^>]*><use href="#saved-erase0"\/>/);
+assert.match(restored, /<g class="free-ink"><g mask="url\(#saved-mask0\)"><path[^>]*stroke="#39c998"[^>]*\/><\/g><path[^>]*stroke="#fca444"/);
+assert.equal(signed.s[2].k, 'e');
+assert.match(restored, /viewBox="0 0 400 336"/);
+assert.match(restored, /class="artist-marks"><rect y="300"[^>]+>[\s\S]*data-artist="fox"[\s\S]*data-artist="bunny"/);
+assert.match(restored, /transform="translate\(400\) scale\(-1 1\)" d="M60 130L90 170"[^>]+stroke="#9d62d8"/);
+assert.match(restored, /translate\(56 245\) rotate\(0\) scale\(0\.68\)/);
+assert.match(restored, /data-splash="true" transform="translate\(290 215\) rotate\(42\) scale\(0\.8\)" fill="#66af5e"/);
+assert.equal(signed.s.filter(mark => mark.k === 'splash').length, 1, 'unsupported splash sizes are ignored');
+assert.equal(signed.mix, '#9d62d8');
+assert.doesNotMatch(pageSvg('robotLab', signed, 'live-', { artists: false }), /artist-marks/, 'seals stay out of the editor surface');
+assert.match(pageSvg('robotLab', { ...signed, authors: ['sunshine', 'sprout'] }, 'new-'), /data-artist="sunshine".*data-artist="sprout"/);
+for (const key of ['robotLab', 'railMural']) {
+  const state = { f: { 0: '#7fd0ff' }, s: [], authors: [] };
+  const unsigned = pageSvg(key, state, 'preview-', { reserveArtistStrip: true });
+  const withMark = pageSvg(key, { ...state, authors: ['sunshine'] }, 'preview-', { reserveArtistStrip: true });
+  assert.equal(unsigned.match(/viewBox="[^"]*"/)[0], withMark.match(/viewBox="[^"]*"/)[0]);
+  assert.match(unsigned, /class="artist-ink"><\/g>/);
+  assert.match(withMark, /class="artist-ink">[\s\S]*data-artist="sunshine"/);
+  assert.doesNotMatch(pageSvg(key, state, 'export-'), /artist-marks/);
+}
+colors.G = { mode: 'color', key: 'robotLab', st: signed };
+colors.painting.saveArtSoon(); colors.painting.flushArt();
+assert.deepEqual(storedArt.robotLab.authors, ['fox', 'bunny'], 'both authors are saved with the picture');
+assert.equal(storedArt.robotLab.f[23], 'wv');
+assert.equal(storedArt.robotLab.mix, '#9d62d8');
+assert.equal(storedArt.robotLab.s[4].m, true);
+assert.equal(storedArt.robotLab.s[5].trail, '56,245 87,245');
+assert.deepEqual(storedArt.robotLab.s[6], { r: null, k: 'splash', p: '#66af5e', x: 290, y: 215, a: 42, z: 1 });
+
+let refreshOrientation, attention, refits = 0, savedOnRotate = 0;
+const heading = { focus: () => { attention = 'rotate'; } };
+const editor = { hidden: false, querySelector: () => ({ focus: () => { attention = 'editor'; } }) };
+const rotatePrompt = { hidden: true, contains: () => attention === 'rotate', querySelector: () => heading };
+const portrait = { matches: true, addEventListener: (_, sync) => { refreshOrientation = sync; } };
+const paintGame = { mode: 'color', root: editor, rotate: rotatePrompt, live: new Map(), st: signed };
+const device = { maxTouchPoints: 5 };
+const orientation = vm.createContext({
+  G: paintGame,
+  navigator: device,
+  matchMedia: query => query === '(orientation: portrait)' ? portrait : { matches: false },
+  document: { activeElement: null },
+  $: () => ({ hidden: true }),
+  fitPaint: () => { refits++; },
+  saveArtSoon: () => { savedOnRotate++; }
+});
+vm.runInContext(section('const paintPortrait =', 'let markN ='), orientation);
+refreshOrientation();
+assert.equal(editor.hidden, true);
+assert.equal(rotatePrompt.hidden, false);
+portrait.matches = false;
+refreshOrientation();
+assert.equal(editor.hidden, false);
+assert.equal(rotatePrompt.hidden, true);
+assert.equal(attention, 'editor');
+assert.equal(refits, 1);
+paintGame.live.set(1, {});
+portrait.matches = true;
+refreshOrientation();
+assert.equal(paintGame.live.size, 0);
+assert.equal(savedOnRotate, 1);
+assert.equal(paintGame.st, signed, 'rotation keeps the same painting and author stamps');
+paintGame.allowPortrait = true;
+refreshOrientation();
+assert.equal(editor.hidden, false, 'a child can keep coloring in portrait when the device cannot be turned');
+device.maxTouchPoints = 0;
+paintGame.allowPortrait = false;
+refreshOrientation();
+assert.equal(editor.hidden, false, 'a narrow desktop window can still open the editor');
+orientation.G = { mode: 'claw' };
+refreshOrientation();
 
 const claw = vm.createContext({ X3: [-2.6, 2.6], Z3: [-1.5, 1.62] });
 vm.runInContext(section('function setTarget3(', 'function led3(') +
@@ -78,5 +239,5 @@ const spatial = { bodies: [], caught: [], tries: 5 };
 Promise.all([practice.ready.startTry(flat), practice.ready.try3(spatial)]).then(() => {
   assert.deepEqual(flat, { pile: ['toy'], tries: 5, phase: 'move' });
   assert.deepEqual(spatial, { bodies: ['toy'], caught: [], tries: 5, phase: 'move' });
-  console.log('PASS yogijogi: 37 sheets, artwork restore, claw aim and grip, and free practice refills in both machines.');
+  console.log('PASS yogijogi: 77 sheets, 5 panoramic murals, linked regions and migration, color mixing, paint splashes, legacy mirror strokes, sticker trails, artist marks, rotation, eraser order and claw practice.');
 }).catch(error => { console.error(error); process.exitCode = 1; });

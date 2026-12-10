@@ -4,8 +4,8 @@
   const defaults = { music: true, effects: true, voice: true, reducedMotion: false };
   // GitHub Pages projects share an origin: never export unrelated localStorage keys.
   const recordKeys = ['banjjak-tree-v1', 'banjjak-lite', 'yogijogi', 'yogijogi-art',
-    'gj-set', 'gj-mode', 'gj-seen', 'gj-stars', 'gj-soundok'];
-  const objectKeys = new Set(['banjjak-tree-v1', 'yogijogi', 'yogijogi-art']);
+    'gj-set', 'gj-mode', 'gj-seen', 'gj-stars', 'gj-soundok', 'ssukssuk'];
+  const objectKeys = new Set(['banjjak-tree-v1', 'yogijogi', 'yogijogi-art', 'ssukssuk']);
   const read = (key, fallback) => {
     try { const raw = localStorage.getItem(key); return raw === null ? fallback : JSON.parse(raw); }
     catch { return fallback; }
@@ -21,6 +21,18 @@
     window.dispatchEvent(new CustomEvent('modu:settings'));
   }
   function allowed(key) { return settings()[key] !== false; }
+  function localVoice(lang, preferredName) {
+    if (typeof window.SpeechSynthesisUtterance !== 'function' || !window.speechSynthesis) return null;
+    const locale = tag => (tag || '').replaceAll('_', '-').toLowerCase();
+    const exactTag = locale(lang), language = exactTag.split('-')[0];
+    try {
+      const voices = window.speechSynthesis.getVoices().filter(voice =>
+        voice.localService === true && locale(voice.lang).split('-')[0] === language);
+      const exact = voices.filter(voice => locale(voice.lang) === exactTag);
+      return exact.find(voice => voice.default) || exact.find(voice => preferredName?.test(voice.name)) || exact[0]
+        || voices.find(voice => voice.default) || voices[0] || null;
+    } catch { return null; }
+  }
   function reducedMotion() {
     return settings().reducedMotion || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false;
   }
@@ -121,6 +133,10 @@
       if (key === 'gj-set' && !['con', 'vow', 'bat', 'abc', 'word', 'kword', 'bword'].includes(value))
         throw new Error('글자 설정을 읽을 수 없어요.');
       if (key === 'gj-mode' && !['card', 'quiz', 'trace'].includes(value)) throw new Error('놀이 설정을 읽을 수 없어요.');
+      // 쑥쑥 마을 keeps child profiles; the game re-checks every field when it loads them.
+      if (key === 'ssukssuk' && (value.schema !== 1 || !Array.isArray(value.profiles) || value.profiles.length > 8
+        || value.profiles.some(profile => !plain(profile) || typeof profile.id !== 'string')))
+        throw new Error('쑥쑥 마을 기록의 형식이 올바르지 않아요.');
       records[key] = raw;
     }
     if (!Object.keys(records).length) throw new Error('이 파일에는 복원할 놀이 기록이 없어요.');
@@ -142,7 +158,7 @@
     }
     return verified;
   }
-  window.ModuData = { settings, setSetting, allowed, reducedMotion, announce, confirmLeave, snapshot, validate, restore };
+  window.ModuData = { settings, setSetting, allowed, localVoice, reducedMotion, announce, confirmLeave, snapshot, validate, restore };
   window.addEventListener('storage', event => { if (event.key === SETTINGS || event.key === null) applySettings(); });
   window.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change', applySettings);
   applySettings();

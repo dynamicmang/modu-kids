@@ -5,7 +5,7 @@
   <script src="./assets/data.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#edf6ff">
-  <meta name="description" content="만들고, 발견하고, 배우는 우리 아이의 작은 놀이터. 반짝반짝 트리, 요기조기, 글자 놀이터, Denis의 게임을 만나 보세요.">
+  <meta name="description" content="만들고, 발견하고, 배우는 우리 아이의 작은 놀이터. 쑥쑥 마을, 반짝반짝 트리, 요기조기, 글자 놀이터, Denis의 게임을 만나 보세요.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="모두키즈">
@@ -14,6 +14,7 @@
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="stylesheet" href="./assets/home.css">
+  <link rel="stylesheet" href="./assets/shared.css">
   <script src="./assets/updates.js" defer></script>
   <script src="./assets/parent.js" defer></script>
   <script src="./assets/app.js" defer></script>
@@ -45,6 +46,25 @@
         <button class="primary-action" id="apply-update" type="button">업데이트 적용</button>
       </section>
       <section class="games" id="games" aria-label="놀이 고르기" tabindex="-1">
+        <a class="game-card town-card" href="./ssukssuk/index.html">
+          <div class="art town-art">
+            <span class="category">마음 쑥쑥 · 생활 이야기</span>
+            <svg viewBox="0 0 360 240" aria-hidden="true">
+              <rect x="46" y="58" width="268" height="160" rx="14" fill="#7d6b5d"/>
+              <rect x="56" y="68" width="92" height="64" rx="4" fill="#f5e2c3"/><rect x="156" y="68" width="60" height="64" rx="4" fill="#dcf0f6"/><rect x="224" y="68" width="80" height="64" rx="4" fill="#f4ecda"/>
+              <rect x="56" y="140" width="176" height="68" rx="4" fill="#ecdcc1"/><rect x="240" y="140" width="64" height="68" rx="4" fill="#ddd8cf"/>
+              <rect x="62" y="74" width="28" height="36" rx="5" fill="#8fc1ea"/><rect x="62" y="74" width="28" height="9" rx="4" fill="#fff"/>
+              <rect x="162" y="74" width="28" height="26" rx="9" fill="#fff"/><ellipse cx="190" cy="116" rx="16" ry="7" fill="#8fd0ee" opacity=".8"/>
+              <rect x="246" y="96" width="42" height="18" rx="5" fill="#c48b57"/>
+              <rect x="66" y="186" width="58" height="16" rx="7" fill="#e27d6a"/><rect x="118" y="158" width="74" height="40" rx="12" fill="#d3e6d0"/>
+              <g transform="translate(146 184)"><ellipse rx="12" ry="4" cy="2" fill="#ffd65c"/><rect x="-7" y="-26" width="14" height="16" rx="5" fill="#f47c5c"/><circle cy="-33" r="9" fill="#f6d3b6"/><path d="M-9-34a9 9 0 0 1 18 0z" fill="#3b2a24"/></g>
+              <g transform="translate(178 178)"><circle r="16" fill="#fff"/><text y="7" text-anchor="middle" font-size="18">🙂</text></g>
+              <path d="m268 40 6 12 13 2-10 9 2 13-11-6-12 6 3-13-10-9 13-2Z" fill="#ffd36e"/>
+              <g transform="translate(92 36)"><path d="M0 18C0 4 10-4 20-6 18 6 10 14 0 18Z" fill="#5fae6a"/><path d="M0 18C0 6-8 0-16 0-14 10-8 16 0 18Z" fill="#77c582"/><path d="M0 18v14" stroke="#4d8f57" stroke-width="3" stroke-linecap="round"/></g>
+            </svg>
+          </div>
+          <div class="card-copy"><h2>쑥쑥 마을 <span class="new-badge">새 놀이</span></h2><p>우리 집에서 보내는 하루 이야기. <br>안전하게, 예의 바르게, 마음을 말로 표현해 봐!</p><span class="play-label">하루 시작하기 <span aria-hidden="true">✦</span></span></div>
+        </a>
         <a class="game-card tree-card" href="./xmas-tree/xmas-tree.html">
           <div class="art tree-art">
             <span class="category">상상 쑥쑥 · 만들기</span>
@@ -127,10 +147,11 @@
         <label class="setting-row"><span>배경 음악</span><input type="checkbox" data-setting="music"></label>
         <label class="setting-row"><span>효과음</span><input type="checkbox" data-setting="effects"></label>
         <label class="setting-row"><span>읽어 주는 목소리</span><input type="checkbox" data-setting="voice"></label>
+        <button class="modu-quiet" type="button" data-voice-guide>음성 설치 방법</button>
         <label class="setting-row"><span>화면 효과 줄이기</span><input type="checkbox" data-setting="reducedMotion"></label>
         <p id="settings-status" class="guide-note" role="status"></p>
       </section>
-      <section aria-labelledby="backup-title"><h3 id="backup-title">놀이 기록 옮기기</h3><p>트리, 스티커, 그림과 학습 기록을 파일 하나에 담아요. 다른 기기에서는 이 파일을 불러와 주세요.</p>
+      <section aria-labelledby="backup-title"><h3 id="backup-title">놀이 기록 옮기기</h3><p>트리, 스티커, 그림, 학습 기록과 쑥쑥 마을 이야기 기록을 파일 하나에 담아요. 다른 기기에서는 이 파일을 불러와 주세요.</p>
         <div class="parent-actions"><button id="export-records" class="secondary-action" type="button">기록 파일 저장</button><button id="choose-records" class="secondary-action" type="button">기록 파일 불러오기</button></div>
         <input id="import-records" type="file" accept=".json,application/json" hidden>
         <div id="restore-preview" class="restore-preview" hidden><p id="restore-description"></p><p>복원하면 이 기기의 놀이 기록을 파일의 기록으로 바꿔요. 현재 기록을 남기려면 먼저 ‘기록 파일 저장’을 눌러 주세요. 다른 창의 놀이는 닫아 주세요.</p><div class="parent-actions"><button id="confirm-restore" class="primary-action" type="button">이 기록으로 복원</button><button id="cancel-restore" class="secondary-action" type="button">취소</button></div></div>
@@ -139,7 +160,7 @@
       <section aria-labelledby="version-title"><h3 id="version-title">업데이트</h3><p id="app-version"></p><button id="check-update" class="secondary-action" type="button">업데이트 확인</button><p id="update-status" class="guide-note" role="status"></p></section>
       <details class="more-help"><summary>설치·오프라인·기록 안내</summary>
       <section><h3>한 주소로 여러 가지 놀이</h3><p>놀이를 마치면 각 게임의 ‘놀이 선택’ 버튼으로 돌아올 수 있어요. 요기조기에서는 게임 안의 처음으로 버튼으로 나온 뒤 선택해 주세요. ‘여름’에서는 ‘Denis 메뉴’로 돌아올 수 있어요.</p></section>
-      <section><h3>인터넷이 없어도</h3><p>첫 화면 아래 ‘오프라인 놀이 준비 완료’ 표시가 나온 뒤에는 저장된 게임을 인터넷 없이도 열 수 있어요. 웹 글꼴은 기본 글꼴로 보일 수 있고, 글자 읽기 음성은 기기에 설치된 음성과 브라우저에 따라 인터넷 연결이 필요할 수 있어요. 기기에서 저장 공간을 정리하면 다시 준비해야 할 수 있어요.</p></section>
+      <section><h3>인터넷이 없어도</h3><p>‘오프라인 놀이 준비 완료’가 보이면 인터넷 없이도 놀 수 있어요. 읽어 주는 목소리는 기기에 설치된 음성을 사용해요. 기기의 저장 공간을 정리하면 오프라인 놀이를 다시 준비해야 할 수 있어요.</p></section>
       <section><h3>새로운 놀이 내용 받기</h3><p>첫 화면에서 새 버전 안내가 보이면 ‘업데이트 적용’을 눌러 주세요. 이 메뉴의 ‘업데이트 확인’으로도 확인할 수 있어요. 놀이 중인 화면은 자동으로 새로고침하지 않아요.</p></section>
       <section><h3>놀이 기록</h3><p>게임 기록은 지금 사용하는 기기와 브라우저에 저장돼요. 다른 기기나 설치된 앱으로 자동 이전·동기화되지는 않아요.</p></section>
       </details>

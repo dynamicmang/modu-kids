@@ -146,3 +146,19 @@ dialog{--dialog-pad:27px}.dialog-top{position:sticky;top:calc(-1 * var(--dialog-
   .update-note { flex-direction: row; align-items: center; gap: 12px; }
   .update-note button { width: auto; }
 }
+
+/* 쑥쑥 마을: the featured card spans the whole row above the other games. */
+.town-card { grid-column: 1 / -1; flex-direction: row; }
+.town-card .art { flex: 0 0 42%; display: grid; place-items: center; padding: 34px 12px 8px; }
+.town-card .art svg { max-height: 230px; }
+.town-card .play-label { margin-top: 8px; }
+.town-art { background: #e3f4df; }
+.town-art .category { color: #2f6b40; }
+.town-card .card-copy { justify-content: center; }
+.town-card .play-label { background: #e3f4df; color: #2b6a3e; max-width: 340px; }
+.new-badge { display: inline-block; vertical-align: middle; margin-left: 6px; padding: 2px 10px; border-radius: 999px; background: #ffd65c; color: #5a3f0a; font-size: 14px; letter-spacing: 0; }
+@media (max-width: 720px), (max-width: 1024px) and (orientation: portrait) {
+  .town-card { flex-direction: column; }
+  .town-card .art { flex: none; }
+  .games .town-card .card-copy p { display: block; margin: 4px 0 0; font-size: 14px; line-height: 1.6; }
+}
