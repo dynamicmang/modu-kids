@@ -44,7 +44,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px}
 h1{font-family:var(--display);font-weight:400;font-size:clamp(1.7rem,6vw,2.5rem);margin:0;line-height:1;display:flex;gap:.04em}
 h1 span:nth-child(1){color:var(--berry)} h1 span:nth-child(2){color:var(--sea)} h1 span:nth-child(3){color:var(--leaf);margin-left:.25em}
 h1 span:nth-child(4){color:var(--ink)} h1 span:nth-child(5){color:var(--sun)}
-.stars{font-family:var(--display);font-size:1.3rem;background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:5px 16px;display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.stars{min-height:var(--modu-tap,48px);box-sizing:border-box;font-family:var(--display);font-size:1.3rem;background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:5px 16px;display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
 .stars svg{width:24px;height:24px;fill:var(--sun)}
 .stars.bump{animation:bump .5s}
 @keyframes bump{40%{transform:scale(1.25)}}
@@ -67,7 +67,7 @@ h1 span:nth-child(4){color:var(--ink)} h1 span:nth-child(5){color:var(--sun)}
 .foot{font-size:.85rem;color:var(--muted);text-align:center;margin:0}
 .foot p{margin:0}
 .head-right{display:flex;align-items:center;gap:8px}
-.sound-btn{width:48px;height:48px;border-radius:50%;background:var(--paper);border:2px solid var(--line);display:grid;place-items:center;color:var(--sea)}
+.sound-btn{width:var(--modu-tap,48px);height:var(--modu-tap,48px);border-radius:50%;background:var(--paper);border:2px solid var(--line);display:grid;place-items:center;color:var(--sea)}
 .sound-btn svg{width:24px;height:24px;fill:currentColor}
 
 /* 소리 확인 창 (페이지 안 창: 이 화면에서는 브라우저 alert가 막혀 있음) */

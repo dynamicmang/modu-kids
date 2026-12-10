@@ -64,10 +64,10 @@ h1 span:nth-child(4){color:var(--blue);transform:translateY(4px) rotate(6deg)}
 @media (max-width:380px){.scard .nm{font-size:18px;padding:0 2px}.play{width:34px;height:34px}}
 .play svg{width:20px;height:20px;aspect-ratio:auto}
 .note{font-size:15px;color:var(--soft);line-height:1.6;margin:0;max-width:65ch}.note summary{cursor:pointer;font-weight:700;padding:6px 0;width:max-content}.note p{margin:6px 0 0}
-.icon{width:58px;height:58px;border-radius:50%;background:var(--card);display:grid;place-items:center;
+.icon{width:var(--modu-tap,48px);height:var(--modu-tap,48px);border-radius:50%;background:var(--card);display:grid;place-items:center;
   box-shadow:0 4px 0 var(--line);flex:none}
 .icon:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
-.icon svg{width:30px;height:30px}
+.icon svg{width:var(--modu-tap-icon,24px);height:var(--modu-tap-icon,24px)}
 .icon:disabled{opacity:.4;cursor:default}
 
 /* ---------- game ---------- */
@@ -193,8 +193,6 @@ h1 span:nth-child(4){color:var(--blue);transform:translateY(4px) rotate(6deg)}
 @media (max-height:500px){
   .p1{padding-block:6px 8px}
   .p1 .bar{min-height:46px;padding-bottom:4px}
-  .p1 .icon{width:44px;height:44px}
-  .p1 .icon svg{width:22px;height:22px}
   .p1 .st{width:28px;height:28px}
   .p1 .clock{font-size:19px;padding:5px 12px 3px 8px}
   .track{margin-bottom:6px;height:6px}
@@ -262,7 +260,7 @@ h1 span:nth-child(4){color:var(--blue);transform:translateY(4px) rotate(6deg)}
 @keyframes cuse{to{transform:scale(0) rotate(200deg);opacity:0}}
 .cslots .pr.pop{animation:cpop .45s ease-out}
 @keyframes cpop{0%{transform:scale(.3)}65%{transform:scale(1.3)}100%{transform:scale(1)}}
-.claw .bar .spacer{width:44px;flex:none}.p2 .claw .bar .spacer{display:none}
+.claw .bar .spacer{flex:none}.p2 .claw .bar .spacer{display:none}
 .cgot{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}.cgot svg{width:44px;height:44px}
 @media (max-height:500px){.cbtn{width:76px;height:76px}.cbtn svg{width:42px;height:42px}.carr{width:58px;height:58px;border-radius:18px}.carr svg{width:32px;height:32px}}
 @media (max-width:360px){.cpad{gap:10px}.carr{width:60px;height:60px}.cbtn{width:84px;height:84px}}
@@ -340,7 +338,7 @@ h1 span:nth-child(4){color:var(--blue);transform:translateY(4px) rotate(6deg)}
 .solo .board{flex-direction:row}
 .solo .prog{flex:1;align-items:center}
 .solo .pic{width:min(100cqw, calc((100cqh - 4px) * 4 / 3))}
-.spacer{width:58px;flex:none}
+.spacer{width:var(--modu-tap,48px);flex:none}
 .turns{display:flex;align-items:center;gap:12px;justify-content:center}
 .turns .tag{opacity:.4;transform:scale(.9);transition:transform .2s,opacity .2s}
 .turns .tag.turn{opacity:1;transform:scale(1.08);box-shadow:0 0 0 4px #fff,0 0 0 7px var(--c)}
@@ -374,8 +372,8 @@ button.fic.on{border-color:var(--sun)}
 .fr.back .fr-in{animation:pop .5s cubic-bezier(.3,1.8,.5,1)}
 .puff{fill:#fff;opacity:.9;transform-box:fill-box;transform-origin:center;animation:puff .6s ease-out forwards}
 @keyframes puff{to{transform:scale(2.4);opacity:0}}
-.rstars{display:flex;gap:2px;flex:none;width:58px;justify-content:flex-end}
-.rstars .st{width:19px;height:19px}
+.rstars{display:flex;gap:2px;flex:none;width:auto;min-width:var(--modu-tap,48px);justify-content:flex-end}
+.rstars .st{flex:none;width:19px;height:19px}
 .watch{display:flex;align-items:center;gap:8px;min-width:0;width:min(260px,100%)}
 .watch svg{width:34px;height:34px;flex:none;color:var(--ink)}
 .watch .track{flex:1;margin:0;height:12px}
@@ -383,9 +381,8 @@ button.fic.on{border-color:var(--sun)}
 .cover{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:20px;background:rgba(36,48,100,.92);display:grid;place-items:center;animation:fadeIn .25s ease}
 .cover svg{width:28%;height:auto;max-width:120px}
 @keyframes fadeIn{from{opacity:0}}
-@media (max-width:520px){.spacer,.rstars{width:48px}.fic{width:42px;height:42px}.fic svg{width:34px;height:34px}button.fic{width:48px;height:48px}button.fic svg{width:38px;height:38px}.fics{gap:4px}}
-@media (max-width:360px){.spacer,.rstars{width:44px}.rstars .st{width:15px;height:15px}button.fic{width:44px;height:44px;border-width:2px}button.fic svg{width:34px;height:34px}.fic{width:38px;height:38px}.fic svg{width:31px;height:31px}}
-@media (max-height:500px){.solo .spacer,.solo .rstars{width:44px}}
+@media (max-width:520px){.fic{width:42px;height:42px}.fic svg{width:34px;height:34px}button.fic{width:48px;height:48px}button.fic svg{width:38px;height:38px}.fics{gap:4px}}
+@media (max-width:360px){.rstars .st{width:15px;height:15px}button.fic{width:44px;height:44px;border-width:2px}button.fic svg{width:34px;height:34px}.fic{width:38px;height:38px}.fic svg{width:31px;height:31px}}
 @media (min-width:700px) and (min-height:600px){
   .p1.solo .fics{gap:10px}
   .p1.solo .fic{width:64px;height:64px}.p1.solo .fic svg{width:54px;height:54px}
@@ -459,8 +456,6 @@ button.fic.on{border-color:var(--sun)}
 .arming button{pointer-events:none}
 @media (max-width:520px){
   .p1 .bar{gap:8px;min-height:52px}
-  .p1 .icon{width:48px;height:48px}
-  .p1 .icon svg{width:24px;height:24px}
   .p1 .stars{gap:4px;flex-wrap:nowrap}
   .p1 .st{width:30px;height:30px}
   .p1 .clock{font-size:20px;min-width:80px;padding:6px 12px 4px 8px}
@@ -473,7 +468,6 @@ button.fic.on{border-color:var(--sun)}
 @media (max-width:360px){
   .done{font-size:18px;padding:9px 12px 7px}
   .p1 .bar{gap:6px}
-  .p1 .icon{width:44px;height:44px}
   .p1 .st{width:25px;height:25px}
   .p1 .stars{gap:2px}
   .p1 .clock{font-size:18px;min-width:70px;padding:5px 10px 3px 7px;gap:4px}
@@ -599,17 +593,13 @@ button.fic.on{border-color:var(--sun)}
 .opts .sw.curc{width:44px;height:44px;flex:none;border-radius:50%;pointer-events:none;box-shadow:0 0 0 3px var(--ink)}
 .pclear.sure,#game .icon[data-act="home"].sure{background:var(--coral);animation:tick 1s ease-in-out infinite}
 .paint .bar{gap:8px;min-height:56px}
-.paint .bar .icon{width:48px;height:48px}
-.paint .bar .icon svg{width:24px;height:24px}
-.paint .pdone{flex:none;min-height:48px;padding:6px 12px;font-size:18px;white-space:nowrap}
+.paint .pdone{flex:none;min-height:var(--modu-tap,48px);padding:6px 12px;font-size:18px;white-space:nowrap}
 .paint .pdone svg{width:20px;height:20px}
 .paint-current{flex:1;min-width:0;margin:0;display:flex;justify-content:center;align-items:center;gap:5px;color:var(--ink);font-size:clamp(13px,2.4vw,16px);font-weight:700;line-height:1.35;word-break:keep-all}
 .paint-current svg{display:block;flex:none;width:24px;height:24px}
 @container painting (max-width:400px){
   .paint .bar{gap:5px;min-height:50px}
-  .paint .bar .icon{width:44px;height:44px}
-  .paint .bar .icon svg{width:22px;height:22px}
-  .paint .pdone{min-height:44px;padding-inline:9px;font-size:16px}
+  .paint .pdone{padding-inline:9px;font-size:16px}
   .paint-current svg{width:21px;height:21px}
 }
 .paint-current-label{min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
@@ -675,8 +665,8 @@ button.fic.on{border-color:var(--sun)}
   .opts{min-height:56px}.ob{width:54px;height:54px}
   .pal{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:9px}
 }
-.galbtn{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:6px 16px 6px 8px;box-shadow:0 4px 0 var(--line);font-family:var(--display);font-size:20px;flex:none}
-.galbtn svg{width:40px;height:40px}
+.galbtn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:var(--modu-tap,48px);min-width:var(--modu-tap,48px);background:var(--card);border-radius:999px;padding:0 16px 0 6px;box-shadow:0 4px 0 var(--line);font-family:var(--display);font-size:20px;flex:none}
+.galbtn svg{width:calc(var(--modu-tap,48px) - 12px);height:calc(var(--modu-tap,48px) - 12px)}
 .galbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 .gcard{background:var(--card);border-radius:32px;padding:16px;width:min(940px,100%);max-height:calc(var(--vh) - 32px);overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px}
 .ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
@@ -686,7 +676,7 @@ button.fic.on{border-color:var(--sun)}
 .gbig{display:flex;flex-direction:column;align-items:center;gap:14px}
 .gbig > svg{display:block;width:min(100%,calc((var(--vh) - 250px) * 4 / 3));min-width:200px;height:auto;border-radius:18px;box-shadow:0 4px 0 var(--line)}
 .gbig.mural-gallery > svg{width:min(100%,calc(max(110px,var(--vh) - 150px) * var(--mural-ratio)));min-width:0;background:#fff}
-@media (max-width:420px){.galbtn span{display:none}.galbtn{padding:6px}}
+@media (max-width:420px){.galbtn span{display:none}.galbtn{padding:0}}
 @media (max-height:500px){.gbig > svg{width:min(100%,calc((var(--vh) - 150px) * 4 / 3))}.gbig{gap:8px}}
 /* phone on its side: buttons sit beside the picture so both stay on screen without scrolling */
 @media (max-height:500px) and (orientation:landscape){.gbig{flex-direction:row;justify-content:center;gap:16px}.gbig > svg{width:min(62%,calc((var(--vh) - 150px) * 4 / 3));min-width:0}.gbig .actions{flex-direction:column;flex-wrap:nowrap}}

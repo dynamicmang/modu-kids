@@ -45,7 +45,7 @@ async function request(path){let result;handlers.get('fetch')({request:new Reque
   assert(stores.has('another-app:cache') && stores.has('modu-kids:/other-project/:v1'));
   assert(!stores.has('modu-kids:/modu-kids/:v0'));
   assert(!stores.has('modu-kids:/modu-kids/:v1'));
-  assert(stores.has('modu-kids:/modu-kids/:2026.12.10.19'));
+  assert(stores.has('modu-kids:/modu-kids/:2026.12.10.20'));
   let work,ready;
   handlers.get('message')({data:{type:'OFFLINE_STATUS'},ports:[{postMessage:v=>ready=v.ready}],waitUntil:p=>work=p});await work;assert.equal(ready,true);
   context.self.registration.active = {}; skipped = false;

@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const RELEASE = '2026.12.10.19';
+  const RELEASE = '2026.12.10.20';
   const APPLY_LABEL = '업데이트 적용';
   const $ = id => document.getElementById(id);
   let registration, applying = false, applyTimer;

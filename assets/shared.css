@@ -19,6 +19,26 @@ body :is(.modu-home,.modu-quiet) {
   -webkit-tap-highlight-color: transparent;
 }
 body .modu-home { align-self: flex-start; width: max-content; }
+
+/* One size for every top-bar button in every game: 48px on phones, 56px on tablets, 44px where space is tight. */
+:root { --modu-tap: 48px; --modu-tap-icon: 24px; }
+@media (min-width: 700px) and (min-height: 700px) { :root { --modu-tap: 56px; --modu-tap-icon: 28px; } }
+@media (max-width: 360px), (max-height: 500px) and (orientation: landscape) { :root { --modu-tap: 44px; --modu-tap-icon: 22px; } }
+/* "← 놀이 선택" looks like a button everywhere; each game tints it through these colors. */
+body .modu-home {
+  min-height: var(--modu-tap);
+  padding: 0 16px 0 12px;
+  border-radius: 999px;
+  background: var(--modu-chip, #fff);
+  color: var(--modu-chip-ink, #243064);
+  box-shadow: 0 3px 0 var(--modu-chip-edge, #d3e0f2);
+  font-weight: 700;
+}
+body .modu-home .modu-icon { width: 22px; height: 22px; font-size: 20px; }
+body .modu-home:active { box-shadow: 0 1px 0 var(--modu-chip-edge, #d3e0f2); }
+body[data-modu-game="yogijogi"] { --modu-chip-edge: #c9def5; }
+body[data-modu-game="tree"] { --modu-chip: var(--night-2); --modu-chip-ink: var(--ink); --modu-chip-edge: rgba(0, 0, 0, .3); }
+body[data-modu-game="language"] { --modu-chip: var(--paper); --modu-chip-ink: var(--ink); --modu-chip-edge: var(--line); }
 body .modu-icon {
   display: inline-grid;
   place-items: center;
@@ -59,6 +79,10 @@ body[data-modu-game="tree"] .top{
   padding-right:max(16px,var(--modu-safe-right));
 }
 body[data-modu-game="tree"] :is(.stage,.panel,.lpanel){min-width:0}
+body[data-modu-game="tree"] .top .btn{min-height:var(--modu-tap);font-size:16px}
+body[data-modu-game="tree"] .top .btn svg{width:22px;height:22px}
+body[data-modu-game="tree"] .top .btn.icon{width:var(--modu-tap);padding:0;justify-content:center}
+body[data-modu-game="tree"] :is(.stage-actions .btn,.seg button){min-height:44px;min-width:44px;justify-content:center}
 body[data-modu-game="tree"] :is(.panel,.lpanel){box-sizing:border-box}
 body[data-modu-game="tree"] .modal{
   box-sizing:border-box;
@@ -81,13 +105,15 @@ body[data-modu-game="tree"] .draw-card>.actions:has(#drawSave){order:2}
     padding-right:max(12px,var(--modu-safe-right));
   }
   body[data-modu-game="tree"] .top .modu-home{
-    width:40px;min-width:40px;height:40px;min-height:40px;
-    padding:8px;gap:0;font-size:0;border-radius:12px;
+    width:var(--modu-tap);min-width:var(--modu-tap);height:var(--modu-tap);min-height:var(--modu-tap);
+    padding:0;gap:0;font-size:0;border-radius:50%;
   }
+  /* the music button drops its label here, so it becomes a round icon like the others */
+  body[data-modu-game="tree"] .top #musicBtn{width:var(--modu-tap);padding:0;justify-content:center}
 }
 @media(max-width:599px) and (orientation:portrait){
   body[data-modu-game="tree"] .top{
-    display:grid;grid-template-columns:40px minmax(0,1fr) auto;
+    display:grid;grid-template-columns:var(--modu-tap) minmax(0,1fr) auto;
     grid-template-areas:"home title music" "name name name";
     gap:6px 8px;
   }
@@ -125,17 +151,17 @@ body[data-modu-game="language"] header{flex-wrap:wrap;row-gap:8px}
     padding-bottom:max(12px,var(--modu-safe-bottom));
   }
   body[data-modu-game="language"] .wrap{
-    grid-template-columns:44px minmax(0,1fr) auto auto;
+    grid-template-columns:var(--modu-tap) minmax(0,1fr) auto auto;
     grid-template-areas:"home sets modes head" "stage stage stage stage" "foot foot foot foot";
   }
   body[data-modu-game="language"] .wrap>.modu-home{
-    grid-area:home;width:44px;height:44px;padding:10px;gap:0;font-size:0;
-    align-self:center;
+    grid-area:home;width:var(--modu-tap);height:var(--modu-tap);padding:0;gap:0;font-size:0;
+    border-radius:50%;align-self:center;
   }
 }
 @media(orientation:landscape) and (max-height:540px) and (max-width:740px){
   body[data-modu-game="language"] .wrap{
-    grid-template-columns:44px minmax(0,1fr) auto;
+    grid-template-columns:var(--modu-tap) minmax(0,1fr) auto;
     grid-template-areas:"home modes head" "sets sets sets" "stage stage stage" "foot foot foot";
   }
   body[data-modu-game="language"] .modes{justify-self:start}
