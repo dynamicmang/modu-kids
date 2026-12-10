@@ -18,7 +18,8 @@ class MemoryCache {
 const caches = {
   async open(name){if(!stores.has(name))stores.set(name,new MemoryCache());return stores.get(name);},
   async keys(){return [...stores.keys()];},
-  async delete(name){return stores.delete(name);}
+  async delete(name){return stores.delete(name);},
+  async match(key){for (const c of stores.values()){const r=await c.match(key); if(r) return r;}}
 };
 let claimed = false, skipped = false, playingClients = [];
 const context = {
@@ -45,7 +46,7 @@ async function request(path){let result;handlers.get('fetch')({request:new Reque
   assert(stores.has('another-app:cache') && stores.has('modu-kids:/other-project/:v1'));
   assert(!stores.has('modu-kids:/modu-kids/:v0'));
   assert(!stores.has('modu-kids:/modu-kids/:v1'));
-  assert(stores.has('modu-kids:/modu-kids/:2026.12.10.20'));
+  assert(stores.has('modu-kids:/modu-kids/:2026.12.10.21'));
   let work,ready;
   handlers.get('message')({data:{type:'OFFLINE_STATUS'},ports:[{postMessage:v=>ready=v.ready}],waitUntil:p=>work=p});await work;assert.equal(ready,true);
   context.self.registration.active = {}; skipped = false;
@@ -66,9 +67,19 @@ async function request(path){let result;handlers.get('fetch')({request:new Reque
   assert.match(await (await request('yogijogi/yogijogi.html')).text(),/요기조기/);
   assert.match(await (await request('language-playground/language-playground.html?from=home')).text(),/글자 놀이터/);
   assert.match(await (await request('denis/index.html')).text(),/href="\.\/summer\.html"/);
-  assert.match(await (await request('denis/summer.html')).text(),/<title>여름/);
+  assert.match(await (await request('denis/summer.html')).text(),/<title[^>]*>여름/);
   assert.match(await (await request('denis/summer.css')).text(),/#sea/);
   assert.match(await (await request('denis/summer.js')).text(),/sharkTimes/);
+  // Fonts are saved in the app, so text keeps its look offline.
+  const fontCss = fs.readFileSync(path.join(root, 'assets/fonts.css'), 'utf8');
+  const fontNames = [...fontCss.matchAll(/url\(\.\/fonts\/([^)]+)\)/g)].map(m => m[1]);
+  assert(fontNames.length > 100, 'every font piece is listed');
+  for (const name of fontNames) assert(fs.existsSync(path.join(root, 'assets/fonts', name)), 'font file exists: ' + name);
+  assert.equal((await request('assets/fonts.css')).status, 200);
+  for (const name of [fontNames[0], fontNames.at(-1), 'jua-50.woff2']) assert.equal((await request('assets/fonts/' + name)).status, 200, name);
+  assert.equal(await request('assets/fonts/missing.txt'), undefined);
+  for (const page of ['index.html','xmas-tree/xmas-tree.html','yogijogi/yogijogi.html','language-playground/language-playground.html','assets/home.css'])
+    assert.doesNotMatch(fs.readFileSync(path.join(root, page), 'utf8'), /fonts\.googleapis|fonts\.gstatic/, page + ' loads fonts from the app');
   // 쑥쑥 마을 is unreleased: the published app neither saves nor serves it offline.
   assert.equal(await request('ssukssuk/index.html'),undefined);
   assert.equal(await request('unknown.html'),undefined);

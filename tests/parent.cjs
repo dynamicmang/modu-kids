@@ -6,6 +6,7 @@ class Element extends EventTarget {
   hidden = true; disabled = false; textContent = ''; value = ''; dataset = {}; checked = false;
   click() { if (!this.disabled) this.dispatchEvent(new Event('click')); }
   focus() { this.focused = true; }
+  querySelectorAll() { return []; }
   remove() {}
 }
 const elements = new Map();
@@ -17,7 +18,7 @@ const window = new EventTarget(); window.matchMedia = () => ({ matches: false })
 let playing = true, downloads = 0;
 window.ModuUpdates = { message: async () => ({ playing }) };
 const document = {
-  documentElement: { dataset: {} }, getElementById: $, querySelectorAll: () => settings,
+  documentElement: { dataset: {} }, getElementById: $, addEventListener: () => {}, querySelectorAll: () => settings,
   body: { append: () => {} }, createElement: () => { const link = new Element(); link.click = () => downloads++; return link; }
 };
 const context = vm.createContext({

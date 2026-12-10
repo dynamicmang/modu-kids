@@ -5,10 +5,9 @@
   <script src="../assets/data.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 
-<title>글자 놀이터</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<title data-en="Letter Playground">글자 놀이터</title>
+<meta name="description" content="자음, 모음, 받침, 알파벳과 낱말을 카드, 소리 찾기, 따라 쓰기로 익혀요." data-en-content="Learn Korean and English letters and words with cards, sound quizzes and tracing.">
+<link rel="stylesheet" href="../assets/fonts.css">
 <style>
 /* Layout: 세로 화면은 한 줄 기둥(머리줄 → 글자 묶음 → 놀이 → 무대), 가로 화면은 무대 안을 좌우 2칸으로. 낮은 가로 화면(폰 가로)은 위 컨트롤을 한 줄로 접는다. */
 :root{
@@ -62,6 +61,9 @@ h1 span:nth-child(4){color:var(--ink)} h1 span:nth-child(5){color:var(--sun)}
 .mode svg{width:24px;height:24px}
 .mode[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 @media (max-width:380px){.mode{font-size:.95rem;gap:4px}.mode svg{width:20px;height:20px}}
+/* English: longer words in the title and set labels */
+html[lang="en"] h1{font-size:clamp(1.35rem,5vw,2.3rem)}
+html[lang="en"] .set small{font-size:.7rem;letter-spacing:-.01em}
 
 .stage{background:var(--paper);border:2px solid var(--line);border-radius:28px;padding:16px clamp(10px,3vw,28px);position:relative;min-width:0}
 .foot{font-size:.85rem;color:var(--muted);text-align:center;margin:0}
@@ -255,76 +257,76 @@ h1 span:nth-child(4){color:var(--ink)} h1 span:nth-child(5){color:var(--sun)}
 <link rel="apple-touch-icon" href="../assets/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="모두키즈">
+<meta name="apple-mobile-web-app-title" content="모두키즈" data-en-content="Modu Kids">
 <link rel="stylesheet" href="../assets/shared.css">
 <script src="../assets/app.js" defer></script>
 </head>
 <body>
 <div class="wrap">
-  <a class="modu-home" href="../index.html" aria-label="모두키즈 놀이 선택으로 돌아가기"><span class="modu-icon" aria-hidden="true">←</span> 놀이 선택</a>
+  <a class="modu-home" href="../index.html" aria-label="모두키즈 놀이 선택으로 돌아가기" data-en-aria-label="Back to Modu Kids games"><span class="modu-icon" aria-hidden="true">←</span> <span data-en="Games">놀이 선택</span></a>
   <header>
-    <h1 aria-label="글자 놀이터"><span>글</span><span>자</span><span>놀</span><span>이</span><span>터</span></h1>
+    <h1 aria-label="글자 놀이터" data-en-aria-label="Letter Playground" data-en="&lt;span&gt;Letter&lt;/span&gt;&lt;span&gt;&lt;/span&gt;&lt;span&gt;Play&lt;/span&gt;&lt;span&gt;&lt;/span&gt;&lt;span&gt;ground&lt;/span&gt;"><span>글</span><span>자</span><span>놀</span><span>이</span><span>터</span></h1>
     <div class="head-right">
-      <button class="sound-btn" id="soundBtn" aria-label="소리 확인하기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 010 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
-      <div class="stars" id="stars" title="모은 별"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg><span id="starCount">0</span></div>
+      <button class="sound-btn" id="soundBtn" aria-label="소리 확인하기" data-en-aria-label="Check the sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 010 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <div class="stars" id="stars" title="모은 별" data-en-title="Stars collected"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg><span id="starCount">0</span></div>
     </div>
   </header>
 
-  <div class="sets" role="group" aria-label="글자 고르기">
-    <button class="set" id="set-con" data-set="con" style="--c:var(--berry);--soft:var(--soft-berry)">ㄱ ㄴ ㄷ<small>자음 19개</small></button>
-    <button class="set" id="set-vow" data-set="vow" style="--c:var(--sea);--soft:var(--soft-sea)">ㅏ ㅑ ㅓ<small>모음 21개</small></button>
-    <button class="set" id="set-bat" data-set="bat" style="--c:var(--sun);--soft:var(--soft-sun)">책 곰 별<small>받침 32개</small></button>
-    <button class="set" id="set-bword" data-set="bword" style="--c:var(--cocoa);--soft:var(--soft-cocoa)">선물<small>받침 단어 80개</small></button>
-    <button class="set" id="set-kword" data-set="kword" style="--c:var(--mint);--soft:var(--soft-mint)">나무<small>한글 단어 80개</small></button>
-    <button class="set" id="set-abc" data-set="abc" style="--c:var(--leaf);--soft:var(--soft-leaf)">A B C<small>알파벳 26개</small></button>
-    <button class="set" id="set-word" data-set="word" style="--c:var(--grape);--soft:var(--soft-grape)">cat<small>영어 단어 80개</small></button>
+  <div class="sets" role="group" aria-label="글자 고르기" data-en-aria-label="Pick letters">
+    <button class="set" id="set-con" data-set="con" style="--c:var(--berry);--soft:var(--soft-berry)">ㄱ ㄴ ㄷ<small data-en="19 consonants">자음 19개</small></button>
+    <button class="set" id="set-vow" data-set="vow" style="--c:var(--sea);--soft:var(--soft-sea)">ㅏ ㅑ ㅓ<small data-en="21 vowels">모음 21개</small></button>
+    <button class="set" id="set-bat" data-set="bat" style="--c:var(--sun);--soft:var(--soft-sun)">책 곰 별<small data-en="32 batchim">받침 32개</small></button>
+    <button class="set" id="set-bword" data-set="bword" style="--c:var(--cocoa);--soft:var(--soft-cocoa)">선물<small data-en="80 batchim words">받침 단어 80개</small></button>
+    <button class="set" id="set-kword" data-set="kword" style="--c:var(--mint);--soft:var(--soft-mint)">나무<small data-en="80 Korean words">한글 단어 80개</small></button>
+    <button class="set" id="set-abc" data-set="abc" style="--c:var(--leaf);--soft:var(--soft-leaf)">A B C<small data-en="26 letters">알파벳 26개</small></button>
+    <button class="set" id="set-word" data-set="word" style="--c:var(--grape);--soft:var(--soft-grape)">cat<small data-en="80 English words">영어 단어 80개</small></button>
   </div>
 
-  <div class="modes" role="group" aria-label="놀이 고르기">
-    <button class="mode" id="mode-card" data-mode="card"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="3" width="15" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9 16l3-8 3 8M10.2 13h3.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>카드</button>
-    <button class="mode" id="mode-quiz" data-mode="quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.5a5 5 0 0110 0c0 2.6-2 3.6-3 4.6-.8.8-1 1.6-1 2.6a2.8 2.8 0 01-5 1.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M10 9.5a2 2 0 014 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>소리 찾기</button>
-    <button class="mode" id="mode-trace" data-mode="trace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16 4.5l3.5 3.5-11 11z M14 6.5l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>따라 쓰기</button>
+  <div class="modes" role="group" aria-label="놀이 고르기" data-en-aria-label="Pick a game">
+    <button class="mode" id="mode-card" data-mode="card"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="3" width="15" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9 16l3-8 3 8M10.2 13h3.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-en="Cards">카드</span></button>
+    <button class="mode" id="mode-quiz" data-mode="quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.5a5 5 0 0110 0c0 2.6-2 3.6-3 4.6-.8.8-1 1.6-1 2.6a2.8 2.8 0 01-5 1.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M10 9.5a2 2 0 014 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>소리 찾기</span></button>
+    <button class="mode" id="mode-trace" data-mode="trace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16 4.5l3.5 3.5-11 11z M14 6.5l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span data-en="Trace">따라 쓰기</span></button>
   </div>
 
   <main class="stage" id="stage" aria-live="polite"></main>
-  <div class="foot"><p id="foot">소리가 안 들리면 기기 볼륨과 무음 모드를 확인해 주세요.</p><button class="modu-quiet" id="voiceGuideButton" type="button" data-voice-guide hidden>음성 설치 방법</button></div>
+  <div class="foot"><p id="foot">소리가 안 들리면 기기 볼륨과 무음 모드를 확인해 주세요.</p><button class="modu-quiet" id="voiceGuideButton" type="button" data-voice-guide hidden data-en="How to install voices">음성 설치 방법</button></div>
 </div>
-<div class="gate" id="gate" role="dialog" aria-modal="true" aria-label="소리 확인">
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-label="소리 확인" data-en-aria-label="Sound check">
   <div class="gate-card">
     <div id="gateStart" class="gate-step">
-      <h2>글자 놀이터</h2>
-      <button class="play-big" id="gateGo" aria-label="시작하기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
-      <p class="gate-sub">눌러서 시작해요</p>
+      <h2 data-en="Letter Playground">글자 놀이터</h2>
+      <button class="play-big" id="gateGo" aria-label="시작하기" data-en-aria-label="Start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
+      <p class="gate-sub" data-en="Tap to start">눌러서 시작해요</p>
     </div>
     <div id="gateAsk" class="gate-step" hidden>
       <div class="gate-ear" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 010 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></div>
-      <h2>소리가 들렸나요?</h2>
-      <p class="gate-sub">"띠리링" 소리와 인사말이 나와요.</p>
+      <h2 data-en="Did you hear it?">소리가 들렸나요?</h2>
+      <p class="gate-sub" data-en="You should hear a little tune and a hello.">"띠리링" 소리와 인사말이 나와요.</p>
       <div class="gate-row">
-        <button class="btn yes" id="heardYes">👍 들려요</button>
-        <button class="btn no" id="heardNo">🔇 안 들려요</button>
+        <button class="btn yes" id="heardYes" data-en="👍 I hear it">👍 들려요</button>
+        <button class="btn no" id="heardNo" data-en="🔇 I can’t">🔇 안 들려요</button>
       </div>
-      <button class="linkish" id="gateReplay">한 번 더 들려주기</button>
+      <button class="linkish" id="gateReplay" data-en="Play it again">한 번 더 들려주기</button>
     </div>
     <div id="gateHelp" class="gate-step" hidden>
-      <h2>소리를 켜 주세요</h2>
+      <h2 data-en="Turn the sound on">소리를 켜 주세요</h2>
       <ul class="help-list">
-        <li><span class="ic">🔊</span><span><b>볼륨 올리기</b>기기 옆의 볼륨 올림 버튼을 여러 번 눌러 주세요.</span></li>
-        <li><span class="ic">🔕</span><span><b>무음 모드 끄기</b>아이폰·아이패드는 옆의 무음 스위치나 제어 센터의 종 모양 버튼을 꺼 주세요. 안드로이드는 소리 모드를 '소리'로 바꿔 주세요.</span></li>
-        <li><span class="ic">🎧</span><span><b>이어폰·스피커 확인</b>블루투스 이어폰이나 스피커가 연결되어 있으면 거기서 소리가 나요.</span></li>
-        <li id="helpVoice"><span class="ic">🗣️</span><span><b>목소리만 안 나오면</b>기기 설정의 '텍스트 음성 변환(읽어 주기)'에서 한국어 음성을 받아 주세요.</span></li>
+        <li><span class="ic">🔊</span><span data-en="&lt;b&gt;Turn up the volume&lt;/b&gt;Press the volume-up button on the side of the device a few times."><b>볼륨 올리기</b>기기 옆의 볼륨 올림 버튼을 여러 번 눌러 주세요.</span></li>
+        <li><span class="ic">🔕</span><span data-en="&lt;b&gt;Turn off silent mode&lt;/b&gt;On iPhone or iPad, turn off the silent switch or the bell button in Control Center. On Android, set the sound mode to Sound."><b>무음 모드 끄기</b>아이폰·아이패드는 옆의 무음 스위치나 제어 센터의 종 모양 버튼을 꺼 주세요. 안드로이드는 소리 모드를 '소리'로 바꿔 주세요.</span></li>
+        <li><span class="ic">🎧</span><span data-en="&lt;b&gt;Check headphones and speakers&lt;/b&gt;If Bluetooth headphones or a speaker are connected, the sound plays there."><b>이어폰·스피커 확인</b>블루투스 이어폰이나 스피커가 연결되어 있으면 거기서 소리가 나요.</span></li>
+        <li id="helpVoice"><span class="ic">🗣️</span><span data-en="&lt;b&gt;If only the voice is missing&lt;/b&gt;Open the device’s text-to-speech settings and download an English voice. Korean letters also need a Korean voice."><b>목소리만 안 나오면</b>기기 설정의 '텍스트 음성 변환(읽어 주기)'에서 한국어 음성을 받아 주세요.</span></li>
       </ul>
       <div class="gate-row">
-        <button class="btn" id="gateRetry">다시 확인하기</button>
-        <button class="btn ghost" id="gateSkip">소리 없이 놀기</button>
+        <button class="btn" id="gateRetry" data-en="Check again">다시 확인하기</button>
+        <button class="btn ghost" id="gateSkip" data-en="Play without sound">소리 없이 놀기</button>
       </div>
     </div>
   </div>
 </div>
 <div class="toast" id="toast" role="alert" hidden>
-  <span>🔇 소리가 안 나와요. 볼륨을 올리고 무음 모드를 꺼 주세요.</span>
-  <button class="btn" id="toastCheck">소리 확인</button>
-  <button class="x" id="toastClose" aria-label="알림 닫기">×</button>
+  <span data-en="🔇 No sound. Turn up the volume and turn off silent mode.">🔇 소리가 안 나와요. 볼륨을 올리고 무음 모드를 꺼 주세요.</span>
+  <button class="btn" id="toastCheck" data-en="Check sound">소리 확인</button>
+  <button class="x" id="toastClose" aria-label="알림 닫기" data-en-aria-label="Close">×</button>
 </div>
 <div class="confetti" id="confetti" aria-hidden="true"></div>
 
@@ -369,14 +371,14 @@ const SETS = {
     ['장갑','gloves','장갑','🧤'],['양말','socks','양말','🧦'],['선물','gift','선물','🎁'],['촛불','candle','촛불','🕯️'],['달걀','egg','달걀','🥚'],
     ['공룡','dinosaur','공룡','🦕'],['낙타','camel','낙타','🐫'],['사슴','deer','사슴','🦌'],['축구','soccer','축구','⚽'],['농구','basketball','농구','🏀'],
     ['식빵','bread','식빵','🍞'],['만두','dumpling','만두','🥟'],['국수','noodles','국수','🍜'],['편지','letter','편지','✉️'],['분수','fountain','분수','⛲'],
-    ['반지','ring','반지','💍'],['엄마','mom','엄마','👩'],['동생','baby','동생','👶'],['상어','shark','상어','🦈'],['꿀벌','bee','꿀벌','🐝'],
-    ['호박','pumpkin','호박','🎃'],['눈물','tears','눈물','😢'],['친구','friend','친구','👫'],['얼굴','face','얼굴','🙂'],['손톱','nail','손톱','💅'],
+    ['반지','ring','반지','💍'],['엄마','mom','엄마','👩'],['동생','little sibling','동생','👶'],['상어','shark','상어','🦈'],['꿀벌','bee','꿀벌','🐝'],
+    ['호박','pumpkin','호박','🎃'],['눈물','tears','눈물','😢'],['친구','friend','친구','👫'],['얼굴','face','얼굴','🙂'],['손톱','fingernail','손톱','💅'],
     ['입술','lips','입술','👄'],['병원','hospital','병원','🏥'],['학교','school','학교','🏫'],['감기','cold','감기','🤧'],['망치','hammer','망치','🔨'],
-    ['박수','clap','박수','👏'],['단풍','maple leaf','단풍','🍁'],['번개','lightning','번개','⚡'],['태양','sun','태양','☀️'],['방귀','fart','방귀','💨'],
+    ['박수','clapping','박수','👏'],['단풍','maple leaf','단풍','🍁'],['번개','lightning','번개','⚡'],['태양','sun','태양','☀️'],['방귀','fart','방귀','💨'],
     ['접시','plate','접시','🍽️'],['늑대','wolf','늑대','🐺'],['박쥐','bat','박쥐','🦇'],['참새','sparrow','참새','🐦'],['물감','paint','물감','🎨'],
     ['공책','notebook','공책','📒'],['수영','swimming','수영','🏊'],['염소','goat','염소','🐐'],['백조','swan','백조','🦢'],['공작','peacock','공작','🦚'],
     ['그릇','bowl','그릇','🥣'],['냄비','pot','냄비','🍲'],['빙수','shaved ice','빙수','🍧'],['사막','desert','사막','🏜️'],['화산','volcano','화산','🌋'],
-    ['전철','subway','전철','🚇'],['택시','taxi','택시','🚕'],['트럭','truck','트럭','🚚'],['헬멧','helmet','헬멧','⛑️'],['경찰','police','경찰','👮'],
+    ['전철','subway','전철','🚇'],['택시','taxi','택시','🚕'],['트럭','truck','트럭','🚚'],['헬멧','helmet','헬멧','⛑️'],['경찰','police officer','경찰','👮'],
     ['요정','fairy','요정','🧚'],['공원','park','공원','🏞️'],['천사','angel','천사','👼'],['심장','heart','심장','❤️'],['김밥','gimbap','김밥','🍙'],
     ['산타','Santa','산타','🎅'],['생일','birthday','생일','🎂'],['언니','big sister','언니','👧'],['농부','farmer','농부','👨‍🌾'],['생선','fish','생선','🐟'],
     ['멜론','melon','멜론','🍈'],['망고','mango','망고','🥭'],['군밤','roasted chestnut','군밤','🌰'],['간식','snack','간식','🍪'],['소금','salt','소금','🧂'],
@@ -398,7 +400,7 @@ const SETS = {
     ['열쇠','key','열쇠','🔑'],['가위','scissors','가위','✂️'],['컴퓨터','computer','컴퓨터','💻'],['전구','light bulb','전구','💡'],['바다','sea','바다','🌊'],
     ['고릴라','gorilla','고릴라','🦍'],['돌고래','dolphin','돌고래','🐬'],['판다','panda','판다','🐼'],['달팽이','snail','달팽이','🐌'],['코뿔소','rhino','코뿔소','🦏'],
     ['치마','skirt','치마','👗'],['바지','pants','바지','👖'],['키위','kiwi','키위','🥝'],['가지','eggplant','가지','🍆'],['팝콘','popcorn','팝콘','🍿'],
-    ['핫도그','hot dog','핫도그','🌭'],['소방차','fire truck','소방차','🚒'],['구급차','ambulance','구급차','🚑'],['지구','earth','지구','🌍'],['장미','rose','장미','🌹'],
+    ['핫도그','hot dog','핫도그','🌭'],['소방차','fire truck','소방차','🚒'],['구급차','ambulance','구급차','🚑'],['지구','Earth','지구','🌍'],['장미','rose','장미','🌹'],
     ['선인장','cactus','선인장','🌵'],['로봇','robot','로봇','🤖'],['공주','princess','공주','👸'],['인형','doll','인형','🧸'],['카메라','camera','카메라','📷']]},
   /* 영어 단어: 따라 쓰기 쉽게 짧은 단어만 (ch=단어, name=우리말 뜻) */
   word: { lang:'en-US', color:'grape', label:'영어 단어', items:[
@@ -488,11 +490,15 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const pick = a => a[Math.floor(Math.random()*a.length)];
 
 /* ---------- 기기에 설치된 목소리 ---------- */
+const T = (ko, en) => (window.ModuData?.lang?.() === 'en' ? en : ko);
+const uiLang = () => T('ko-KR', 'en-US'); // 안내·칭찬 말소리 (배우는 글자는 묶음의 말소리)
+const UI = t => [t, uiLang()];
 const voiceEnabled = () => window.ModuData?.allowed('voice') !== false;
 const voiceFor = lang => window.ModuData?.localVoice?.(lang, /^(yuna|유나)$/i);
 const canRead = lang => voiceEnabled() && Boolean(voiceFor(lang));
 const quizLanguage = () => isEn() ? 'en-US' : 'ko-KR';
-const missingVoice = lang => `기기에 설치된 ${lang === 'en-US' ? '영어' : '한국어'} 음성을 찾지 못했어요. 그림과 글자로 놀아요.`;
+const missingVoice = lang => T(`기기에 설치된 ${lang === 'en-US' ? '영어' : '한국어'} 음성을 찾지 못했어요. 그림과 글자로 놀아요.`,
+  `No ${lang === 'en-US' ? 'English' : 'Korean'} voice is installed on this device. Play with pictures and letters.`);
 let speakId = 0, failStreak = 0;
 /* parts: [[text, lang], ...] — 설치된 목소리만 이어서 읽는다 */
 function speakSeq(parts){
@@ -537,12 +543,19 @@ function hush(){ speakId++; try{ speechSynthesis.cancel(); }catch{} }
 document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); else syncVoiceUI(); });
 
 const KO = t => [t, 'ko-KR'];
+const SET_EN = { con:'Korean consonants', vow:'Korean vowels', bat:'Batchim letters', bword:'Batchim words', kword:'Korean words', abc:'A B C', word:'English words' };
+const setLabel = () => T(cur().label, SET_EN[state.set]);
+// 받침 말: 한국어 화면은 '받침', 영어 화면은 'Batchim' (받침 글자 이름은 그대로 한국어로 읽는다)
+const BAT = () => T('받침', 'Batchim');
+// 영어 단어의 name은 우리말 뜻이라 영어 화면에서는 보이거나 읽지 않는다
+const wordMeaning = it => state.set === 'word' ? T(it.name, '') : it.name;
 function itemSeq(it){
   if (state.set === 'abc') return [[`${it.ch}.`, 'en-US'], [it.word, 'en-US']];
-  if (isBWord()) return [KO(`${it.word}.`), KO(`받침, ${finalsOf(it.word).map(conName).join(', ')}.`), KO(`${it.word}.`)];
+  if (isBWord()) return T([KO(`${it.word}.`), KO(`받침, ${finalsOf(it.word).map(conName).join(', ')}.`), KO(`${it.word}.`)],
+    [KO(`${it.word}.`), ['Batchim,', 'en-US'], KO(`${finalsOf(it.word).map(conName).join(', ')}.`), KO(`${it.word}.`)]);
   if (isKWord()) return [KO(`${it.word}.`), KO([...it.word].join(', ') + '.'), KO(`${it.word}.`)];
-  if (isWord()) return [[`${it.word}.`, 'en-US'], [it.word.toUpperCase().split('').join('. ') + '.', 'en-US'], [`${it.word}.`, 'en-US'], KO(it.name)];
-  if (state.set === 'bat') return [KO(`${it.ch}.`), KO(`받침, ${conName(finalOf(it.ch))}`)];
+  if (isWord()) return [[`${it.word}.`, 'en-US'], [it.word.toUpperCase().split('').join('. ') + '.', 'en-US'], [`${it.word}.`, 'en-US'], ...T([KO(it.name)], [])];
+  if (state.set === 'bat') return T([KO(`${it.ch}.`), KO(`받침, ${conName(finalOf(it.ch))}`)], [KO(`${it.ch}.`), ['Batchim,', 'en-US'], KO(conName(finalOf(it.ch)))]);
   return [KO(`${it.name}.`), KO(it.word)];
 }
 const sayItem = it => speakSeq(itemSeq(it));
@@ -605,24 +618,24 @@ function renderCard(anim){
   state.seen.add(state.set+it.ch); store.set('seen',[...state.seen]);
   stage.innerHTML = `
     <div class="card-row" id="cardRow" style="${colorVars()}">
-      <button class="nav" id="prev" aria-label="이전 글자">‹</button>
+      <button class="nav" id="prev" aria-label="${T('이전 글자', 'Previous')}">‹</button>
       <article class="card ${anim?'pop':''}">
         <div class="face">
-          <button class="big${isWord()?' w':''}${isBox() && [...it.word].length >= 3 ? ' k3' : ''}" id="bigLetter" lang="${isEn()?'en':'ko'}" aria-label="${it.ch} 소리 듣기">${bigLetter(it)}</button>
-          <div class="lname">${state.set==='abc' ? 'is for' : state.set==='bat' ? partsHTML(it.ch) : it.name}</div>
+          <button class="big${isWord()?' w':''}${isBox() && [...it.word].length >= 3 ? ' k3' : ''}" id="bigLetter" lang="${isEn()?'en':'ko'}" aria-label="${T(`${it.ch} 소리 듣기`, `Hear ${it.ch}`)}">${bigLetter(it)}</button>
+          <div class="lname"${state.set==='con' || state.set==='vow' ? ' lang="ko"' : ''}>${state.set==='abc' ? 'is for' : state.set==='bat' ? partsHTML(it.ch) : wordMeaning(it)}</div>
         </div>
         <div class="info">
-          <button class="pic" id="picBtn" aria-label="${it.word} 소리 듣기">${it.pic}</button>
-          <div class="word">${state.set==='bat' ? `받침 <b>${finalOf(it.ch)}</b>` : isBWord() ? `받침 ${finalsOf(it.word).map(f=>`<b>${f}</b>`).join(' · ')}` : isWord() ? `<span class="spell">${it.word.toUpperCase().split('').join(' · ')}</span>` : wordHTML(it)}</div>
-          ${MORE() && MORE()[it.ch] ? `<div class="more" aria-label="다른 단어">${MORE()[it.ch].map(([w,pc]) => `<button data-w="${w}" lang="${isEn()?'en':'ko'}"><span class="mp" aria-hidden="true">${pc}</span><span>${isEn() ? hlLetter(w, it.ch) : state.set==='vow' ? hlVowel(w, it.ch) : `<b>${w[0]}</b>${w.slice(1)}`}</span></button>`).join('')}</div>` : ''}
+          <button class="pic" id="picBtn" aria-label="${T(`${it.word} 소리 듣기`, `Hear ${it.word}`)}">${it.pic}</button>
+          <div class="word">${state.set==='bat' ? `${BAT()} <b>${finalOf(it.ch)}</b>` : isBWord() ? `${BAT()} ${finalsOf(it.word).map(f=>`<b>${f}</b>`).join(' · ')}` : isWord() ? `<span class="spell">${it.word.toUpperCase().split('').join(' · ')}</span>` : wordHTML(it)}</div>
+          ${MORE() && MORE()[it.ch] ? `<div class="more" aria-label="${T('다른 단어', 'More words')}">${MORE()[it.ch].map(([w,pc]) => `<button data-w="${w}" lang="${isEn()?'en':'ko'}"><span class="mp" aria-hidden="true">${pc}</span><span>${isEn() ? hlLetter(w, it.ch) : state.set==='vow' ? hlVowel(w, it.ch) : `<b>${w[0]}</b>${w.slice(1)}`}</span></button>`).join('')}</div>` : ''}
           <div class="say-row">
-            <button class="say" id="say">${SPK} 듣기</button>
+            <button class="say" id="say">${SPK} ${T('듣기', 'Listen')}</button>
           </div>
         </div>
       </article>
-      <button class="nav" id="next" aria-label="다음 글자">›</button>
+      <button class="nav" id="next" aria-label="${T('다음 글자', 'Next')}">›</button>
     </div>
-    <div class="chips" id="chips" style="${colorVars()}">
+    <div class="chips" id="chips" style="${colorVars()}" lang="${isEn()?'en':'ko'}">
       ${s.items.map((x,i)=>`<button class="chip ${state.seen.has(state.set+x.ch)?'seen':''}" data-i="${i}" ${i===state.idx?'aria-current="true"':''} aria-label="${x.ch}">${isWord() ? `<span class="cpic">${x.pic}</span>` : x.ch}</button>`).join('')}
     </div>`;
   $('#prev').onclick = () => goCard(-1);
@@ -646,13 +659,13 @@ function renderCard(anim){
 /* ---------- 소리 찾기 ---------- */
 let quiz = null;
 const QUIZ_HELP = {
-  con:'그림 이름을 듣고, 처음 소리 글자를 찾아 보세요.',
-  vow:'잘 듣고, 들리는 모음을 찾아 보세요.',
-  bat:'잘 듣고, 같은 글자를 찾아 보세요. 끝소리를 잘 들어 봐요.',
-  abc:'잘 듣고, 처음 글자를 찾아 보세요.',
-  word:'영어 단어를 잘 듣고, 맞는 그림을 찾아 보세요.',
-  kword:'낱말을 잘 듣고, 맞는 그림을 찾아 보세요.',
-  bword:'낱말을 잘 듣고, 받침이 맞는 낱말을 찾아 보세요.'
+  con:['그림 이름을 듣고, 처음 소리 글자를 찾아 보세요.', 'Listen to the picture’s name and find the letter it starts with.'],
+  vow:['잘 듣고, 들리는 모음을 찾아 보세요.', 'Listen closely and find the vowel you hear.'],
+  bat:['잘 듣고, 같은 글자를 찾아 보세요. 끝소리를 잘 들어 봐요.', 'Listen closely and find the same letter. Listen for the ending sound.'],
+  abc:['잘 듣고, 처음 글자를 찾아 보세요.', 'Listen closely and find the letter it starts with.'],
+  word:['영어 단어를 잘 듣고, 맞는 그림을 찾아 보세요.', 'Listen to the word and find the right picture.'],
+  kword:['낱말을 잘 듣고, 맞는 그림을 찾아 보세요.', 'Listen to the Korean word and find the right picture.'],
+  bword:['낱말을 잘 듣고, 받침이 맞는 낱말을 찾아 보세요.', 'Listen to the Korean word and find the one with the right batchim.']
 };
 function newQuiz(){
   let qs = shuffle(cur().items).slice(0,10);
@@ -670,7 +683,7 @@ function playPrompt(it, withHelp){
   const p = $('#prompt');
   if (!canRead(quizLanguage())) { syncQuizPrompt(); return Promise.resolve(false); }
   if (p) p.classList.add('playing');
-  const seq = withHelp ? [KO(QUIZ_HELP[state.set]), ...promptSeq(it)] : promptSeq(it);
+  const seq = withHelp ? [UI(T(...QUIZ_HELP[state.set])), ...promptSeq(it)] : promptSeq(it);
   return speakSeq(seq).then(played => {
     if (!p || p !== $('#prompt')) return;
     p.classList.remove('playing');
@@ -706,11 +719,12 @@ function syncQuizPrompt(showText = false){
   const silent = showText || !canRead(quizLanguage());
   const question = isPicQuiz() ? it.word : it.ch;
   prompt.classList.toggle('silent-prompt', silent);
-  prompt.setAttribute('aria-label', silent ? `문제: ${question}` : '문제 다시 듣기');
+  prompt.setAttribute('aria-label', silent ? T(`문제: ${question}`, `Question: ${question}`) : T('문제 다시 듣기', 'Hear it again'));
   prompt.querySelector('.pic').textContent = silent ? question : isPicQuiz() ? '👂' : it.pic;
-  prompt.querySelector('.hint').innerHTML = silent ? '보고 골라요' : SPK + ' 다시 듣기';
-  $('#quizQuestion').textContent = silent ? (isPicQuiz() ? '이 낱말에 맞는 그림을 찾아요' : '같은 글자를 찾아요')
-    : state.set==='bat' || isBWord() ? '받침 소리를 잘 들어 봐요' : isWord() ? '어떤 그림일까요?' : '어떤 글자일까요?';
+  prompt.querySelector('.pic').lang = silent ? (isEn() ? 'en' : 'ko') : '';
+  prompt.querySelector('.hint').innerHTML = silent ? T('보고 골라요', 'Look and pick') : SPK + T(' 다시 듣기', ' Listen again');
+  $('#quizQuestion').textContent = silent ? (isPicQuiz() ? T('이 낱말에 맞는 그림을 찾아요', 'Find the picture for this word') : T('같은 글자를 찾아요', 'Find the same letter'))
+    : state.set==='bat' || isBWord() ? T('받침 소리를 잘 들어 봐요', 'Listen for the batchim sound') : isWord() ? T('어떤 그림일까요?', 'Which picture is it?') : T('어떤 글자일까요?', 'Which letter is it?');
 }
 function renderQuiz(){
   if (!quiz) newQuiz();
@@ -729,12 +743,12 @@ function renderQuiz(){
   } else opts = shuffle([it, ...shuffle(distractorPool(it, items)).slice(0,3)]);
   stage.innerHTML = `
     <div class="quiz" style="${colorVars()}">
-      <div class="dots" aria-label="${n+1}번째 문제, 모두 ${quiz.qs.length}문제">
+      <div class="dots" aria-label="${T(`${n+1}번째 문제, 모두 ${quiz.qs.length}문제`, `Question ${n+1} of ${quiz.qs.length}`)}">
         ${quiz.qs.map((_,i)=>`<span class="dot ${quiz.results[i]===true?'ok':quiz.results[i]===false?'miss':''} ${i===n?'now':''}"></span>`).join('')}
       </div>
       <button class="prompt" id="prompt"><span class="pic" aria-hidden="true"></span><span class="hint"></span></button>
       <p class="q" id="quizQuestion"></p>
-      <div class="choices">${opts.map(o=>isPicQuiz() ? `<button class="choice picc" data-ch="${o.ch}" aria-label="${isKWord() ? o.word : o.name}">${o.pic}</button>` : `<button class="choice${isBWord()?' two':''}" data-ch="${o.ch}">${o.ch}</button>`).join('')}</div>
+      <div class="choices" lang="${isEn()?'en':'ko'}">${opts.map(o=>isPicQuiz() ? `<button class="choice picc" data-ch="${o.ch}" aria-label="${isKWord() ? T(o.word, o.name) : T(o.name, o.word)}">${o.pic}</button>` : `<button class="choice${isBWord()?' two':''}" data-ch="${o.ch}">${o.ch}</button>`).join('')}</div>
       <div class="reveal" id="reveal"></div>
     </div>`;
   quiz.misses = 0;
@@ -751,7 +765,7 @@ function renderQuiz(){
       $('#reveal').innerHTML = `<span class="pic">${it.pic}</span> ${it.word}`;
       quiz.results[n] = quiz.misses === 0;
       if (quiz.misses === 0) addStar();
-      speakSeq([KO(pick(['딩동댕!','맞았어요!','잘했어요!'])), ...(isBox() ? [KO(`${it.word}.`)] : isWord() ? [[`${it.word}.`, 'en-US'], KO(it.name)] : itemSeq(it))])
+      speakSeq([UI(pick(T(['딩동댕!','맞았어요!','잘했어요!'], ['Ding dong!','You got it!','Great job!']))), ...(isBox() ? [KO(`${it.word}.`)] : isWord() ? [[`${it.word}.`, 'en-US'], ...T([KO(it.name)], [])] : itemSeq(it))])
         .then(() => wait(600))
         .then(() => {
           if (!alive()) return;
@@ -768,26 +782,27 @@ function renderQuiz(){
 }
 function renderQuizDone(){
   const ok = quiz.results.filter(Boolean).length, total = quiz.qs.length;
-  const msg = ok===total ? '모두 맞혔어요!' : ok >= total*0.7 ? '정말 잘했어요!' : '조금씩 늘고 있어요!';
+  const msg = ok===total ? T('모두 맞혔어요!', 'You got them all!') : ok >= total*0.7 ? T('정말 잘했어요!', 'You did really well!') : T('조금씩 늘고 있어요!', 'You’re getting better and better!');
+  const starsEn = `${ok} ${ok === 1 ? 'star' : 'stars'}`;
   stage.innerHTML = `
     <div class="done">
       <div class="medal" aria-hidden="true">${'★'.repeat(Math.max(1,Math.round(ok/total*5)))}</div>
       <h2>${msg}</h2>
-      <p>${total}문제 중 ${ok}개를 한 번에 맞혀서 별 ${ok}개를 받았어요.</p>
+      <p>${T(`${total}문제 중 ${ok}개를 한 번에 맞혀서 별 ${ok}개를 받았어요.`, `You got ${ok} of ${total} right on the first try, so you earned ${starsEn}.`)}</p>
       <div class="row">
-        <button class="btn" id="again">한 번 더</button>
-        <button class="btn ghost" id="toCards">카드 보기</button>
+        <button class="btn" id="again">${T('한 번 더', 'Play again')}</button>
+        <button class="btn ghost" id="toCards">${T('카드 보기', 'See cards')}</button>
       </div>
     </div>`;
   confetti(); yay();
-  speakSeq([KO(`${msg} 별을 ${ok}개 받았어요.`)]);
+  speakSeq([UI(T(`${msg} 별을 ${ok}개 받았어요.`, `${msg} You earned ${starsEn}.`))]);
   $('#again').onclick = () => { newQuiz(); renderQuiz(); playPrompt(quiz.qs[0], false); };
   $('#toCards').onclick = () => setMode('card');
 }
 
 /* ---------- 따라 쓰기 ---------- */
 const CRAYONS = ['berry','sea','leaf','sun'];
-const TRACE_HELP = '흐린 글자를 손가락으로 따라 칠해 보세요.';
+const TRACE_HELP = () => T('흐린 글자를 손가락으로 따라 칠해 보세요.', 'Trace the light letter with your finger.');
 let crayon = 'berry', traceCleanup = null, traceRelayout = null;
 function cssVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 function goTrace(d){
@@ -799,16 +814,16 @@ function renderTrace(){
   stage.innerHTML = `
     <div class="trace" style="${colorVars()}">
       <div class="trace-head">
-        <button class="nav" id="prev" aria-label="이전 글자">‹</button>
-        <button class="trace-title" id="tsay" aria-label="${it.ch} 소리 듣기">${isWord() ? it.word : state.set==='abc'? it.ch+' '+it.ch.toLowerCase() : it.ch+' · '+it.name}<small><span class="pic">${it.pic}</span> ${isWord() ? it.name : it.word} ${SPK.replace('<svg','<svg width="16" height="16" fill="currentColor"')}</small></button>
-        <button class="nav" id="next" aria-label="다음 글자">›</button>
+        <button class="nav" id="prev" aria-label="${T('이전 글자', 'Previous')}">‹</button>
+        <button class="trace-title" id="tsay" aria-label="${T(`${it.ch} 소리 듣기`, `Hear ${it.ch}`)}">${isWord() ? it.word : state.set==='abc'? it.ch+' '+it.ch.toLowerCase() : it.ch+' · '+(state.set==='bat' ? `${BAT()} ${finalOf(it.ch)}` : it.name)}<small><span class="pic">${it.pic}</span> ${isWord() ? wordMeaning(it) : it.word} ${SPK.replace('<svg','<svg width="16" height="16" fill="currentColor"')}</small></button>
+        <button class="nav" id="next" aria-label="${T('다음 글자', 'Next')}">›</button>
       </div>
-      <div class="pad${isWord() ? ' wide' : ''}"><canvas id="guide"></canvas><canvas id="draw" aria-label="${it.ch} 따라 쓰는 칸"></canvas></div>
+      <div class="pad${isWord() ? ' wide' : ''}"><canvas id="guide"></canvas><canvas id="draw" aria-label="${T(`${it.ch} 따라 쓰는 칸`, `Trace ${it.ch} here`)}"></canvas></div>
       <div class="meter" id="meter" aria-hidden="true"><span id="meterFill"></span><b>★</b></div>
       <div class="tools">
-        <div class="crayons">${CRAYONS.map(c=>`<button class="crayon" data-c="${c}" style="--cc:var(--${c})" aria-label="크레용 색 바꾸기" aria-pressed="${c===crayon}"></button>`).join('')}</div>
-        <button class="btn ghost" id="clear">${ERASE}지우기</button>
-        <button class="btn" id="check">${CHECK}다 했어요</button>
+        <div class="crayons">${CRAYONS.map(c=>`<button class="crayon" data-c="${c}" style="--cc:var(--${c})" aria-label="${T('크레용 색 바꾸기', 'Change crayon color')}" aria-pressed="${c===crayon}"></button>`).join('')}</div>
+        <button class="btn ghost" id="clear">${ERASE}${T('지우기', 'Erase')}</button>
+        <button class="btn" id="check">${CHECK}${T('다 했어요', 'I’m done')}</button>
       </div>
       <p class="feedback" id="fb"></p>
     </div>`;
@@ -908,10 +923,10 @@ function setupPad(it){
     $('#meter').classList.toggle('full', fill >= 1 && !messy);
     if (fill >= 1 && !messy && !done){
       done = true; addStar(); yay(); confetti();
-      fb(cov > 0.85 ? '와, 아주 멋지게 썼어요!' : '잘 썼어요! 별 하나 받아요.', 'good');
-      speakSeq([KO(pick(['잘 썼어요!','멋져요!','최고예요!']))]);
+      fb(cov > 0.85 ? T('와, 아주 멋지게 썼어요!', 'Wow, beautiful writing!') : T('잘 썼어요! 별 하나 받아요.', 'Nice writing! Here’s a star.'), 'good');
+      speakSeq([UI(pick(T(['잘 썼어요!','멋져요!','최고예요!'], ['Nice writing!','Awesome!','You’re a star!'])))]);
     } else if (messy && fromStroke && !warnedOut && !done){
-      warnedOut = true; fb('흐린 글자 안쪽을 따라 칠해 봐요.', 'try'); speakSeq([KO('흐린 글자 안쪽을 따라 칠해 봐요.')]);
+      warnedOut = true; const t = T('흐린 글자 안쪽을 따라 칠해 봐요.', 'Try to color inside the light letter.'); fb(t, 'try'); speakSeq([UI(t)]);
     }
     return {cov, messy};
   }
@@ -920,11 +935,11 @@ function setupPad(it){
     strokes = 0; done = false; warnedOut = false; measure(); fb('');
   };
   $('#check').onclick = () => {
-    if (!strokes){ fb('흐린 글자를 손가락으로 칠해 봐요.', 'try'); speakSeq([KO(TRACE_HELP)]); return; }
+    if (!strokes){ fb(T('흐린 글자를 손가락으로 칠해 봐요.', 'Color the light letter with your finger.'), 'try'); speakSeq([UI(TRACE_HELP())]); return; }
     const {messy} = measure();
-    if (done) { fb('잘 썼어요! 다음 글자도 해 볼까요?', 'good'); speakSeq([KO('잘 썼어요! 다음 글자도 해 볼까요?')]); return; }
-    const t = messy ? '흐린 글자 안쪽을 따라 칠해 봐요.' : '조금만 더! 별 막대를 끝까지 채워 봐요.';
-    fb(t, 'try'); speakSeq([KO(t)]);
+    if (done) { const t = T('잘 썼어요! 다음 글자도 해 볼까요?', 'Nice writing! Want to try the next one?'); fb(t, 'good'); speakSeq([UI(t)]); return; }
+    const t = messy ? T('흐린 글자 안쪽을 따라 칠해 봐요.', 'Try to color inside the light letter.') : T('조금만 더! 별 막대를 끝까지 채워 봐요.', 'Almost! Fill the star bar all the way.');
+    fb(t, 'try'); speakSeq([UI(t)]);
   };
   function fb(t,c){ const f = $('#fb'); if (!f) return; f.textContent = t; f.className = 'feedback'+(c?' '+c:''); }
 
@@ -961,22 +976,22 @@ function showGate(step){
   const f = $('#'+step).querySelector('button'); if (f) try{ f.focus({preventScroll:true}); }catch{}
 }
 function closeGate(){ gate.hidden = true; setInert(false); }
-function soundTest(){ yay(); return speakSeq([KO('안녕! 소리가 들리면 엄지 버튼을 눌러 주세요.')]); }
+function soundTest(){ yay(); return speakSeq([UI(T('안녕! 소리가 들리면 엄지 버튼을 눌러 주세요.', 'Hi there! If you can hear me, tap the thumbs-up button.'))]); }
 function soundTrouble(){ if (window.ModuData?.allowed('voice') === false) return; if (!gate.hidden || toastOff) return; toast.hidden = false; }
 function welcome(){
   const it = cur().items[state.idx];
   if (state.mode === 'quiz'){ if (quiz && quiz.n < quiz.qs.length) playPrompt(quiz.qs[quiz.n], true); }
-  else speakSeq(state.mode === 'trace' ? [KO(TRACE_HELP), ...itemSeq(it)] : itemSeq(it));
+  else speakSeq(state.mode === 'trace' ? [UI(TRACE_HELP()), ...itemSeq(it)] : itemSeq(it));
 }
 const openSoundCheck = () => {
-  if (!voiceEnabled()) { window.ModuData?.announce('목소리는 보호자 메뉴에서 켤 수 있어요.'); return; }
-  if (!canRead('ko-KR')) { closeGate(); $('#voiceGuideButton').click(); return; }
+  if (!voiceEnabled()) { window.ModuData?.announce(T('목소리는 첫 화면의 설정에서 켤 수 있어요.', 'A grown-up can turn the voice on in Settings on the main page.')); return; }
+  if (!canRead(uiLang())) { closeGate(); $('#voiceGuideButton').click(); return; }
   unlockAudio(); showGate('gateAsk'); soundTest();
 };
 $('#gateGo').onclick = () => {
   unlockAudio();
   if (!voiceEnabled()) { toastOff = true; closeGate(); return; }
-  if (store.get('soundok', false) || !canRead('ko-KR')){ closeGate(); welcome(); }
+  if (store.get('soundok', false) || !canRead(uiLang())){ closeGate(); welcome(); }
   else { showGate('gateAsk'); soundTest(); }
 };
 $('#gateReplay').onclick = () => soundTest();
@@ -992,9 +1007,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !gate.hidd
 /* ---------- 바깥 틀 ---------- */
 function syncVoiceUI(){
   const lang = quizLanguage(), available = canRead(lang);
-  $('#mode-quiz').lastChild.textContent = available ? '소리 찾기' : '보고 찾기';
-  $('#foot').textContent = !voiceEnabled() ? '지금은 목소리를 껐어요. 그림과 글자로 놀아요.'
-    : available ? '소리가 안 들리면 기기 볼륨과 무음 모드를 확인해 주세요.' : missingVoice(lang);
+  $('#mode-quiz').lastChild.textContent = available ? T('소리 찾기', 'Quiz') : T('보고 찾기', 'Match');
+  $('#foot').textContent = !voiceEnabled() ? T('지금은 목소리를 껐어요. 그림과 글자로 놀아요.', 'The voice is off right now. Play with pictures and letters.')
+    : available ? T('소리가 안 들리면 기기 볼륨과 무음 모드를 확인해 주세요.', 'Can’t hear anything? Check the volume and silent mode.') : missingVoice(lang);
   const listen = $('#say');
   if (listen) listen.parentElement.hidden = !available;
   $('#voiceGuideButton').hidden = !voiceEnabled() || available;
@@ -1014,13 +1029,13 @@ function setMode(m){
   if (m==='quiz') return startQuiz();
   render(true);
   const it = cur().items[state.idx];
-  speakSeq(m==='trace' ? [KO(TRACE_HELP), ...itemSeq(it)] : itemSeq(it));
+  speakSeq(m==='trace' ? [UI(TRACE_HELP()), ...itemSeq(it)] : itemSeq(it));
 }
 document.querySelectorAll('.set').forEach(b => b.onclick = () => {
   state.set = b.dataset.set; state.idx = 0; store.set('set',state.set); quiz = null;
   if (state.mode==='quiz'){ newQuiz(); render(); playPrompt(quiz.qs[0], true); return; }
   render(true);
-  speakSeq([KO(cur().label), ...itemSeq(cur().items[0])]);
+  speakSeq([UI(setLabel()), ...itemSeq(cur().items[0])]);
 });
 document.querySelectorAll('.mode').forEach(b => b.onclick = () => setMode(b.dataset.mode));
 const retheme = () => { if (traceRelayout) traceRelayout(); };

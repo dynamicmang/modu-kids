@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "Modu Kids · Our little playground",
+  "short_name": "Modu Kids",
+  "description": "Kids make, discover and learn as they play.",
+  "lang": "en",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#edf6ff",
+  "theme_color": "#edf6ff",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

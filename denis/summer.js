@@ -18,12 +18,13 @@
   // Seconds when each shark reaches the runner, followed by time to reach the island.
   const sharkTimes = [2.9, 5.2, 7.5, 9.7, 11.9, 14];
   const finishAt = sharkTimes.at(-1) + 2.6;
+  const T = (ko, en) => (window.ModuData?.lang?.() === 'en' ? en : ko);
   const messages = {
-    ready: ['출발!', ''],
+    ready: [T('출발!', 'Go!'), ''],
     playing: ['', ''],
-    paused: ['계속 건너기', '잠깐 쉬는 중'],
-    splash: ['다시 해 보기', '첨벙!'],
-    finished: ['한 번 더', '도착!']
+    paused: [T('계속 건너기', 'Keep crossing'), T('잠깐 쉬는 중', 'Taking a break')],
+    splash: [T('다시 해 보기', 'Try again'), T('첨벙!', 'Splash!')],
+    finished: [T('한 번 더', 'Play again'), T('도착!', 'You made it!')]
   };
 
   let mode = 'ready';
@@ -276,15 +277,15 @@
     event.preventDefault();
     try {
       localStorage.setItem(ideaKey, ideaNote.value);
-      ideaStatus.textContent = '저장했어! 다음에 여기서 다시 볼 수 있어.';
+      ideaStatus.textContent = T('저장했어! 다음에 여기서 다시 볼 수 있어.', 'Saved! You can see it here next time.');
     } catch {
-      ideaStatus.textContent = '생각을 저장할 수 없었어.';
+      ideaStatus.textContent = T('생각을 저장할 수 없었어.', "Couldn't save your idea.");
     }
   });
 
   if (!ctx) {
     action.disabled = true;
-    showStatus('이 브라우저에서는 바다 화면을 열 수 없어.');
+    showStatus(T('이 브라우저에서는 바다 화면을 열 수 없어.', "This browser can't open the sea screen."));
     return;
   }
   showCount();

@@ -43,11 +43,24 @@ const colors = vm.createContext({
   setTimeout() {}, clearTimeout() {},
   addEventListener() {},
   document: { addEventListener() {} },
-  starPts: () => '0,0 1,0 1,1'
+  starPts: () => '0,0 1,0 1,1',
+  tt: ko => ko
 });
 vm.runInContext(section("const INK = ", 'const TICON =') +
   '\nthis.painting = { pages: PAGES, loadArt, pageSvg, connectedRegions, saveArtSoon, flushArt, mixPaints, extendStickerTrail };', colors);
 const { pages, loadArt, pageSvg, connectedRegions, mixPaints, extendStickerTrail } = colors.painting;
+// English: every picture has an English name, and picture ideas and paint names switch to English
+const english = vm.createContext({ localStorage: { getItem: () => null, setItem() {} }, setTimeout() {}, clearTimeout() {}, addEventListener() {},
+  document: { addEventListener() {} }, starPts: () => '0,0 1,0 1,1', tt: (ko, en) => en });
+vm.runInContext(section("const INK = ", 'const TICON =') + '\nthis.english = { pages: PAGES, paintName, artistName };', english);
+for (const [key, page] of Object.entries(english.english.pages)) {
+  assert(page.en && !/[가-힣]/.test(page.en), `${key} has an English name`);
+  assert(!/[가-힣]/.test((page.ideas || []).join('')), `${key} ideas are in English`);
+}
+assert.equal(english.english.paintName('#ff4d4d'), 'Red');
+assert.equal(english.english.paintName('#123456'), 'Mixed color');
+assert.equal(english.english.artistName('sunshine'), 'Sunshine');
+assert.equal(pages.bunny.name, '토끼', 'Korean names stay the default');
 assert.equal(mixPaints('#ff4d4d', '#3d6bff'), '#9d62d8', 'red and blue make purple');
 assert.equal(mixPaints('#ffd93d', '#3d6bff'), '#66af5e', 'yellow and blue make green');
 assert.equal(mixPaints('#3d6bff', '#ffd93d'), '#66af5e', 'selection order does not affect a mix');
@@ -57,9 +70,9 @@ assert.equal(extendStickerTrail(draggedStamp, 27, 80).length, 0);
 assert.equal(extendStickerTrail(draggedStamp, 117, 80).length, 3);
 assert.equal(JSON.stringify(draggedStamp.trail), '[[51,80],[82,80],[113,80]]');
 const detailed = Object.keys(pages).filter(key => pages[key].detail);
-assert.equal(Object.values(pages).filter(page => !page.mural && !page.width).length, 77);
+assert.equal(Object.values(pages).filter(page => !page.mural && !page.width).length, 100);
 assert.equal(Object.values(pages).filter(page => page.mural).length, 3);
-assert.equal(detailed.length, 38);
+assert.equal(detailed.length, 48);
 const smallMurals = Object.keys(pages).filter(key => pages[key].sections?.length === 2);
 assert.deepEqual(smallMurals, ['flowerMural', 'picnicMural', 'roofMural', 'shellMural']);
 for (const key of smallMurals) {
@@ -70,8 +83,17 @@ for (const key of smallMurals) {
   assert.deepEqual([...connectedRegions(key, 0)], [0, page.sections[1].first]);
   assert(page.ideas.length >= 2 && page.ideas.every(idea => idea.length));
 }
+const liveKinds = new Set(['hop', 'bounce', 'float', 'drift', 'pulse', 'spin', 'wiggle', 'sway', 'swing', 'drive', 'fly', 'puff', 'flag', 'flap', 'launch', 'swim', 'boing']);
 for (const key of Object.keys(pages)) {
   if (pages[key].detail) assert(pages[key].sh.filter(region => !region.det).length >= 20, key);
+  // a finished picture's moves: known kinds, real shapes, groups that never overlap, never the background
+  let end = 0;
+  for (const { kind, a, b } of pages[key].lv || []) {
+    assert(liveKinds.has(kind) && a >= 1 && a <= b && b < pages[key].sh.length && a >= end, `${key} ${kind} ${a}-${b}`);
+    end = b + 1;
+  }
+  const svg = pageSvg(key, null, key);
+  assert.equal((svg.match(/<g class="lv /g) || []).length, pages[key].sections ? 0 : (pages[key].lv || []).length, key);
   assert.match(pageSvg(key, null, key), new RegExp(`viewBox="0 0 ${pages[key].width || 400} 300"`));
   assert.doesNotMatch(pageSvg(key, null, key), /NaN|undefined/);
 }
@@ -239,5 +261,5 @@ const spatial = { bodies: [], caught: [], tries: 5 };
 Promise.all([practice.ready.startTry(flat), practice.ready.try3(spatial)]).then(() => {
   assert.deepEqual(flat, { pile: ['toy'], tries: 5, phase: 'move' });
   assert.deepEqual(spatial, { bodies: ['toy'], caught: [], tries: 5, phase: 'move' });
-  console.log('PASS yogijogi: 77 sheets, 5 panoramic murals, linked regions and migration, color mixing, paint splashes, legacy mirror strokes, sticker trails, artist marks, rotation, eraser order and claw practice.');
+  console.log('PASS yogijogi: 100 sheets that come alive when finished, 5 panoramic murals, linked regions and migration, color mixing, paint splashes, legacy mirror strokes, sticker trails, artist marks, rotation, eraser order and claw practice.');
 }).catch(error => { console.error(error); process.exitCode = 1; });
