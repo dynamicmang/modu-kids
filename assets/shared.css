@@ -74,7 +74,7 @@ body[data-modu-game="tree"] .app{
 }
 body[data-modu-game="tree"] .top{
   box-sizing:border-box;
-  padding-top:max(10px,var(--modu-safe-top));
+  padding-top:max(12px,var(--modu-safe-top));
   padding-left:max(16px,var(--modu-safe-left));
   padding-right:max(16px,var(--modu-safe-right));
 }
@@ -100,9 +100,9 @@ body[data-modu-game="tree"] .draw-card>.mine{order:1}
 body[data-modu-game="tree"] .draw-card>.actions:has(#drawSave){order:2}
 @media(max-width:599px),(max-height:499px) and (orientation:landscape){
   body[data-modu-game="tree"] .top{
-    padding-top:max(8px,var(--modu-safe-top));
-    padding-left:max(12px,var(--modu-safe-left));
-    padding-right:max(12px,var(--modu-safe-right));
+    padding-top:max(12px,var(--modu-safe-top));
+    padding-left:max(16px,var(--modu-safe-left));
+    padding-right:max(16px,var(--modu-safe-right));
   }
   body[data-modu-game="tree"] .top .modu-home{
     width:var(--modu-tap);min-width:var(--modu-tap);height:var(--modu-tap);min-height:var(--modu-tap);
@@ -111,19 +111,15 @@ body[data-modu-game="tree"] .draw-card>.actions:has(#drawSave){order:2}
   /* the music button drops its label here, so it becomes a round icon like the others */
   body[data-modu-game="tree"] .top #musicBtn{width:var(--modu-tap);padding:0;justify-content:center}
 }
-@media(max-width:599px) and (orientation:portrait){
-  body[data-modu-game="tree"] .top{
-    display:grid;grid-template-columns:var(--modu-tap) minmax(0,1fr) auto;
-    grid-template-areas:"home title music" "name name name";
-    gap:6px 8px;
-  }
-  body[data-modu-game="tree"] .brand{display:contents}
-  body[data-modu-game="tree"] .top .modu-home{grid-area:home}
-  body[data-modu-game="tree"] .logo{grid-area:title;min-width:0;white-space:normal;line-height:1.3}
-  body[data-modu-game="tree"] .namebox{grid-area:name;justify-content:center}
-  body[data-modu-game="tree"] .namebox input{font-size:16px;box-sizing:border-box;width:7em;min-height:32px}
-  body[data-modu-game="tree"] .music{grid-area:music;flex:none;gap:6px}
+/* tree top bar: back · title · sound in one row, like Yogijogi (name moved to the Tree tab) */
+body[data-modu-game="tree"] .top{
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  grid-template-areas:"home title music";align-items:center;gap:8px;
 }
+body[data-modu-game="tree"] .brand{display:contents}
+body[data-modu-game="tree"] .top .modu-home{grid-area:home;justify-self:start}
+body[data-modu-game="tree"] .logo{grid-area:title;min-width:0;text-align:center}
+body[data-modu-game="tree"] .music{grid-area:music;justify-self:end;flex:none;gap:6px}
 @media(max-height:499px) and (orientation:landscape){
   body[data-modu-game="tree"] .top{padding-top:max(6px,var(--modu-safe-top))}
   body[data-modu-game="tree"] .draw-card>.actions:has(#drawSave){

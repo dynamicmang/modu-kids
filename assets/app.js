@@ -11,13 +11,12 @@
     return;
   }
   // Scope the shared responsive rules without changing each standalone game's markup.
-  const game = document.getElementById('treeName') ? 'tree'
+  const game = document.getElementById('tabOrn') && document.getElementById('musicBtn') ? 'tree'
     : document.getElementById('set-con') ? 'language'
     : document.getElementById('soundBtn') && document.getElementById('start') ? 'yogijogi' : '';
   if (game) document.body.dataset.moduGame = game;
   if (game === 'tree') {
     document.getElementById('musicBtn')?.setAttribute('aria-label', T('배경 음악 켜기 또는 끄기', 'Turn background music on or off'));
-    document.getElementById('treeName')?.setAttribute('aria-label', T('트리 주인 이름', "Tree owner's name"));
   }
   const status = document.getElementById('offline-status');
   // A short status chip at the bottom of the main page; the dot colour tells the state at a glance.
