@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const RELEASE = '2026.12.10.21';
+  const RELEASE = '2026.12.10.22';
   const T = (ko, en) => (window.ModuData?.lang?.() === 'en' ? en : ko);
   const APPLY_LABEL = T('업데이트 적용', 'Update now');
   const $ = id => document.getElementById(id);

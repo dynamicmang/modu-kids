@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../assets/fonts.css">
 <style>
 :root{--vh:100vh}@supports (height:100dvh){:root{--vh:100dvh}}
-/* Layout: one-screen app. Start screen → play field (1P: two pictures side by side or stacked / 2P on tablets: left and right halves). Bright single-look game palette, chosen on purpose. */
+/* Layout: one-screen app. Start screen → play field (two pictures side by side or stacked). Bright single-look game palette, chosen on purpose. */
 [hidden]{display:none!important}
 *,*::before,*::after{box-sizing:border-box}
 :root{
@@ -34,8 +34,13 @@ button:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
 .wrap{width:100%;max-width:980px;margin:0 auto;padding-block:12px 32px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   display:flex;flex-direction:column;gap:22px}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-h1{font-family:var(--display);font-weight:400;font-size:clamp(52px,9vw,84px);line-height:1;margin:0;letter-spacing:2px}
+.start-bar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.start-actions{display:flex;gap:10px}
+.start-actions .icon svg{width:26px;height:26px}
+#infoBtn{color:var(--ink)}
+.info-body{font-size:15px;color:var(--ink);line-height:1.6}.info-body p{margin:8px 0 0}
+.info-list{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}.info-list li{padding:10px 12px;border-radius:14px;background:#f4f7fd;word-break:keep-all}.info-list b{display:block;font-family:var(--display);font-weight:400;font-size:17px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(44px,8vw,72px);line-height:1;margin:0;letter-spacing:2px}
 h1 span{display:inline-block;-webkit-text-stroke:0}
 html[lang="en"] h1{font-size:clamp(40px,7vw,68px);letter-spacing:1px}
 /* English game names are longer: let them wrap inside the tiles instead of overflowing */
@@ -64,7 +69,7 @@ h1 span:nth-child(4){color:var(--blue);transform:translateY(4px) rotate(6deg)}
 @media (max-width:720px){.scenes{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.scard .nm{font-size:21px;gap:6px}.play{width:38px;height:38px}}
 @media (max-width:380px){.scard .nm{font-size:18px;padding:0 2px}.play{width:34px;height:34px}}
 .play svg{width:20px;height:20px;aspect-ratio:auto}
-.note{font-size:15px;color:var(--soft);line-height:1.6;margin:0;max-width:65ch}.note summary{cursor:pointer;font-weight:700;padding:6px 0;width:max-content}.note p{margin:6px 0 0}
+
 .icon{width:var(--modu-tap,48px);height:var(--modu-tap,48px);border-radius:50%;background:var(--card);display:grid;place-items:center;
   box-shadow:0 4px 0 var(--line);flex:none}
 .icon:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
@@ -76,42 +81,14 @@ h1 span:nth-child(4){color:var(--blue);transform:translateY(4px) rotate(6deg)}
 #game{touch-action:none;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .p1{flex:1;min-height:0;display:flex;flex-direction:column;padding-block:12px 14px;position:relative}
 .p1>.bar>.icon:first-child,.paint .bar>.icon:first-child{align-self:flex-start}
-.p2{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr)}
-.half{position:relative;display:flex;flex-direction:column;min-height:0;min-width:0;padding-block:10px 14px}
-.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding-block:10px 14px}
-.mid::before,.mid::after{content:"";flex:1;border-left:3px dashed var(--line)}
-.mid .icon{width:44px;height:44px}
-.mid .icon svg{width:22px;height:22px}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:62px;padding-bottom:8px}
-.p2 .bar{min-height:50px;padding-bottom:6px}
-.p2 .icon{width:48px;height:48px}
-.p2 .icon svg{width:24px;height:24px}
-.tag{font-family:var(--display);font-size:22px;color:#fff;background:var(--c);border-radius:999px;padding:7px 16px 5px;
-  display:flex;align-items:center;gap:8px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
-.tag svg{width:22px;height:22px}
-.tag{white-space:nowrap;flex:none}
-.half{container-type:inline-size}
-@container (max-width: 440px){
-  .p2 .half .bar{gap:6px}
-  .p2 .half .tag{font-size:17px;padding:6px 11px 4px 9px;gap:5px}
-  .p2 .half .tag svg{width:18px;height:18px}
-  .p2 .half .stars{gap:2px;flex-wrap:nowrap}
-  .p2 .half .st{width:24px;height:24px}
-  .p2 .half .clock{font-size:17px;min-width:68px;padding:5px 9px 3px 6px;gap:4px}
-  .p2 .half .clock svg{width:18px;height:18px}
-}
-@container (max-width: 320px){
-  .p2 .half .tag .nm{display:none}
-  .p2 .half .tag{padding:6px 8px}
-  .p2 .half .st{width:21px;height:21px}
-}
 .stars{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.stars.many{gap:3px;flex-wrap:nowrap}.stars.many .st{width:clamp(22px,4.6vw,34px);height:clamp(22px,4.6vw,34px)}
 .prog{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
 .left{font-family:var(--display);font-size:16px;line-height:1.1;color:var(--soft);white-space:nowrap}
 .left b{color:var(--ink);font-weight:400;font-size:19px}
 .left.last,.left.last b{color:var(--coral)}
 .left.bump{animation:pop .4s cubic-bezier(.3,1.8,.5,1)}
-.p2 .left{font-size:14px}.p2 .left b{font-size:17px}
 .intro{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;
   background:var(--ink);color:#fff;border-radius:28px;padding:18px 26px 16px;text-align:center;max-width:calc(100% - 24px);white-space:nowrap;
   animation:introIn 3s ease forwards;box-shadow:0 8px 0 rgba(36,48,100,.18)}
@@ -123,7 +100,6 @@ h1 span:nth-child(4){color:var(--blue);transform:translateY(4px) rotate(6deg)}
 .i-sub{font-family:var(--display);font-size:clamp(16px,2.6vw,20px);color:#c9d6ff;margin-top:8px!important}
 @keyframes introIn{0%{opacity:0;transform:translate(-50%,-40%) scale(.9)}10%,82%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-56%)}}
 .st{display:block;width:38px;height:38px}
-.p2 .st{width:32px;height:32px}
 .st polygon{fill:#fff;stroke:#bcd0ec;stroke-width:2.5;stroke-linejoin:round;transition:fill .2s}
 .st.on polygon{fill:var(--sun);stroke:#e09f00}
 .st.on{animation:pop .45s cubic-bezier(.3,1.8,.5,1)}
@@ -133,7 +109,6 @@ h1 span:nth-child(4){color:var(--blue);transform:translateY(4px) rotate(6deg)}
 .clock svg{width:24px;height:24px}
 .clock.low{background:var(--coral);color:#fff;box-shadow:0 4px 0 #d94e24;animation:tick 1s ease-in-out infinite}
 @keyframes tick{50%{transform:scale(1.08)}}
-.p2 .clock{font-size:20px;min-width:84px;padding:6px 12px 4px 8px}
 .track{height:8px;border-radius:999px;background:var(--card);margin:0 4px 10px;overflow:hidden;flex:none}
 .track i{display:block;height:100%;width:100%;background:var(--sun);border-radius:inherit;transition:width .25s linear}
 .track.low i{background:var(--coral)}
@@ -153,8 +128,6 @@ h1 span:nth-child(4){color:var(--blue);transform:translateY(4px) rotate(6deg)}
   @media (orientation: landscape){
     .board{flex-direction:row}
     .p1 .pic{width:min(calc(50vw - 30px), calc((var(--vh) - 120px) * 4 / 3))}
-    .p2 .board{flex-direction:column}
-    .p2 .pic{width:min(100%, calc((var(--vh) - 200px) * 2 / 3))}
   }
 }
 .pic > svg{width:100%;height:auto;aspect-ratio:4/3;display:block;cursor:pointer;filter:drop-shadow(0 6px 10px rgba(36,48,100,.18))}
@@ -162,7 +135,6 @@ h1 span:nth-child(4){color:var(--blue);transform:translateY(4px) rotate(6deg)}
 .picap{height:21px;display:flex;align-items:center;gap:5px;padding-left:4px;font-family:var(--display);font-size:15px;line-height:1;color:var(--soft);white-space:nowrap;pointer-events:none}
 .picap svg{width:16px;height:16px;flex:none}
 .picap.find{color:var(--c)}
-.p2 .picap{font-size:14px}
 .oops{animation:shake .35s}
 @keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 .found{fill:none;stroke-dasharray:100;stroke-dashoffset:100;stroke-linecap:round;animation:draw .45s ease-out forwards}
@@ -175,11 +147,8 @@ h1 span:nth-child(4){color:var(--blue);transform:translateY(4px) rotate(6deg)}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,-30%)}12%,80%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-60%)}}
 
 /* results */
-.result{position:absolute;top:8px;bottom:8px;left:0;right:0;border-radius:28px;background:rgba(255,255,255,.94);z-index:4;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px}
-.result h2,.wcard h2{font-family:var(--display);font-weight:400;font-size:clamp(30px,5vw,46px);margin:0;line-height:1.1}
-.result p,.wcard p{margin:0;font-size:18px;color:var(--soft)}
-.big{width:96px;height:96px;animation:pop .6s cubic-bezier(.3,1.8,.5,1)}
+.wcard h2{font-family:var(--display);font-weight:400;font-size:clamp(30px,5vw,46px);margin:0;line-height:1.1}
+.wcard p{margin:0;font-size:18px;color:var(--soft)}
 .actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .btn{font-family:var(--display);font-size:24px;padding:14px 26px 11px;border-radius:999px;background:var(--card);
   box-shadow:0 4px 0 var(--line);border:3px solid var(--line);display:flex;align-items:center;gap:8px}
@@ -192,6 +161,7 @@ h1 span:nth-child(4){color:var(--blue);transform:translateY(4px) rotate(6deg)}
 .wstars{display:flex;gap:6px}
 .wstars svg{width:clamp(36px,11vw,62px);height:auto}
 .wstars svg:nth-child(2){transform:translateY(-12px) scale(1.15)}
+.wstars.many{gap:3px}.wstars.many svg{width:clamp(26px,8vw,52px)}.wstars.many svg:nth-child(2){transform:none} /* 어려움: up to 7 stars on a 320px phone */
 #confetti{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:30;width:100%;height:100%}
 @media (max-height:500px){
   .p1{padding-block:6px 8px}
@@ -207,9 +177,6 @@ h1 span:nth-child(4){color:var(--blue);transform:translateY(4px) rotate(6deg)}
   .fic.wob{box-shadow:0 0 0 4px #ffc93c}
   .fic.no{opacity:.45}
   .wig-ring{display:inline!important}}
-/* sparkles mark the hiding places in 까꿍 */
-.spot{transform-box:fill-box;transform-origin:center;animation:twinkle 1.6s ease-in-out infinite;pointer-events:none}
-.spot:nth-child(2n){animation-delay:-.5s}.spot:nth-child(3n){animation-delay:-1.1s}
 @keyframes twinkle{0%,100%{transform:scale(.8);opacity:.75}50%{transform:scale(1.12);opacity:1}}
 /* Every game has the same card size, including the last row. */
 .games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
@@ -220,6 +187,14 @@ h1 span:nth-child(4){color:var(--blue);transform:translateY(4px) rotate(6deg)}
 @media (orientation:portrait){.gtile svg{max-height:16vh}}
 @media (orientation:portrait) and (max-height:700px){.gtile svg{max-height:13vh}.wrap{gap:18px}}
 @media (orientation:portrait) and (min-width:560px){.games{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* the sticker book is the eighth card in the game grid: same size and shape as a game card,
+   its count shown as a small badge so the card stays as tall as the others */
+.games .bookbtn{grid-column:auto;position:relative;flex-direction:column;justify-content:flex-start;align-items:center;gap:4px;
+  padding:12px 10px;border-radius:28px;background:var(--t);box-shadow:0 5px 0 rgba(36,48,100,.14);text-align:center}
+.games .bookbtn .bk-ic{width:100%;height:auto}
+.games .bookbtn .bk-prev{display:none}
+.games .bookbtn .bk-n{position:absolute;top:8px;right:8px;margin:0;padding:2px 8px;border-radius:999px;background:#fff;font-size:12px;line-height:1.4}
+@media (orientation:portrait) and (max-width:559px){.games .bookbtn{padding:10px 4px 9px;border-radius:22px}}
 /* seven games: phones stand upright with three tiles a row so the sticker book stays on screen */
 @media (orientation:portrait) and (max-width:559px){.games{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.gtile{padding:10px 4px 9px;border-radius:22px}.gtile .gn{font-size:clamp(16px,4.6vw,21px)}}
 @media (min-width:860px),(orientation:landscape) and (min-width:560px){
@@ -263,8 +238,7 @@ h1 span:nth-child(4){color:var(--blue);transform:translateY(4px) rotate(6deg)}
 @keyframes cuse{to{transform:scale(0) rotate(200deg);opacity:0}}
 .cslots .pr.pop{animation:cpop .45s ease-out}
 @keyframes cpop{0%{transform:scale(.3)}65%{transform:scale(1.3)}100%{transform:scale(1)}}
-.claw .bar .spacer{flex:none}.p2 .claw .bar .spacer{display:none}
-.cgot{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}.cgot svg{width:44px;height:44px}
+.claw .bar .spacer{flex:none}
 @media (max-height:500px){.cbtn{width:76px;height:76px}.cbtn svg{width:42px;height:42px}.carr{width:58px;height:58px;border-radius:18px}.carr svg{width:32px;height:32px}}
 @media (max-width:360px){.cpad{gap:10px}.carr{width:60px;height:60px}.cbtn{width:84px;height:84px}}
 /* 인형뽑기 3D */
@@ -283,7 +257,6 @@ h1 span:nth-child(4){color:var(--blue);transform:translateY(4px) rotate(6deg)}
 .ccount{flex:none;min-width:40px;text-align:center;font-size:22px;font-weight:800;color:var(--ink);background:#fff6d0;border:2.5px solid #e0a000;border-radius:14px;padding:2px 8px}
 .ccount.pop{animation:cpop .45s ease-out}
 .cpractice{display:flex;align-items:center;gap:8px;font-family:var(--display);white-space:nowrap}
-.cgot b{align-self:center;font-size:18px}
 
 .cin3{width:100%;height:100%;display:grid;grid-template:"stage stage" minmax(0,1fr) "pad btn" auto / 1fr 1fr;gap:10px 30px;align-items:center}
 .cstage{grid-area:stage;position:relative;width:100%;height:100%;min-height:0}
@@ -322,6 +295,7 @@ h1 span:nth-child(4){color:var(--blue);transform:translateY(4px) rotate(6deg)}
 @keyframes cardno{25%{transform:rotateY(180deg) translateX(-6px)}75%{transform:rotateY(180deg) translateX(6px)}}
 .pairs{display:flex;gap:4px;justify-content:center}
 #sizeSec{display:flex;flex-direction:column;gap:14px}
+#levelRow{margin-bottom:14px}
 .sizes .cap.best{color:var(--coral);font-family:var(--display);font-size:16px;margin-top:2px}
 .pcount{font-family:var(--display);font-size:22px;display:flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:6px 14px 4px;box-shadow:0 4px 0 var(--line);white-space:nowrap}
 .pcount b{color:var(--coral);font-weight:400}.pcount svg{width:20px;height:20px}
@@ -342,26 +316,10 @@ h1 span:nth-child(4){color:var(--blue);transform:translateY(4px) rotate(6deg)}
 .solo .prog{flex:1;align-items:center}
 .solo .pic{width:min(100cqw, calc((100cqh - 4px) * 4 / 3))}
 .spacer{width:var(--modu-tap,48px);flex:none}
-.turns{display:flex;align-items:center;gap:12px;justify-content:center}
-.turns .tag{opacity:.4;transform:scale(.9);transition:transform .2s,opacity .2s}
-.turns .tag.turn{opacity:1;transform:scale(1.08);box-shadow:0 0 0 4px #fff,0 0 0 7px var(--c)}
-.turns .cnt{font-weight:400;background:#fff;color:var(--c);border-radius:999px;min-width:26px;text-align:center;padding:2px 6px 0;margin-left:2px}
-.rs2{display:flex;gap:2px;justify-content:center}.rs2 .st{width:17px;height:17px}
-.p2 .solo .bar{gap:8px}
-@container (max-width: 440px){
-  .p2 .half .fics{gap:4px}
-  .p2 .half .fic{width:40px;height:40px}.p2 .half .fic svg{width:33px;height:33px}
-  .p2 .half button.fic{width:46px;height:46px;border-width:2px}.p2 .half button.fic svg{width:36px;height:36px}
-}
-@container (max-width: 340px){
-  .p2 .half button.fic{width:40px;height:40px}.p2 .half button.fic svg{width:31px;height:31px}
-  .p2 .half .watch svg{width:26px;height:26px}
-}
 .fics{display:flex;gap:6px;justify-content:center;flex-wrap:nowrap}
 .fic{width:48px;height:48px;border-radius:50%;background:var(--card);box-shadow:0 3px 0 var(--line);display:grid;place-items:center;flex:none}
 .fic svg{width:40px;height:40px;transition:opacity .2s}
 .fic.off svg{opacity:.35;filter:grayscale(1)}
-.fic.sil svg{filter:brightness(0);opacity:.22}
 .fic.on{animation:pop .45s cubic-bezier(.3,1.8,.5,1);box-shadow:0 3px 0 #e09f00;background:#fff6d0}
 button.fic{width:56px;height:56px;border:3px solid var(--line)}
 button.fic svg{width:44px;height:44px}
@@ -375,26 +333,49 @@ button.fic.on{border-color:var(--sun)}
 .fr.back .fr-in{animation:pop .5s cubic-bezier(.3,1.8,.5,1)}
 .puff{fill:#fff;opacity:.9;transform-box:fill-box;transform-origin:center;animation:puff .6s ease-out forwards}
 @keyframes puff{to{transform:scale(2.4);opacity:0}}
-.rstars{display:flex;gap:2px;flex:none;width:auto;min-width:var(--modu-tap,48px);justify-content:flex-end}
-.rstars .st{flex:none;width:19px;height:19px}
-.watch{display:flex;align-items:center;gap:8px;min-width:0;width:min(260px,100%)}
-.watch svg{width:34px;height:34px;flex:none;color:var(--ink)}
-.watch .track{flex:1;margin:0;height:12px}
-.watch .track i{transition:width linear}
+.fr.star-fr{filter:drop-shadow(0 0 4px #ffd93d) drop-shadow(0 0 8px #fff3b0)}
 .cover{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:20px;background:rgba(36,48,100,.92);display:grid;place-items:center;animation:fadeIn .25s ease}
 .cover svg{width:28%;height:auto;max-width:120px}
+.cover-in{display:grid;justify-items:center;gap:4px;color:#fff}
+.cover-in svg{width:min(64px,16vw)}
+.cover-in .count{font-family:var(--display);font-weight:400;font-size:clamp(48px,13vw,96px);line-height:1}
+.cover-in .count.tick{animation:pop .35s cubic-bezier(.3,1.8,.5,1)}
+.cover-in small{font-size:clamp(14px,3.4vw,18px);opacity:.85}
+/* 숨바꼭질: three star steps sit on the picture's top edge — filled = done, bouncing = now */
+.hs-steps{position:absolute;top:0;left:50%;transform:translate(-50%,-55%);z-index:3;display:flex;gap:6px;padding:5px 12px;border-radius:999px;background:var(--card);box-shadow:0 3px 0 var(--line);pointer-events:none}
+.hs-st{width:26px;height:26px;display:grid}.hs-st svg{width:100%;height:100%}
+.hs-st polygon{fill:#e6ecf8;stroke:#c9d3ea;stroke-width:2.5;stroke-linejoin:round}
+.hs-st.cur polygon{fill:#fff6d0;stroke:#ffc93c}
+.hs-st.cur{animation:hsNow 1.1s ease-in-out infinite}
+.hs-st.on polygon{fill:#ffc93c;stroke:#e09f00}
+.hs-st.on.pop{animation:pop .45s cubic-bezier(.3,1.8,.5,1)}
+@keyframes hsNow{50%{transform:translateY(-3px) scale(1.12)}}
+@media (min-width:700px) and (min-height:600px){.hs-st{width:34px;height:34px}.hs-steps{padding:6px 16px;gap:8px}}
+/* what is happening now, sitting on the picture's bottom edge so it never covers a friend */
+.hs-say{position:absolute;left:50%;bottom:0;transform:translate(-50%,55%);z-index:3;max-width:calc(100% - 24px);padding:6px 16px;border-radius:999px;background:rgba(255,255,255,.94);box-shadow:0 3px 0 rgba(36,48,100,.12);font-family:var(--display);font-size:clamp(16px,3.8vw,22px);color:var(--ink);width:max-content;text-align:center;line-height:1.25;word-break:keep-all;pointer-events:none;animation:fadeIn .25s ease}
+/* landscape screens: the friend tray sits above the picture and the picture reaches the bottom,
+   so the steps and the guide sit inside the picture's corners instead of on its edges */
+@media (orientation:landscape){
+  .hs-steps{top:8px;left:8px;transform:none;box-shadow:0 2px 0 var(--line)}
+  .hs-say{bottom:8px;transform:translateX(-50%)}
+}
+@media (orientation:landscape) and (max-height:500px){
+  .hs-steps{top:6px;left:6px;padding:3px 8px;gap:3px}.hs-st{width:20px;height:20px}
+  .hs-say{bottom:6px;font-size:15px;padding:4px 12px}
+}
+/* friends run in one by one and bounce while you look */
+.fr.run .fr-in{animation:frRun .22s ease-in-out infinite}
+@keyframes frRun{50%{transform:translateY(-7px) rotate(7deg)}}
+.fr.arrive .fr-in{animation:frArrive .55s cubic-bezier(.3,1.6,.5,1) var(--d,0s) both,frBob 1.1s ease-in-out calc(var(--d,0s) + .6s) infinite}
+@keyframes frArrive{0%{transform:translateY(46px) scale(.2);opacity:0}100%{transform:none;opacity:1}}
+@keyframes frBob{50%{transform:translateY(-5px) rotate(-5deg)}}
 @keyframes fadeIn{from{opacity:0}}
 @media (max-width:520px){.fic{width:42px;height:42px}.fic svg{width:34px;height:34px}button.fic{width:48px;height:48px}button.fic svg{width:38px;height:38px}.fics{gap:4px}}
-@media (max-width:360px){.rstars .st{width:15px;height:15px}button.fic{width:44px;height:44px;border-width:2px}button.fic svg{width:34px;height:34px}.fic{width:38px;height:38px}.fic svg{width:31px;height:31px}}
+@media (max-width:360px){button.fic{width:44px;height:44px;border-width:2px}button.fic svg{width:34px;height:34px}.fic{width:38px;height:38px}.fic svg{width:31px;height:31px}}
 @media (min-width:700px) and (min-height:600px){
   .p1.solo .fics{gap:10px}
   .p1.solo .fic{width:64px;height:64px}.p1.solo .fic svg{width:54px;height:54px}
   .p1.solo button.fic{width:76px;height:76px}.p1.solo button.fic svg{width:60px;height:60px}
-  .p1.solo .rstars{width:100px;gap:3px}.p1.solo .rstars .st{width:30px;height:30px}
-}
-@container (min-width: 441px){
-  .p2 .half .fic{width:52px;height:52px}.p2 .half .fic svg{width:44px;height:44px}
-  .p2 .half button.fic{width:64px;height:64px}.p2 .half button.fic svg{width:50px;height:50px}
 }
 /* 짝 맞추기: "look now" bar while all cards are face up */
 .mwatch{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;pointer-events:none;background:var(--card);color:var(--ink);border-radius:999px;padding:8px 18px 8px 12px;display:flex;align-items:center;gap:10px;width:min(320px,80%);box-shadow:0 4px 0 var(--line),0 8px 20px rgba(36,48,100,.18);animation:fadeIn .25s ease}
@@ -407,14 +388,16 @@ button.fic.on{border-color:var(--sun)}
   .p1.solo:not(.match){display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto 1fr auto auto 1fr;row-gap:14px}
   .p1.solo:not(.match) > .bar{display:contents}
   .p1.solo:not(.match) > .bar > .icon{grid-area:1/1;align-self:start}
-  .p1.solo:not(.match) > .bar > .spacer,.p1.solo:not(.match) > .bar > .rstars{grid-area:1/3;align-self:center}
+  .p1.solo:not(.match) > .bar > .spacer{grid-area:1/3;align-self:center}
   .p1.solo:not(.match) > .stage{grid-area:3/1/4/4;flex:none;height:calc((100vw - 24px) * .75 + 6px)}
-  .p1.solo:not(.match) .prog{grid-area:4/1/5/4}
+  .p1.solo:not(.match) .prog{grid-area:4/1/5/4;margin-top:10px} /* room for the guide pill on the picture's edge */
   .p1.solo:not(.match) .fics{gap:10px}
   .p1.solo:not(.match) .fic{width:62px;height:62px}.p1.solo:not(.match) .fic svg{width:52px;height:52px}
   .p1.solo:not(.match) button.fic{width:70px;height:70px}.p1.solo:not(.match) button.fic svg{width:56px;height:56px}
-  .p1.solo:not(.match) .rot{display:grid;grid-area:5/1/6/4;place-items:start center;padding-top:6px;pointer-events:none}
-  .rot svg{width:46px;height:46px;opacity:.55;animation:rotHint 2.4s ease-in-out 1.2s 3}
+  .p1.solo:not(.match) .rot{display:flex;grid-area:5/1/6/4;align-self:start;justify-self:center;align-items:center;gap:6px;margin-top:6px;padding:4px 14px 4px 8px;border-radius:999px;background:rgba(255,255,255,.7);color:var(--soft);font-size:14px;pointer-events:none}
+  .rot svg{width:30px;height:30px;flex:none;animation:rotHint 2.4s ease-in-out 1.2s 3}
+  .p1.solo:not(.match) .fics:has(.fic:nth-child(5)){gap:7px}
+  .p1.solo:not(.match) .fics:has(.fic:nth-child(5)) .fic{width:54px;height:54px}.p1.solo:not(.match) .fics:has(.fic:nth-child(5)) .fic svg{width:45px;height:45px}
 }
 @keyframes rotHint{0%,30%{transform:rotate(0)}55%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 /* stickers: die-cut white edge comes from the #stk filter */
@@ -454,7 +437,7 @@ button.fic.on{border-color:var(--sun)}
 .reset{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none;align-self:center;font-size:14px;color:var(--soft);text-decoration:underline;padding:10px}
 .reset.sure{color:var(--coral);font-weight:700}
 @media (max-width:520px){.bk-t{font-size:21px}.bk-ic{width:46px;height:46px}.bk-prev svg{width:44px;height:44px}.bk-prev{height:44px}.slot .sn{font-size:16px}.bcount{font-size:18px;padding:6px 12px 4px}}
-@media (max-height:500px){.wcard{padding:14px 22px 14px;gap:6px}.wstars svg{width:40px;height:40px}.wcard h2{font-size:28px}.gift svg{width:50px;height:50px}.gift{padding:4px 14px 4px 6px}.gift p{font-size:17px!important}.wcard .btn{font-size:20px;padding:10px 20px 8px}}
+@media (max-height:500px){.wcard{padding:14px 22px 14px;gap:6px}.wstars svg{width:40px;height:40px}.wstars.many svg{width:32px;height:32px}.wcard h2{font-size:28px}.gift svg{width:50px;height:50px}.gift{padding:4px 14px 4px 6px}.gift p{font-size:17px!important}.wcard .btn{font-size:20px;padding:10px 20px 8px}}
 .wig-ring{display:none;fill:rgba(255,236,120,.25);stroke:#ffc93c;stroke-width:4;stroke-dasharray:7 6}
 .arming button{pointer-events:none}
 @media (max-width:520px){
@@ -594,7 +577,6 @@ button.fic.on{border-color:var(--sun)}
 @keyframes spk{0%{transform:translate(0,0) scale(.3) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(160deg);opacity:0}}
 .ptools{background:var(--card);border-radius:24px;padding:10px;box-shadow:0 4px 0 var(--line);display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain}
 .ptools>*{flex:none}
-.ptools .tag{align-self:center}
 .tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .tb{position:relative;height:52px;border-radius:16px;background:#eef4ff;display:grid;place-items:center;box-shadow:0 3px 0 var(--line)}
 .tb svg{width:34px;height:34px}
@@ -753,13 +735,14 @@ button.fic.on{border-color:var(--sun)}
 <div id="app">
   <section id="start" class="screen">
     <div class="wrap">
-      <a class="modu-home" href="../index.html" aria-label="모두키즈 놀이 선택으로 돌아가기" data-en-aria-label="Back to all Modu Kids games" data-en='<span class="modu-icon" aria-hidden="true">←</span> Games'><span class="modu-icon" aria-hidden="true">←</span> 놀이 선택</a>
-      <div class="top">
-        <div>
-          <h1 aria-label="요기조기" data-en-aria-label="Peekaboo Spots" data-en="<span>Peek</span><span>a</span><span>boo</span> <span>Spots</span>"><span>요</span><span>기</span><span>조</span><span>기</span></h1>
+      <div class="start-bar">
+        <a class="modu-home" href="../index.html" aria-label="모두키즈 놀이 선택으로 돌아가기" data-en-aria-label="Back to all Modu Kids games" data-en='<span class="modu-icon" aria-hidden="true">←</span> Games'><span class="modu-icon" aria-hidden="true">←</span> 놀이 선택</a>
+        <div class="start-actions">
+          <button id="infoBtn" class="icon" type="button" aria-haspopup="dialog" aria-label="보호자 안내" data-en-aria-label="For grown-ups"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 11v6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.5" fill="currentColor"/></svg></button>
+          <button id="soundBtn" class="icon" aria-label="소리 끄기"></button>
         </div>
-        <button id="soundBtn" class="icon" aria-label="소리 끄기"></button>
       </div>
+      <h1 aria-label="요기조기" data-en-aria-label="Peekaboo Spots" data-en="<span>Peek</span><span>a</span><span>boo</span> <span>Spots</span>"><span>요</span><span>기</span><span>조</span><span>기</span></h1>
 
       <div class="games" id="games"></div>
 
@@ -769,15 +752,6 @@ button.fic.on{border-color:var(--sun)}
         <span class="bk-prev" id="bookPrev"></span>
       </button>
 
-
-      <details class="note"><summary data-en="For grown-ups">보호자 안내</summary>
-        <div>
-          <button class="voice-check" id="koVoiceTest" type="button" data-en="Check the English voice">한국어 음성 확인</button>
-          <button class="voice-check" id="koVoiceGuide" type="button" data-voice-guide hidden data-en="How to add a voice">음성 설치 방법</button>
-        </div>
-        <p id="koVoiceStatus" role="status"></p>
-        <p data-en="Mistakes are okay · Finish a round to get that picture&#39;s sticker · Spot It: 5 minutes a round, with a hint when 1 minute is left · Match Up has Relax (no time limit, it just keeps your best time) and Timed, and one of the matched cards becomes a sticker · The claw machine is 3D. Move the claw left, right, forward and back with the arrows (or drag on the screen), and press the red button to drop it. Toys slip and get pushed like real ones, and only count when they fall into the hole. Play with 5 coins or a 1-minute time attack; there are 4 machines: plush toys, capsules, a giant bear and snacks. Android phones also vibrate (iPhone only when a button is pressed). You get a sticker at the end · To clear the sticker book, press and hold for 2 seconds · In Coloring, the brush and stickers go anywhere, and Fill colors one space at a time. Pictures save by themselves and can be saved as photos too.">틀려도 괜찮아요 · 한 판을 끝내면 그 그림의 스티커를 받아요 · 다른 그림 찾기는 한 판 5분, 1분 남으면 힌트 · 짝 맞추기는 편하게(시간 제한 없이 최고 기록만 남겨요)와 시간 도전이 있고, 맞춘 카드 중 하나를 스티커로 받아요 · 인형뽑기는 입체 기계예요. 화살표로 집게를 좌우·앞뒤로 옮기고(화면을 끌어도 돼요) 빨간 버튼으로 내려요. 인형은 실제처럼 미끄러지거나 밀리고, 구멍에 들어가야 뽑혀요. 동전 5개 또는 1분 타임 어택, 기계는 동물 인형·캡슐·왕 인형·과자 4가지예요. 안드로이드는 진동이 함께 와요(아이폰은 버튼 누를 때만). 끝나면 스티커를 하나 받아요 · 스티커북의 모두 지우기는 2초 꾹 눌러야 지워져요 · 색칠 놀이에서 붓과 도장은 자유롭게, 채우기는 칸마다 칠해요. 그림은 자동으로 저장되고 사진으로도 저장할 수 있어요.</p>
-      </details>
     </div>
   </section>
 
@@ -788,19 +762,10 @@ button.fic.on{border-color:var(--sun)}
         <h2 class="btitle" id="pickTitle"></h2>
         <button class="galbtn" id="galBtn" hidden aria-label="내 그림 모음" data-en-aria-label="My pictures"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="7" width="38" height="34" rx="5" fill="#fff" stroke="#e0a93a" stroke-width="4"/><path d="M10 36l9-11 7 8 5-5 8 8z" fill="#7fc85a"/><circle cx="31" cy="17" r="4.5" fill="#ffc93c"/></svg><span data-en="My Art">내 그림</span></button>
       </div>
-      <div id="modeSec">
-        <div class="row" id="modeRow">
-          <button class="opt" data-players="1" aria-pressed="true">
-            <svg class="ppl" viewBox="0 0 64 64"><circle cx="32" cy="22" r="11" fill="#ffcf9e"/><path d="M14 58c0-12 8-20 18-20s18 8 18 20z" fill="#ff6a3d"/><circle cx="28" cy="21" r="1.8" fill="#243064"/><circle cx="36" cy="21" r="1.8" fill="#243064"/><path d="M28 26q4 3 8 0" stroke="#243064" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
-            <span class="lbl" data-en="Solo">혼자</span>
-          </button>
-          <button class="opt" data-players="2" aria-pressed="false">
-            <svg class="ppl" viewBox="0 0 64 64"><g transform="translate(-9 0)"><circle cx="26" cy="22" r="9" fill="#ffcf9e"/><path d="M12 56c0-10 6-17 14-17s14 7 14 17z" fill="#ff6a3d"/></g><g transform="translate(9 0)"><circle cx="38" cy="22" r="9" fill="#ffe0b8"/><path d="M24 56c0-10 6-17 14-17s14 7 14 17z" fill="#3d7bff"/></g></svg>
-            <span class="lbl" data-en="Together">둘이</span>
-          </button>
-        </div>
+      <div class="row" id="levelRow" hidden>
+        <button class="opt" data-level="easy" aria-pressed="true"><svg class="ppl" viewBox="0 0 64 64" aria-hidden="true"><polygon points="32.0,10.0 38.2,25.5 54.8,26.6 42.0,37.2 46.1,53.4 32.0,44.5 17.9,53.4 22.0,37.2 9.2,26.6 25.8,25.5" fill="#ffc93c" stroke="#e09f00" stroke-width="3" stroke-linejoin="round"/></svg><span class="lbl"><span data-en="Easy">쉬움</span><span class="cap" data-en="Find 3 or 4">3~4개 찾기</span></span></button>
+        <button class="opt" data-level="hard" aria-pressed="false"><svg class="ppl" viewBox="0 0 64 64" aria-hidden="true"><polygon points="14.0,28.0 17.1,35.8 25.4,36.3 18.9,41.6 21.1,49.7 14.0,45.2 6.9,49.7 9.1,41.6 2.6,36.3 10.9,35.8" fill="#ffc93c" stroke="#e09f00" stroke-width="2.4" stroke-linejoin="round"/><polygon points="32.0,10.0 35.5,19.1 45.3,19.7 37.7,25.9 40.2,35.3 32.0,30.0 23.8,35.3 26.3,25.9 18.7,19.7 28.5,19.1" fill="#ffc93c" stroke="#e09f00" stroke-width="2.4" stroke-linejoin="round"/><polygon points="50.0,28.0 53.1,35.8 61.4,36.3 54.9,41.6 57.1,49.7 50.0,45.2 42.9,49.7 45.1,41.6 38.6,36.3 46.9,35.8" fill="#ffc93c" stroke="#e09f00" stroke-width="2.4" stroke-linejoin="round"/></svg><span class="lbl"><span data-en="Hard">어려움</span><span class="cap" data-en="Find 6 or 7">6~7개 찾기</span></span></button>
       </div>
-
       <div class="scenes" id="sceneList"></div>
       <div id="colorSec" hidden>
         <div class="color-filters" id="colorFilters" role="group" aria-label="그림 고르기" data-en-aria-label="Pick a picture">
@@ -865,6 +830,20 @@ button.fic.on{border-color:var(--sun)}
     </div>
   </div>
 </div>
+<dialog id="infoDlg" class="paint-preview info-dlg" aria-labelledby="infoTitle">
+  <div class="paint-preview-head">
+    <h2 id="infoTitle" data-en="For grown-ups">보호자 안내</h2>
+    <button class="paint-preview-close" type="button" aria-label="닫기" data-en-aria-label="Close" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="info-body">
+        <div>
+          <button class="voice-check" id="koVoiceTest" type="button" data-en="Check the English voice">한국어 음성 확인</button>
+          <button class="voice-check" id="koVoiceGuide" type="button" data-voice-guide hidden data-en="How to add a voice">음성 설치 방법</button>
+        </div>
+        <p id="koVoiceStatus" role="status"></p>
+        <ul class="info-list"><li data-en="Mistakes are okay. Finish a round to get that picture&#39;s sticker.">틀려도 괜찮아요. 한 판을 끝내면 그 그림의 스티커를 받아요.</li><li data-en="&lt;b&gt;Spot It&lt;/b&gt; 5 minutes a round, with a hint when 1 minute is left."><b>다른 그림</b> 한 판 5분, 1분 남으면 힌트가 나와요.</li><li data-en="&lt;b&gt;Hide &amp;amp; Seek&lt;/b&gt; Three rounds. Each round more friends hide, and they hide better."><b>숨바꼭질</b> 세 판이에요. 판마다 숨는 친구가 늘고 더 꼭꼭 숨어요.</li><li data-en="&lt;b&gt;Match Up&lt;/b&gt; Relax (no time limit) or Timed."><b>짝 맞추기</b> 편하게(시간 제한 없음)와 시간 도전이 있어요.</li><li data-en="&lt;b&gt;Claw Game&lt;/b&gt; Move the claw with the arrows or by dragging, then press the red button. 5 coins or a 1-minute time attack."><b>인형뽑기</b> 화살표나 화면을 끌어 집게를 옮기고, 빨간 버튼으로 내려요. 동전 5개 또는 1분 타임 어택이에요.</li><li data-en="&lt;b&gt;Coloring&lt;/b&gt; Pictures save by themselves and can be saved as photos."><b>색칠 놀이</b> 그림은 저절로 저장되고, 사진으로도 저장할 수 있어요.</li><li data-en="&lt;b&gt;Sticker Book&lt;/b&gt; To clear it, press and hold for 2 seconds."><b>스티커북</b> 모두 지우기는 2초 꾹 눌러야 지워져요.</li></ul>
+  </div>
+</dialog>
 <dialog id="paintPreview" class="paint-preview" aria-labelledby="paintPreviewTitle">
   <div class="paint-preview-head">
     <h2 id="paintPreviewTitle"></h2>
@@ -923,10 +902,8 @@ const ICON = {
   play: '<svg viewBox="0 0 20 20"><path d="M6 3.5v13l11-6.5z" fill="#fff"/></svg>',
   soundOn: '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#ffc93c" stroke="#243064" stroke-width="2" stroke-linejoin="round"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#243064" stroke-width="2" stroke-linecap="round"/></svg>',
   soundOff: '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#dfe6f3" stroke="#243064" stroke-width="2" stroke-linejoin="round"/><path d="M17 9l5 6M22 9l-5 6" stroke="#243064" stroke-width="2" stroke-linecap="round"/></svg>',
-  sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#fff"/><g stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></g></svg>',
   wand: '<svg viewBox="0 0 24 24"><path d="M4 20 14 10" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><path d="M17 2.5l1.3 3.2 3.2 1.3-3.2 1.3L17 11.5l-1.3-3.2L12.5 7l3.2-1.3z" fill="#ffc93c" stroke="#e09f00" stroke-width="1.4" stroke-linejoin="round"/></svg>',
-  check: '<svg viewBox="0 0 24 24"><path d="M4.5 12.5 10 18 20 6.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  moon: '<svg viewBox="0 0 24 24"><path d="M15 3a9 9 0 1 0 6 15A8 8 0 0 1 15 3z" fill="#fff"/></svg>'
+  check: '<svg viewBox="0 0 24 24"><path d="M4.5 12.5 10 18 20 6.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
 const starPts = (cx, cy, R, r) => {
   const p = [];
@@ -1670,6 +1647,224 @@ const SCENES = {
       if (!d.has('cone')) s += `<polygon points="360,272 372,242 384,272" fill="#ff8a3d"/><path d="M365 260 h14" stroke="#fff" stroke-width="4"/><rect x="356" y="270" width="32" height="5" rx="2" fill="#ff8a3d"/>`;
       return s;
     }
+  },
+  candy: {
+    name: '사탕 나라', en: 'Candy Land',
+    diffs: { lolly: [70, 100, 30], roof: [205, 116, 24], door: [205, 208, 18], cherry: [360, 162, 10], cane: [118, 168, 16, [], [[118, 200, 10]]], gum: [250, 256, 12], sun: [345, 48, 22] },
+    draw(d) {
+      let s = `<rect width="400" height="300" fill="#ffe3f1"/>` + cloud(140, 45, .6) + cloud(236, 78, .45);
+      s += `<circle cx="345" cy="48" r="20" fill="${d.has('sun') ? '#ff8fc8' : '#ffd93d'}"/><circle cx="339" cy="45" r="2" fill="#243064"/><circle cx="351" cy="45" r="2" fill="#243064"/><path d="M339 53 q6 5 12 0" stroke="#243064" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+      s += `<path d="M0 226 Q100 206 200 222 T400 218 V300 H0Z" fill="#bdf0d2"/><path d="M0 288 Q120 274 220 290 T400 282 V300 H0Z" fill="#a0613a"/>`;
+      // lollipop
+      s += `<rect x="66" y="128" width="8" height="100" rx="3" fill="#fff" stroke="#e7c3d6" stroke-width="1.5"/><circle cx="70" cy="100" r="32" fill="#fff" stroke="#f3cfe1" stroke-width="2"/>
+        <g fill="none" stroke="${d.has('lolly') ? '#3d7bff' : '#ff5d8f'}" stroke-width="6"><circle cx="70" cy="100" r="24"/><circle cx="70" cy="100" r="13"/></g><circle cx="70" cy="100" r="4" fill="${d.has('lolly') ? '#3d7bff' : '#ff5d8f'}"/>`;
+      // candy cane
+      const cc = d.has('cane') ? '#3fbf7f' : '#ff3d5a';
+      s += `<path d="M128 230 V152 a10 10 0 0 0 -20 0" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M128 230 V152 a10 10 0 0 0 -20 0" stroke="${cc}" stroke-width="9" fill="none" stroke-dasharray="6 7"/>`;
+      // gingerbread house
+      s += `<rect x="150" y="140" width="110" height="88" fill="#c98b55"/><rect x="238" y="96" width="16" height="30" fill="#8a5a2a"/><polygon points="140,142 205,92 270,142" fill="#8a5a2a"/><path d="M140 142 L205 92 L270 142" stroke="#fff" stroke-width="6" fill="none" stroke-linejoin="round"/>
+        <path d="M150 140 q9 8 18 0 t18 0 t18 0 t18 0 t18 0 t18 0" stroke="#fff" stroke-width="4" fill="none"/>`;
+      if (!d.has('roof')) s += `<circle cx="180" cy="124" r="5.5" fill="#ff5d8f"/><circle cx="205" cy="110" r="5.5" fill="#3fbf7f"/><circle cx="230" cy="124" r="5.5" fill="#3d7bff"/>`;
+      s += `<rect x="160" y="158" width="22" height="20" fill="#fff3a0" stroke="#fff" stroke-width="3"/><rect x="228" y="158" width="22" height="20" fill="#fff3a0" stroke="#fff" stroke-width="3"/>
+        <path d="M190 228 V200 a15 15 0 0 1 30 0 V228 Z" fill="${d.has('door') ? '#3fbf7f' : '#ff5d8f'}"/><circle cx="214" cy="212" r="2.5" fill="#fff"/>`;
+      // layer cake
+      s += `<rect x="296" y="172" width="74" height="60" rx="6" fill="#fff0f6"/><rect x="296" y="196" width="74" height="12" fill="#ff9eb5"/><path d="M296 176 q6 8 12 0 t12 0 t12 0 t12 0 t12 0 t12 0" stroke="#ff9eb5" stroke-width="4" fill="none"/>`;
+      if (!d.has('cherry')) s += `<circle cx="360" cy="164" r="7" fill="#e84a3c"/><path d="M360 157 q2 -8 8 -10" stroke="#3f9a4f" stroke-width="2" fill="none"/>`;
+      // gumdrops, donut, chocolate
+      [[220, 268, '#3fbf7f'], [250, 258, d.has('gum') ? '#3d7bff' : '#ffc93c'], [285, 266, '#b18cff']].forEach(([x, y, c]) => s += `<path d="M${x - 11} ${y + 8} Q${x - 11} ${y - 10} ${x} ${y - 10} Q${x + 11} ${y - 10} ${x + 11} ${y + 8} Z" fill="${c}"/><circle cx="${x - 4}" cy="${y - 3}" r="2" fill="#fff" opacity=".7"/>`);
+      s += `<ellipse cx="60" cy="262" rx="36" ry="15" fill="#e0a45e"/><ellipse cx="60" cy="259" rx="30" ry="11" fill="#ff8fb8"/><ellipse cx="60" cy="259" rx="9" ry="4" fill="#bdf0d2"/><path d="M42 256 l4 -2 M74 254 l3 3 M52 266 l4 1" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`;
+      s += `<rect x="320" y="246" width="64" height="36" rx="4" fill="#7a4a2a"/><path d="M341 246 V282 M362 246 V282 M320 264 H384" stroke="#5a3418" stroke-width="2.5"/>`;
+      return s;
+    }
+  },
+  build: {
+    name: '공사장', en: 'Building Site',
+    diffs: { beam: [240, 110, 24], window: [70, 153, 13], cab: [252, 212, 16], cone: [150, 262, 12], barrier: [80, 251, 20, [], [[46, 251, 10], [114, 251, 10]]], flag: [316, 18, 10], hat: [240, 276, 12] },
+    draw(d) {
+      let s = `<rect width="400" height="300" fill="#d8efff"/>` + cloud(36, 40, .6) + `<rect y="232" width="400" height="68" fill="#e8c98a"/><path d="M30 282 h10 M120 274 h8 M300 290 h12 M210 296 h8" stroke="#c9a46a" stroke-width="3" stroke-linecap="round"/>`;
+      // building frame
+      s += `<rect x="20" y="96" width="120" height="136" fill="#c9d3e8"/><rect x="16" y="92" width="128" height="8" fill="#8a93b0"/><path d="M20 140 H140 M20 186 H140" stroke="#8a93b0" stroke-width="4"/>`;
+      [[30, 106], [60, 106], [90, 106], [120, 106], [30, 152], [60, 152], [90, 152], [120, 152], [30, 198], [60, 198], [90, 198], [120, 198]].forEach(([x, y]) => s += `<rect x="${x - 1}" y="${y}" width="${x === 120 ? 14 : 20}" height="26" fill="${x === 60 && y === 152 && !d.has('window') ? '#ffd93d' : '#9fd1f5'}" stroke="#fff" stroke-width="2"/>`);
+      // crane
+      s += `<rect x="300" y="36" width="14" height="196" fill="#ffc93c"/><path d="M300 52 L314 70 L300 88 L314 106 L300 124 L314 142 L300 160 L314 178 L300 196 L314 214 L300 232" stroke="#e0a800" stroke-width="2.5" fill="none"/>
+        <rect x="180" y="30" width="218" height="10" fill="#ffc93c"/><rect x="368" y="40" width="28" height="18" fill="#8a93b0"/><rect x="292" y="40" width="30" height="18" rx="3" fill="#ffc93c"/><rect x="298" y="44" width="18" height="9" fill="#bfe6ff"/>
+        <path d="M307 30 V8" stroke="#6b78a8" stroke-width="2.5"/><polygon points="308,8 326,13 308,18" fill="${d.has('flag') ? '#3d7bff' : '#e84a3c'}"/>
+        <path d="M240 40 V102" stroke="#6b78a8" stroke-width="2"/><path d="M240 102 q-5 2 0 6" stroke="#6b78a8" stroke-width="2.5" fill="none"/>
+        <rect x="204" y="104" width="72" height="12" fill="${d.has('beam') ? '#3d7bff' : '#e84a3c'}"/><circle cx="216" cy="110" r="2.5" fill="#fff"/><circle cx="264" cy="110" r="2.5" fill="#fff"/>`;
+      // sand pile and dump truck
+      s += `<path d="M322 234 Q360 194 398 234 Z" fill="#f2d38f"/>`;
+      s += `<polygon points="160,196 232,196 226,228 166,228" fill="#ffc93c"/><path d="M172 204 h48 M174 214 h44" stroke="#e0a800" stroke-width="3"/>
+        <rect x="230" y="200" width="44" height="30" rx="6" fill="${d.has('cab') ? '#3fbf7f' : '#ff8a3d'}"/><rect x="246" y="205" width="20" height="12" rx="2" fill="#bfe6ff"/><rect x="158" y="226" width="118" height="8" fill="#6b78a8"/>
+        <circle cx="182" cy="236" r="12" fill="#3b3f5c"/><circle cx="182" cy="236" r="5" fill="#c8cde8"/><circle cx="254" cy="236" r="12" fill="#3b3f5c"/><circle cx="254" cy="236" r="5" fill="#c8cde8"/>`;
+      // barrier, cones, bricks, hard hat
+      const b1 = d.has('barrier') ? '#ffc93c' : '#e84a3c';
+      s += `<path d="M38 258 V276 M122 258 V276" stroke="#6b78a8" stroke-width="4"/><rect x="30" y="244" width="100" height="14" rx="3" fill="#fff"/>${[34, 58, 82, 106].map(x => `<polygon points="${x},244 ${x + 12},244 ${x + 6},258 ${x - 6},258" fill="${b1}"/>`).join('')}`;
+      const cone = x => `<polygon points="${x - 12},272 ${x},244 ${x + 12},272" fill="#ff8a3d"/><path d="M${x - 6} 260 h12" stroke="#fff" stroke-width="4"/><rect x="${x - 15}" y="270" width="30" height="5" rx="2" fill="#ff8a3d"/>`;
+      if (!d.has('cone')) s += cone(150);
+      s += cone(290);
+      s += `<g fill="#e2704f" stroke="#fff3e8" stroke-width="2">${[[302, 246], [330, 246], [358, 246], [316, 262], [344, 262], [302, 278], [330, 278], [358, 278]].map(([x, y]) => `<rect x="${x}" y="${y}" width="28" height="16"/>`).join('')}</g>`;
+      const hc = d.has('hat') ? '#fff' : '#ffc93c';
+      s += `<path d="M226 282 Q226 266 240 266 Q254 266 254 282 Z" fill="${hc}" stroke="#e0a800" stroke-width="1.5"/><rect x="222" y="280" width="36" height="5" rx="2.5" fill="${hc}" stroke="#e0a800" stroke-width="1.5"/>`;
+      return s;
+    }
+  },
+  school: {
+    name: '교실', en: 'Classroom',
+    diffs: { chalk: [252, 70, 18], clock: [345, 52, 20], curtain: [328, 118, 10, [], [[378, 118, 10]]], book: [39, 120, 10], globe: [160, 148, 16], apple: [240, 156, 10], bag: [344, 204, 22] },
+    draw(d) {
+      let s = `<rect width="400" height="300" fill="#fff3d6"/><rect y="226" width="400" height="74" fill="#e0b88a"/><path d="M0 250 H400 M0 276 H400" stroke="#c99c6a" stroke-width="2"/><rect y="220" width="400" height="8" fill="#c99c6a"/>`;
+      // blackboard
+      s += `<rect x="100" y="34" width="204" height="86" rx="4" fill="#a06b3e"/><rect x="106" y="40" width="192" height="74" fill="#2f6b4f"/>
+        <text x="118" y="74" font-family="Jua, sans-serif" font-size="24" fill="#fff">ABC</text><text x="122" y="104" font-family="Jua, sans-serif" font-size="18" fill="#ffe08a">1+1=2</text>`;
+      if (!d.has('chalk')) s += `<circle cx="252" cy="70" r="10" fill="none" stroke="#fff" stroke-width="3"/><path d="M252 52 v-6 M252 88 v6 M234 70 h-6 M270 70 h6 M240 58 l-4 -4 M264 58 l4 -4 M240 82 l-4 4 M264 82 l4 4" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
+      // clock and window
+      s += `<circle cx="345" cy="52" r="20" fill="#fff" stroke="#3d7bff" stroke-width="4"/>${d.has('clock') ? '<path d="M345 52 V38 M345 52 L333 52" stroke="#243064" stroke-width="3" stroke-linecap="round"/>' : '<path d="M345 52 V38 M345 52 L355 58" stroke="#243064" stroke-width="3" stroke-linecap="round"/>'}`;
+      const cu = d.has('curtain') ? '#3fbf7f' : '#ff8fb8';
+      s += `<rect x="322" y="86" width="62" height="64" fill="#bfe6ff" stroke="#fff" stroke-width="5"/><path d="M353 86 V150 M322 118 H384" stroke="#fff" stroke-width="3"/><rect x="318" y="84" width="14" height="70" rx="5" fill="${cu}"/><rect x="374" y="84" width="14" height="70" rx="5" fill="${cu}"/>`;
+      // bookshelf
+      s += `<rect x="16" y="96" width="76" height="130" fill="#a06b3e"/><path d="M16 138 H92 M16 182 H92" stroke="#7a4a2a" stroke-width="5"/>`;
+      [[22, '#3d7bff'], [34, d.has('book') ? '#3fbf7f' : '#e84a3c'], [46, '#ffc93c'], [58, '#b18cff'], [72, '#3fbf7f']].forEach(([x, c]) => s += `<rect x="${x}" y="104" width="10" height="32" rx="2" fill="${c}"/>`);
+      [[22, '#ff8fb8'], [36, '#3d7bff'], [50, '#ffc93c'], [64, '#e84a3c']].forEach(([x, c]) => s += `<rect x="${x}" y="150" width="12" height="30" rx="2" fill="${c}"/>`);
+      s += `<rect x="24" y="196" width="40" height="22" rx="3" fill="#ffc93c"/><rect x="68" y="192" width="16" height="26" rx="3" fill="#3fbf7f"/>`;
+      // teacher's desk with a globe and an apple
+      s += `<rect x="134" y="164" width="132" height="10" rx="3" fill="#8a5a2a"/><rect x="140" y="174" width="120" height="52" fill="#a06b3e"/><rect x="186" y="184" width="28" height="8" rx="3" fill="#7a4a2a"/>`;
+      s += `<rect x="156" y="158" width="8" height="8" fill="#8a93b0"/><circle cx="160" cy="146" r="14" fill="#7fc8ff"/><path d="M150 140 q6 -6 12 0 q4 6 -2 10 M158 152 q6 0 8 4" stroke="none" fill="${d.has('globe') ? '#ffc93c' : '#3fbf7f'}"/><ellipse cx="160" cy="146" rx="14" ry="14" fill="none" stroke="#6b78a8" stroke-width="2"/>`;
+      if (!d.has('apple')) s += apple(240, 156);
+      s += `<path d="M282 200 H308 L304 226 H286 Z" fill="#7fc8ff"/><rect x="280" y="196" width="30" height="6" rx="3" fill="#5aa7e0"/>`;
+      // backpack
+      s += `<rect x="316" y="182" width="56" height="44" rx="14" fill="${d.has('bag') ? '#b18cff' : '#3d7bff'}"/><rect x="326" y="200" width="36" height="18" rx="5" fill="#fff" opacity=".35"/><path d="M332 182 q12 -12 24 0" stroke="#243064" stroke-width="3" fill="none"/>`;
+      return s;
+    }
+  },
+  island: {
+    name: '보물섬', en: 'Treasure Island',
+    diffs: { sun: [60, 46, 22], sail: [330, 100, 14], coconut: [112, 126, 9], gem: [200, 204, 10], crab: [120, 252, 14], x: [256, 258, 12], shell: [330, 264, 10] },
+    draw(d) {
+      let s = `<rect width="400" height="300" fill="#bfe6ff"/><circle cx="60" cy="46" r="22" fill="${d.has('sun') ? '#ff8a3d' : '#ffd93d'}"/>` + cloud(170, 50, .55);
+      s += `<rect y="140" width="400" height="160" fill="#5cc0ee"/><path d="M20 160 q10 -6 20 0 t20 0 M150 152 q10 -6 20 0 t20 0 M360 170 q10 -6 20 0 t20 0" stroke="#fff" stroke-width="2.5" fill="none"/>`;
+      // ship far away
+      s += `<path d="M298 118 H362 L352 134 H308 Z" fill="#8a5a2a"/><path d="M330 118 V78" stroke="#6b4a2a" stroke-width="3"/><polygon points="331,80 352,114 331,114" fill="${d.has('sail') ? '#ff5d6c' : '#fff'}"/><polygon points="329,84 312,114 329,114" fill="#fff"/>`;
+      // the island
+      s += `<ellipse cx="200" cy="240" rx="196" ry="66" fill="#f6dc9a"/><path d="M40 280 q8 -4 16 0 M300 296 q8 -4 16 0 M180 290 q8 -4 16 0" stroke="#e8c070" stroke-width="2.5" fill="none"/>`;
+      // palm tree and bush
+      s += `<path d="M98 234 Q84 172 106 118" stroke="#a06b3e" stroke-width="11" fill="none" stroke-linecap="round"/>`;
+      [[-30, 74], [-80, 70], [30, 72], [80, 66], [140, 60]].forEach(([a, l]) => s += `<ellipse cx="${106 + 20 * Math.cos(a * Math.PI / 180) * -1}" cy="${110 - 12 * Math.sin(a * Math.PI / 180)}" rx="28" ry="9" fill="#3fbf7f" transform="rotate(${a} ${106 + 20 * Math.cos(a * Math.PI / 180) * -1} ${110 - 12 * Math.sin(a * Math.PI / 180)})"/>`);
+      s += `<circle cx="100" cy="124" r="7" fill="#7a4a2a"/>`;
+      if (!d.has('coconut')) s += `<circle cx="112" cy="126" r="7" fill="#7a4a2a"/>`;
+      s += `<ellipse cx="56" cy="208" rx="34" ry="20" fill="#3fbf7f"/><ellipse cx="44" cy="202" rx="14" ry="9" fill="#5ed48f"/>`;
+      // treasure chest
+      s += `<rect x="168" y="188" width="64" height="36" rx="4" fill="#a0613a"/><rect x="164" y="176" width="72" height="14" rx="4" fill="#8a4a2a"/><path d="M182 176 V224 M218 176 V224" stroke="#ffc93c" stroke-width="5"/>
+        <rect x="192" y="196" width="16" height="16" rx="3" fill="#ffd93d"/><circle cx="200" cy="204" r="4.5" fill="${d.has('gem') ? '#3fbf7f' : '#ff3d77'}"/>`;
+      // rock and barrel
+      s += `<path d="M266 226 L272 190 Q280 170 306 168 Q334 170 340 190 L346 226 Z" fill="#9aa3b8"/><path d="M286 190 q10 -6 22 -2" stroke="#c8cde0" stroke-width="3" fill="none"/>`;
+      s += `<rect x="356" y="196" width="32" height="40" rx="6" fill="#b07a45"/><path d="M356 206 H388 M356 226 H388" stroke="#7a4a2a" stroke-width="3"/>`;
+      // crab, X marks the spot, shell
+      const cr = d.has('crab') ? '#b18cff' : '#ff5d3d';
+      s += `<path d="M106 256 l-8 4 M134 256 l8 4 M108 252 l-6 -6 M132 252 l6 -6" stroke="${cr}" stroke-width="3" stroke-linecap="round"/><ellipse cx="120" cy="254" rx="14" ry="9" fill="${cr}"/><circle cx="115" cy="247" r="2.5" fill="#243064"/><circle cx="125" cy="247" r="2.5" fill="#243064"/>`;
+      if (!d.has('x')) s += `<path d="M246 250 l20 16 M266 250 l-20 16" stroke="#e84a3c" stroke-width="5" stroke-linecap="round"/>`;
+      s += `<path d="M320 270 Q330 250 340 270 Z" fill="${d.has('shell') ? '#7fc8ff' : '#ff9eb5'}"/><path d="M330 256 V270 M325 260 L323 270 M335 260 L337 270" stroke="#fff" stroke-width="1.5"/>`;
+      return s;
+    }
+  },
+  post: {
+    name: '우체국', en: 'Post Office',
+    diffs: { mailbox: [96, 204, 22], sun: [360, 40, 20], door: [215, 212, 18], env: [215, 100, 14], van: [367, 212, 11], tape: [40, 236, 10], pot: [168, 160, 9] },
+    draw(d) {
+      let s = `<rect width="400" height="300" fill="#cdeaff"/><circle cx="360" cy="40" r="18" fill="${d.has('sun') ? '#ff8a3d' : '#ffd93d'}"/>` + cloud(30, 46, .5) + cloud(250, 34, .4);
+      s += `<rect y="244" width="400" height="56" fill="#d9d4c7"/><path d="M0 264 H400" stroke="#c4bdae" stroke-width="2"/>`;
+      // the post office
+      s += `<rect x="130" y="70" width="170" height="174" fill="#ef8f6f"/><rect x="124" y="62" width="182" height="16" rx="3" fill="#c44f3f"/><path d="M130 120 H300 M130 172 H300" stroke="#e07a5c" stroke-width="2"/>`;
+      s += `<rect x="176" y="86" width="78" height="28" rx="6" fill="#fff"/><rect x="200" y="91" width="30" height="18" rx="2" fill="${d.has('env') ? '#7fc8ff' : '#ffe066'}" stroke="#c44f3f" stroke-width="2"/><path d="M200 92 L215 102 L230 92" stroke="#c44f3f" stroke-width="2" fill="none"/>`;
+      s += `<rect x="146" y="126" width="42" height="36" rx="4" fill="#bfe6ff" stroke="#fff" stroke-width="4"/><rect x="242" y="126" width="42" height="36" rx="4" fill="#bfe6ff" stroke="#fff" stroke-width="4"/>`;
+      if (!d.has('pot')) s += `<circle cx="164" cy="152" r="5" fill="#ff5d8f"/><circle cx="172" cy="150" r="5" fill="#ffc93c"/><rect x="160" y="156" width="16" height="12" rx="2" fill="#c0703a"/>`;
+      s += `<rect x="196" y="180" width="38" height="64" rx="4" fill="${d.has('door') ? '#3fbf7f' : '#3d7bff'}"/><rect x="202" y="188" width="26" height="18" rx="2" fill="#bfe6ff"/><circle cx="227" cy="216" r="3" fill="#ffd93d"/>`;
+      s += `<rect x="136" y="224" width="52" height="24" rx="10" fill="#3fbf7f"/><rect x="244" y="222" width="54" height="26" rx="10" fill="#3fbf7f"/><circle cx="154" cy="234" r="3" fill="#ff9eb5"/><circle cx="276" cy="232" r="3" fill="#fff"/>`;
+      // mailbox and parcels
+      const mb = d.has('mailbox') ? '#3d7bff' : '#ff3d4f';
+      s += `<rect x="92" y="230" width="8" height="18" fill="#6b7aa8"/><rect x="80" y="176" width="32" height="56" rx="4" fill="${mb}"/><rect x="76" y="170" width="40" height="10" rx="3" fill="${mb}"/><rect x="86" y="190" width="20" height="5" rx="2" fill="#243064"/>`;
+      s += `<rect x="18" y="222" width="44" height="26" rx="2" fill="#d9a066"/><rect x="24" y="196" width="32" height="26" rx="2" fill="#e6b47a"/><path d="M18 236 H62" stroke="${d.has('tape') ? '#3fbf7f' : '#ff5d3d'}" stroke-width="5"/><path d="M40 196 V222" stroke="#c48a50" stroke-width="3"/>`;
+      // the delivery van
+      s += `<rect x="340" y="188" width="54" height="52" rx="5" fill="#fff" stroke="#c8cde0" stroke-width="2"/><path d="M341 200 L316 210 V240 H341 Z" fill="#ffc93c"/><path d="M336 205 L322 211 V222 H336 Z" fill="#bfe6ff"/>`;
+      s += `<rect x="356" y="205" width="22" height="15" rx="2" fill="${d.has('van') ? '#ff5d8f' : '#ffd93d'}"/><path d="M356 206 L367 214 L378 206" stroke="#243064" stroke-width="1.6" fill="none"/><circle cx="332" cy="242" r="8" fill="#243064"/><circle cx="378" cy="242" r="8" fill="#243064"/>`;
+      return s;
+    }
+  },
+  clinic: {
+    name: '병원 놀이', en: 'Doctor Play',
+    diffs: { blanket: [100, 208, 22], cross: [200, 184, 18], clock: [200, 60, 16], steth: [352, 186, 12], chart: [85, 61, 12], band: [96, 168, 10], bottle: [339, 110, 9] },
+    draw(d) {
+      let s = `<rect width="400" height="300" fill="#e6f4ff"/><rect y="232" width="400" height="68" fill="#f3e2c7"/><path d="M0 232 H400" stroke="#d8c29c" stroke-width="3"/>`;
+      // eye chart, clock, medicine cabinet
+      s += `<rect x="58" y="44" width="54" height="76" rx="4" fill="#fff" stroke="#c8cde0" stroke-width="2"/><rect x="70" y="56" width="30" height="10" rx="2" fill="${d.has('chart') ? '#3fbf7f' : '#243064'}"/><rect x="74" y="74" width="22" height="7" rx="2" fill="#243064"/><rect x="77" y="88" width="16" height="5" rx="2" fill="#243064"/><rect x="79" y="100" width="12" height="4" rx="2" fill="#243064"/>`;
+      s += `<circle cx="200" cy="60" r="20" fill="#fff" stroke="#ff8a3d" stroke-width="4"/><path d="M200 60 V46 M200 60 ${d.has('clock') ? 'L188 66' : 'L211 64'}" stroke="#243064" stroke-width="3" stroke-linecap="round"/>`;
+      s += `<rect x="282" y="70" width="82" height="52" rx="4" fill="#fff" stroke="#c8cde0" stroke-width="2"/><path d="M282 96 H364" stroke="#c8cde0" stroke-width="2"/><path d="M323 74 V94" stroke="#ff3d4f" stroke-width="0"/>`;
+      s += `<rect x="294" y="78" width="10" height="16" rx="2" fill="#ff8fb8"/><rect x="312" y="80" width="12" height="14" rx="2" fill="#7fc8ff"/><rect x="334" y="102" width="10" height="16" rx="2" fill="${d.has('bottle') ? '#ffc93c' : '#3fbf7f'}"/><rect x="350" y="104" width="8" height="14" rx="2" fill="#ff8fb8"/><rect x="296" y="104" width="22" height="14" rx="2" fill="#fff4d6" stroke="#ffb84a" stroke-width="1.5"/>`;
+      // folding screen with a cross
+      s += `<rect x="172" y="226" width="6" height="12" fill="#8fcfb0"/><rect x="222" y="226" width="6" height="12" fill="#8fcfb0"/><rect x="168" y="140" width="64" height="88" rx="4" fill="#d7f0e4" stroke="#8fcfb0" stroke-width="3"/><path d="M189 140 V228 M211 140 V228" stroke="#8fcfb0" stroke-width="3"/>`;
+      s += `<path d="M200 172 V196 M188 184 H212" stroke="${d.has('cross') ? '#3d7bff' : '#ff3d4f'}" stroke-width="8"/>`;
+      // the bed and its teddy patient
+      s += `<rect x="16" y="140" width="30" height="96" rx="5" fill="#a0c4ff"/><rect x="150" y="196" width="8" height="40" fill="#a0c4ff"/><rect x="46" y="218" width="8" height="18" fill="#a0c4ff"/>`;
+      s += `<circle cx="84" cy="166" r="5.5" fill="#c08a5a"/><circle cx="108" cy="166" r="5.5" fill="#c08a5a"/><circle cx="96" cy="178" r="13" fill="#c08a5a"/><circle cx="91" cy="176" r="1.8" fill="#243064"/><circle cx="101" cy="176" r="1.8" fill="#243064"/><ellipse cx="96" cy="183" rx="4" ry="3" fill="#e8c4a0"/>`;
+      if (!d.has('band')) s += `<rect x="86" y="164" width="20" height="6" rx="3" fill="#fff" stroke="#ffb3c6" stroke-width="1.5" transform="rotate(-20 96 167)"/>`;
+      s += `<rect x="44" y="180" width="30" height="14" rx="6" fill="#fff"/><rect x="40" y="190" width="116" height="30" rx="6" fill="${d.has('blanket') ? '#ffb84a' : '#7fc8ff'}"/><path d="M60 196 H140" stroke="#fff" stroke-width="2" opacity=".6"/>`;
+      // toy box, desk and stethoscope
+      s += `<rect x="60" y="254" width="50" height="34" rx="4" fill="#ffc93c"/><path d="M60 266 H110" stroke="#f0a800" stroke-width="3"/><circle cx="85" cy="276" r="4" fill="#ff8a3d"/>`;
+      s += `<rect x="250" y="196" width="130" height="40" rx="4" fill="#c98a55"/><path d="M315 202 V232" stroke="#a86b3c" stroke-width="3"/><circle cx="305" cy="216" r="2.5" fill="#fff"/><circle cx="325" cy="216" r="2.5" fill="#fff"/><rect x="258" y="236" width="10" height="6" fill="#a86b3c"/><rect x="362" y="236" width="10" height="6" fill="#a86b3c"/>`;
+      s += `<path d="M342 194 q0 -18 10 -18 q10 0 10 18" stroke="${d.has('steth') ? '#ff5d8f' : '#3d7bff'}" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="352" cy="192" r="5" fill="#c8cde0"/>`;
+      return s;
+    }
+  },
+  sled: {
+    name: '눈썰매장', en: 'Sledding Hill',
+    diffs: { sled: [170, 140, 20], sun: [360, 44, 20], hat: [64, 134, 14], scarf: [64, 164, 12], window: [346, 190, 10], igloo: [260, 228, 10], flag: [372, 120, 10] },
+    draw(d) {
+      let s = `<rect width="400" height="300" fill="#dff1ff"/><circle cx="360" cy="44" r="18" fill="${d.has('sun') ? '#ff8a3d' : '#ffd93d'}"/>` + cloud(150, 40, .5) + cloud(250, 70, .4);
+      s += `<path d="M0 110 Q120 100 220 170 T400 210 V300 H0 Z" fill="#fff"/><path d="M0 110 Q120 100 220 170 T400 210" stroke="#cfe3f5" stroke-width="3" fill="none"/><path d="M0 244 Q200 228 400 248" stroke="#e3effa" stroke-width="3" fill="none"/>`;
+      s += `<path d="M118 70 L136 106 H100 Z" fill="#2f9e62"/><path d="M118 70 L126 86 H110 Z" fill="#fff"/>`;
+      // the sign at the top of the hill
+      s += `<rect x="30" y="126" width="6" height="24" fill="#8a5a2a"/><rect x="8" y="100" width="50" height="26" rx="4" fill="#b07a45"/><path d="M16 113 H50" stroke="#ffe066" stroke-width="3" stroke-dasharray="6 4"/>`;
+      // someone sliding down
+      s += `<g transform="translate(170 138) rotate(28)"><path d="M-24 6 H22 q6 0 6 -6" stroke="#8a5a2a" stroke-width="3" fill="none"/><rect x="-22" y="-6" width="44" height="8" rx="4" fill="${d.has('sled') ? '#3fbf7f' : '#ff3d4f'}"/><circle cx="0" cy="-16" r="9" fill="#ffcf9e"/><path d="M-9 -18 q9 -12 18 0 z" fill="#3d7bff"/><circle cx="-3" cy="-16" r="1.5" fill="#243064"/><circle cx="3" cy="-16" r="1.5" fill="#243064"/></g>`;
+      // snowman
+      s += `<circle cx="64" cy="214" r="26" fill="#fff" stroke="#cfe3f5" stroke-width="2"/><circle cx="64" cy="178" r="19" fill="#fff" stroke="#cfe3f5" stroke-width="2"/><circle cx="64" cy="150" r="14" fill="#fff" stroke="#cfe3f5" stroke-width="2"/>`;
+      s += `<circle cx="59" cy="148" r="1.8" fill="#243064"/><circle cx="69" cy="148" r="1.8" fill="#243064"/><path d="M64 152 l8 2 l-8 2z" fill="#ff8a3d"/><circle cx="64" cy="180" r="2" fill="#243064"/><circle cx="64" cy="192" r="2" fill="#243064"/>`;
+      s += `<rect x="50" y="160" width="28" height="7" rx="3" fill="${d.has('scarf') ? '#3fbf7f' : '#ff3d4f'}"/>`;
+      if (!d.has('hat')) s += `<rect x="54" y="126" width="20" height="12" rx="1" fill="#243064"/><rect x="50" y="136" width="28" height="4" rx="2" fill="#243064"/>`;
+      // fence, snow mound, igloo
+      s += `<path d="M96 260 H160 M96 272 H160" stroke="#b07a45" stroke-width="5"/><rect x="98" y="250" width="7" height="34" rx="2" fill="#a0613a"/><rect x="125" y="250" width="7" height="34" rx="2" fill="#a0613a"/><rect x="152" y="250" width="7" height="34" rx="2" fill="#a0613a"/><path d="M96 252 H161" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
+      s += `<path d="M172 262 Q176 226 200 226 Q224 226 228 262 Z" fill="#fff" stroke="#cfe3f5" stroke-width="2"/>`;
+      s += `<path d="M226 238 A34 34 0 0 1 294 238 Z" fill="#fff" stroke="#bcd6ee" stroke-width="2"/><path d="M232 222 H288 M244 208 H276" stroke="#d5e6f5" stroke-width="2"/><path d="M248 238 A12 12 0 0 1 272 238 Z" fill="${d.has('igloo') ? '#ffb84a' : '#7fa8d8'}"/>`;
+      // the warming hut with its flag
+      s += `<path d="M380 146 V112" stroke="#6b4a2a" stroke-width="3"/><path d="M380 114 L362 120 L380 126 Z" fill="${d.has('flag') ? '#3d7bff' : '#ff3d4f'}"/>`;
+      s += `<rect x="306" y="154" width="80" height="84" fill="#b07a45"/><path d="M306 176 H386 M306 200 H386 M306 222 H386" stroke="#9a6838" stroke-width="2"/><rect x="300" y="146" width="92" height="12" rx="6" fill="#fff"/>`;
+      s += `<rect x="334" y="180" width="24" height="20" rx="3" fill="${d.has('window') ? '#7fc8ff' : '#ffe066'}" stroke="#fff" stroke-width="3"/><rect x="314" y="206" width="16" height="32" rx="2" fill="#8a5a2a"/>`;
+      return s;
+    }
+  },
+  boat: {
+    name: '바다 위 배', en: 'Out at Sea',
+    diffs: { sail: [368, 190, 22], light: [50, 158, 14], ring: [252, 196, 14], gull: [124, 62, 14], fish: [202, 260, 14], pipe: [226, 104, 13], port: [228, 145, 9] },
+    draw(d) {
+      let s = `<rect width="400" height="300" fill="#cdeaff"/><circle cx="340" cy="46" r="20" fill="#ffd93d"/>` + cloud(170, 50, .5);
+      s += `<rect y="160" width="400" height="140" fill="#4fb3e8"/><path d="M0 160 H400" stroke="#8fd2f5" stroke-width="3"/><path d="M110 240 q10 -6 20 0 t20 0 M300 270 q10 -6 20 0 t20 0 M30 280 q10 -6 20 0 t20 0" stroke="#8fd2f5" stroke-width="2.5" fill="none"/>`;
+      if (!d.has('gull')) s += `<path d="M108 66 q8 -8 16 0 q8 -8 16 0" stroke="#243064" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+      // rock and lighthouse
+      s += `<path d="M6 234 Q14 200 50 198 Q86 200 94 234 Z" fill="#8a93a8"/><path d="M20 216 q8 -6 16 -2" stroke="#b4bccc" stroke-width="3" fill="none"/>`;
+      s += `<path d="M38 202 L42 96 H58 L62 202 Z" fill="#fff"/><path d="M40.5 112 H59.5 L60 126 H40 Z" fill="#ff3d4f"/><path d="M39.6 150 H60.4 L61 168 H39 Z" fill="${d.has('light') ? '#3fbf7f' : '#ff3d4f'}"/><rect x="40" y="80" width="20" height="16" fill="#ffe066"/><path d="M36 80 L50 66 L64 80 Z" fill="#ff3d4f"/>`;
+      // the ship
+      s += `<circle cx="232" cy="80" r="8" fill="#fff" opacity=".9"/><circle cx="244" cy="68" r="10" fill="#fff" opacity=".8"/>`;
+      s += `<rect x="214" y="92" width="24" height="32" fill="#ffc93c"/><rect x="214" y="100" width="24" height="8" fill="${d.has('pipe') ? '#3d7bff' : '#ff3d4f'}"/>`;
+      s += `<rect x="150" y="122" width="100" height="46" rx="4" fill="#fff" stroke="#c8cde0" stroke-width="2"/><circle cx="172" cy="145" r="7" fill="#7fc8ff" stroke="#6b7aa8" stroke-width="2"/><circle cx="200" cy="145" r="7" fill="#7fc8ff" stroke="#6b7aa8" stroke-width="2"/>`;
+      if (!d.has('port')) s += `<circle cx="228" cy="145" r="7" fill="#7fc8ff" stroke="#6b7aa8" stroke-width="2"/>`;
+      s += `<rect x="262" y="144" width="30" height="22" fill="#c98a55" stroke="#a86b3c" stroke-width="2"/><path d="M262 155 H292" stroke="#a86b3c" stroke-width="2"/>`;
+      s += `<path d="M104 172 H304 L284 222 H124 Z" fill="#ff5d3d"/><rect x="104" y="166" width="200" height="8" rx="2" fill="#fff"/><path d="M112 192 H296" stroke="#e8452a" stroke-width="3"/>`;
+      s += `<circle cx="252" cy="196" r="10" fill="none" stroke="${d.has('ring') ? '#3fbf7f' : '#ffe066'}" stroke-width="6"/>`;
+      // a little sailboat
+      s += `<path d="M353 222 V150" stroke="#6b4a2a" stroke-width="3"/><polygon points="356,152 388,214 356,214" fill="${d.has('sail') ? '#ffb84a' : '#ff5d8f'}"/><polygon points="350,162 324,214 350,214" fill="#fff"/><path d="M316 222 H392 L380 244 H328 Z" fill="#fff" stroke="#c8cde0" stroke-width="2"/>`;
+      // a fish jumping
+      if (!d.has('fish')) s += `<g transform="translate(200 258) rotate(-20)"><ellipse rx="12" ry="7" fill="#ffc93c"/><path d="M10 0 L20 -7 V7 Z" fill="#ffc93c"/><circle cx="-6" cy="-2" r="1.6" fill="#243064"/></g><path d="M186 272 q4 -6 8 0 M206 274 q4 -6 8 0" stroke="#fff" stroke-width="2" fill="none"/>`;
+      return s;
+    }
   }
 };
 
@@ -1700,8 +1895,18 @@ const STK = {
   market: [tt('딸기', 'Strawberry'), `<path d="M50 94C24 80 12 54 18 38c6-14 22-12 32-4c10-8 26-10 32 4c6 16-6 42-32 56z" fill="#ff4d5e"/><path d="M30 30l-12-10 18 2 6-12 8 12 8-12 6 12 18-2-12 10z" fill="#3fbf7f"/>${[[34, 48], [50, 44], [66, 48], [40, 62], [58, 62], [48, 76]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="2" ry="3" fill="#ffe08a"/>`).join('')}`],
   kitchen: [tt('주전자', 'Teapot'), `<path d="M26 40Q50 4 74 40" stroke="#3b3f5c" stroke-width="6" fill="none"/><path d="M78 62L96 44" stroke="#ff5d6c" stroke-width="10" stroke-linecap="round"/><ellipse cx="50" cy="66" rx="36" ry="27" fill="#ff5d6c"/><ellipse cx="50" cy="41" rx="16" ry="5" fill="#ff7a86"/><circle cx="50" cy="35" r="5" fill="#3b3f5c"/><ellipse cx="36" cy="58" rx="8" ry="5" fill="#fff" opacity=".5"/>`],
   pool: [tt('튜브', 'Swim Ring'), `<circle cx="50" cy="50" r="30" fill="none" stroke="#ff5d6c" stroke-width="20"/><circle cx="50" cy="50" r="30" fill="none" stroke="#fff" stroke-width="20" stroke-dasharray="23.56 23.56"/><circle cx="50" cy="50" r="40" fill="none" stroke="#e8e8f0" stroke-width="1.5"/>`],
-  fire: [tt('소방차', 'Fire Truck'), `<rect x="4" y="38" width="62" height="34" rx="4" fill="#e84a3c"/><rect x="62" y="46" width="32" height="26" rx="5" fill="#e84a3c"/><rect x="70" y="51" width="18" height="10" rx="2" fill="#bfe6ff"/><rect x="72" y="38" width="10" height="8" rx="3" fill="#3d7bff"/><path d="M8 28H60M8 36H60" stroke="#dfe6f3" stroke-width="3"/><path d="M16 28V36M28 28V36M40 28V36M52 28V36" stroke="#dfe6f3" stroke-width="2.5"/><circle cx="22" cy="76" r="10" fill="#3b3f5c"/><circle cx="78" cy="76" r="10" fill="#3b3f5c"/><circle cx="22" cy="76" r="4" fill="#c8cde8"/><circle cx="78" cy="76" r="4" fill="#c8cde8"/>`]
+  fire: [tt('소방차', 'Fire Truck'), `<rect x="4" y="38" width="62" height="34" rx="4" fill="#e84a3c"/><rect x="62" y="46" width="32" height="26" rx="5" fill="#e84a3c"/><rect x="70" y="51" width="18" height="10" rx="2" fill="#bfe6ff"/><rect x="72" y="38" width="10" height="8" rx="3" fill="#3d7bff"/><path d="M8 28H60M8 36H60" stroke="#dfe6f3" stroke-width="3"/><path d="M16 28V36M28 28V36M40 28V36M52 28V36" stroke="#dfe6f3" stroke-width="2.5"/><circle cx="22" cy="76" r="10" fill="#3b3f5c"/><circle cx="78" cy="76" r="10" fill="#3b3f5c"/><circle cx="22" cy="76" r="4" fill="#c8cde8"/><circle cx="78" cy="76" r="4" fill="#c8cde8"/>`],
+  candy: [tt('막대사탕', 'Lollipop'), `<rect x="46" y="54" width="8" height="42" rx="3" fill="#fff" stroke="#e7c3d6" stroke-width="2"/><circle cx="50" cy="38" r="32" fill="#fff" stroke="#f3cfe1" stroke-width="2"/><g fill="none" stroke="#ff5d8f" stroke-width="6.5"><circle cx="50" cy="38" r="23"/><circle cx="50" cy="38" r="12"/></g><circle cx="50" cy="38" r="4" fill="#ff5d8f"/>`],
+  build: [tt('안전모', 'Hard Hat'), `<path d="M14 66 Q14 24 50 22 Q86 24 86 66 Z" fill="#ffc93c"/><rect x="6" y="62" width="88" height="13" rx="6.5" fill="#f0a800"/><rect x="44" y="20" width="12" height="44" rx="5" fill="#f0a800"/><ellipse cx="32" cy="42" rx="6" ry="10" fill="#fff" opacity=".45"/>`],
+  school: [tt('연필', 'Pencil'), `<g transform="rotate(-40 50 50)"><rect x="40" y="12" width="20" height="60" fill="#ffc93c"/><rect x="40" y="4" width="20" height="12" rx="4" fill="#ff8fb8"/><rect x="40" y="14" width="20" height="5" fill="#c9d3e8"/><polygon points="40,72 60,72 50,94" fill="#f2d2a8"/><polygon points="46,86 54,86 50,94" fill="#243064"/><path d="M50 20 V70" stroke="#f0a800" stroke-width="3"/></g>`],
+  island: [tt('보물 상자', 'Treasure Chest'), `<rect x="12" y="46" width="76" height="44" rx="6" fill="#a0613a"/><path d="M10 48 Q10 18 50 18 Q90 18 90 48 Z" fill="#8a4a2a"/><path d="M12 58 H88 M30 22 V90 M70 22 V90" stroke="#ffc93c" stroke-width="6"/><rect x="41" y="50" width="18" height="18" rx="3" fill="#ffd93d"/><circle cx="50" cy="59" r="4" fill="#ff3d77"/>`],
+  post: [tt('편지', 'Letter'), `<rect x="10" y="24" width="80" height="54" rx="6" fill="#fff" stroke="#c8cde0" stroke-width="3"/><path d="M12 28 L50 56 L88 28" stroke="#c8cde0" stroke-width="3" fill="none"/><path d="M50 78 L37 65 A8 8 0 0 1 50 54 A8 8 0 0 1 63 65 Z" fill="#ff3d77"/>`],
+  clinic: [tt('반창고', 'Bandage'), `<g transform="rotate(-35 50 50)"><rect x="6" y="34" width="88" height="32" rx="16" fill="#ffcf9e"/><rect x="34" y="34" width="32" height="32" fill="#fff1e0"/><circle cx="42" cy="44" r="2.2" fill="#e0a87a"/><circle cx="58" cy="44" r="2.2" fill="#e0a87a"/><circle cx="42" cy="56" r="2.2" fill="#e0a87a"/><circle cx="58" cy="56" r="2.2" fill="#e0a87a"/><circle cx="50" cy="50" r="2.2" fill="#e0a87a"/></g>`],
+  sled: [tt('썰매', 'Sled'), `<path d="M8 76 H80 q14 0 14 -14" stroke="#8a5a2a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M26 58 V76 M70 58 V76" stroke="#8a5a2a" stroke-width="6"/><rect x="12" y="40" width="74" height="20" rx="10" fill="#ff3d4f"/><path d="M24 50 H74" stroke="#fff" stroke-width="3" stroke-dasharray="8 6"/>`],
+  boat: [tt('구명 튜브', 'Life Ring'), `<circle cx="50" cy="50" r="32" fill="none" stroke="#fff" stroke-width="18"/><circle cx="50" cy="50" r="32" fill="none" stroke="#ff3d4f" stroke-width="18" stroke-dasharray="25.13 25.13"/><circle cx="50" cy="50" r="41" fill="none" stroke="#c8cde0" stroke-width="2"/><circle cx="50" cy="50" r="23" fill="none" stroke="#c8cde0" stroke-width="2"/>`],
 };
+
+
 const stickerSvg = (k, cls = '') => `<svg class="${cls}" viewBox="-8 -8 116 116" aria-hidden="true"><g filter="url(#stk)">${STK[k][1]}</g></svg>`;
 
 /* ---------- friends who hide in the pictures (head centred at 0,0; body below) ---------- */
@@ -1714,7 +1919,8 @@ const FR = {
   panda: [tt('판다', 'Panda'), `<circle cx="-8" cy="-9" r="4.8" fill="#243064"/><circle cx="8" cy="-9" r="4.8" fill="#243064"/><circle r="11" fill="#fff" stroke="#d9dbe6" stroke-width="1.5"/><ellipse cx="-4.5" cy="-1" rx="3" ry="3.8" fill="#243064" transform="rotate(20 -4.5 -1)"/><ellipse cx="4.5" cy="-1" rx="3" ry="3.8" fill="#243064" transform="rotate(-20 4.5 -1)"/><circle cx="-4.2" cy="-1.5" r="1" fill="#fff"/><circle cx="4.2" cy="-1.5" r="1" fill="#fff"/><ellipse cx="0" cy="4" rx="2" ry="1.5" fill="#243064"/>`, `<ellipse cx="0" cy="20" rx="11" ry="12" fill="#243064"/><ellipse cx="0" cy="18" rx="7" ry="8" fill="#fff"/>`],
   chick: [tt('병아리', 'Chick'), `<path d="M-2 -11 q2 -6 4 0" stroke="#f5b800" stroke-width="2" fill="none" stroke-linecap="round"/><circle r="10.5" fill="#ffd93d"/><circle cx="-3.8" cy="-1.5" r="1.8" fill="#243064"/><circle cx="3.8" cy="-1.5" r="1.8" fill="#243064"/><path d="M-2.5 2.5 L0 6 L2.5 2.5z" fill="#ff8a3d"/><circle cx="-6.5" cy="3" r="1.8" fill="#ff9eb5" opacity=".7"/><circle cx="6.5" cy="3" r="1.8" fill="#ff9eb5" opacity=".7"/>`, `<ellipse cx="0" cy="19" rx="11" ry="11" fill="#ffd93d"/><path d="M-4 30 v3 M4 30 v3" stroke="#ff8a3d" stroke-width="2" stroke-linecap="round"/>`]
 };
-const frArt = k => `<g class="fr-in">${FR[k][2]}${FR[k][1]}</g>`;
+const XFR = { twinkle: [tt('반짝이', 'Twinkle'), `<path d="M0 -24 6.5 -9.5 22 -8 10.5 2.5 14 18 0 10 -14 18 -10.5 2.5 -22 -8 -6.5 -9.5Z" fill="#ffd93d" stroke="#f5b800" stroke-width="2.5" stroke-linejoin="round"/><circle cx="-5" cy="-1" r="2.2" fill="#243064"/><circle cx="5" cy="-1" r="2.2" fill="#243064"/><path d="M-4 5q4 4 8 0" stroke="#243064" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="-10" cy="4" r="2.6" fill="#ff9eb5" opacity=".7"/><circle cx="10" cy="4" r="2.6" fill="#ff9eb5" opacity=".7"/>`, ''] };
+const frArt = k => { const f = FR[k] || XFR[k]; return `<g class="fr-in">${f[2] || ''}${f[1]}</g>`; };
 const frIcon = k => `<svg viewBox="-15 -28 30 30" aria-hidden="true">${FR[k][1]}</svg>`;
 /* hiding places per picture: [x, y, side]. 'u' = peek up over the edge at y; 'l' / 'r' = peek out left / right of the edge at x */
 const SPOTS = {
@@ -1741,21 +1947,32 @@ const SPOTS = {
   kitchen: [[170, 171, 'u'], [290, 171, 'u'], [150, 232, 'r'], [315, 100, 'u'], [220, 100, 'u'], [40, 232, 'l']],
   pool: [[90, 205, 'u'], [215, 215, 'u'], [305, 200, 'u'], [130, 264, 'u'], [312, 272, 'l']],
   fire: [[250, 54, 'u'], [340, 54, 'u'], [200, 140, 'l'], [208, 222, 'r'], [30, 222, 'l']],
-  bakery: [[60, 207, 'u'], [190, 207, 'u'], [290, 207, 'u'], [141, 92, 'u'], [200, 92, 'u'], [275, 92, 'u'], [176, 152, 'u'], [272, 152, 'u'], [362, 180, 'r']]
+  bakery: [[60, 207, 'u'], [190, 207, 'u'], [290, 207, 'u'], [141, 92, 'u'], [200, 92, 'u'], [275, 92, 'u'], [176, 152, 'u'], [272, 152, 'u'], [362, 180, 'r']],
+  candy: [[150, 192, 'l'], [260, 195, 'r'], [312, 172, 'u'], [370, 205, 'r'], [60, 248, 'u'], [352, 246, 'u'], [102, 100, 'r']],
+  build: [[80, 92, 'u'], [140, 180, 'r'], [196, 196, 'u'], [80, 244, 'u'], [330, 246, 'u'], [163, 212, 'l'], [274, 215, 'r']],
+  school: [[54, 96, 'u'], [92, 204, 'r'], [200, 164, 'u'], [140, 200, 'l'], [260, 200, 'r'], [344, 184, 'u'], [295, 196, 'u']],
+  island: [[56, 190, 'u'], [200, 176, 'u'], [306, 170, 'u'], [269, 206, 'l'], [372, 196, 'u'], [232, 206, 'r'], [168, 206, 'l']],
+  post: [[96, 170, 'u'], [40, 196, 'u'], [162, 226, 'u'], [271, 224, 'u'], [366, 188, 'u'], [316, 228, 'l'], [215, 62, 'u']],
+  clinic: [[31, 140, 'u'], [134, 190, 'u'], [200, 140, 'u'], [232, 196, 'r'], [292, 196, 'u'], [85, 254, 'u'], [323, 70, 'u']],
+  sled: [[33, 100, 'u'], [90, 214, 'r'], [128, 250, 'u'], [200, 228, 'u'], [260, 210, 'u'], [306, 206, 'l'], [334, 146, 'u']],
+  boat: [[176, 122, 'u'], [128, 166, 'u'], [277, 144, 'u'], [80, 206, 'u'], [61, 150, 'r'], [354, 222, 'u'], [114, 196, 'l']]
 };
-/* extra open-ground places where friends can stand in 누가 없지? */
+/* extra open-ground places where friends stand before they hide in 숨바꼭질 */
 const GROUND = { rain: [[30, 295, 'u'], [190, 292, 'u'], [385, 292, 'u']], forest: [[140, 294, 'u'], [235, 295, 'u'], [322, 296, 'u']], fire: [[110, 292, 'u'], [230, 292, 'u'], [320, 292, 'u']] };
 const peekAt = ([x, y, d]) => d === 'u' ? [x, y - 7] : d === 'l' ? [x - 6, y] : [x + 6, y];
+const hideAt = ([x, y, d], depth) => d === 'u' ? [x, y - 7 + depth] : d === 'l' ? [x - 6 + depth, y] : [x + 6 - depth, y]; // depth: how far behind the edge
 const standAt = ([x, y, d]) => d === 'u' ? [x, y - 31] : d === 'l' ? [x - 16, y - 12] : [x + 16, y - 12];
 const canStand = sp => { const [x, y] = standAt(sp); return x >= 16 && x <= 384 && y - 26 >= 4 && y + 32 <= 298; };
 
 /* ---------- settings ---------- */
-const S = { players: 1, sound: true, game: 'diff' };
+const S = { sound: true, game: 'diff' };
 const isPhone = () => Math.min(innerWidth, innerHeight) < 600;
 try { Object.assign(S, JSON.parse(localStorage.getItem('yogijogi') || '{}')); } catch (e) {}
-S.players = +S.players === 2 ? 2 : 1;
+delete S.players; delete S.hide; // left over from the removed 2-player mode and the old peekaboo/hide-and-seek choice
 S.sound = S.sound !== false && S.sound !== 'false';
 S.pace = S.pace === 'timed' ? 'timed' : 'relax';
+S.level = S.level === 'hard' ? 'hard' : 'easy'; // 다른 그림: 쉬움 3~4 big differences, 어려움 6~7 including the small ones
+if (S.game === 'boo' || S.game === 'gone') S.game = 'peek'; // 까꿍 and 누가 없지 became part of 숨바꼭질
 S.cmode = ['practice', 'time'].includes(S.cmode) ? S.cmode : 'coin';
 S.paintPortrait = S.paintPortrait === true; // "세로로 계속" once is enough on this device
 S.best = Object.fromEntries(Object.entries(S.best && typeof S.best === 'object' ? S.best : {}).map(([k, v]) => [k, +v]).filter(([k, v]) => v > 0));
@@ -1785,6 +2002,9 @@ const sfx = {
   win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * .12, .35, 'triangle', .22)),
   timeup: () => [784, 659, 523].forEach((f, i) => tone(f, i * .16, .4, 'triangle', .18)),
   tap: () => tone(700, 0, .07, 'sine', .08),
+  giggle: () => [988, 1175, 988, 1319].forEach((f, i) => tone(f, i * .09, .08, 'triangle', .07)),
+  steps: () => [0, .1, .2, .3, .4, .5].forEach((t, i) => tone(i % 2 ? 196 : 220, t, .06, 'triangle', .09)),
+  swoosh: () => [330, 440, 587, 784].forEach((f, i) => tone(f, i * .05, .12, 'sine', .08)),
   boo: () => [440, 660, 990].forEach((f, i) => tone(f, i * .07, .25, 'square', .07)),
   fill: () => { tone(520, 0, .12, 'triangle', .16); tone(780, .06, .16, 'triangle', .14); },
   stamp: () => { tone(990, 0, .08, 'square', .05); tone(1320, .05, .1, 'triangle', .1); },
@@ -1863,16 +2083,10 @@ const GAMES = {
     art: `<rect x="4" y="16" width="54" height="46" rx="8" fill="#bfe6ff" stroke="#fff" stroke-width="3"/><rect x="5.5" y="46" width="51" height="14.5" fill="#8fd16a"/><circle cx="24" cy="32" r="8" fill="#ffd93d"/>
       <rect x="62" y="16" width="54" height="46" rx="8" fill="#bfe6ff" stroke="#ff6a3d" stroke-width="3"/><rect x="63.5" y="46" width="51" height="14.5" fill="#8fd16a"/><circle cx="82" cy="32" r="8" fill="#ff8a3d"/><circle cx="82" cy="32" r="13" fill="none" stroke="#ff3d77" stroke-width="3"/>
       <circle cx="96" cy="74" r="9" fill="#fff" stroke="#3d7bff" stroke-width="4"/><path d="M102 80 110 88" stroke="#3d7bff" stroke-width="5" stroke-linecap="round"/>` },
-  peek: { name: tt('숨은 친구', "Find Friends"), t: '#dff3d6', talk: tt('숨은 친구 찾기! 그림을 골라요.', "Find the hidden friends! Pick a picture."),
+  peek: { name: tt('숨바꼭질', "Hide & Seek"), t: '#dff3d6', talk: tt('숨바꼭질! 친구들이 숨으면 찾아봐요. 그림을 골라요.', "Hide and seek! Find the friends when they hide. Pick a picture."),
     art: `<rect x="0" y="0" width="120" height="90" rx="12" fill="#c9ecff"/><svg x="0" y="0" width="120" height="58" overflow="hidden">${fr('bunny', 44, 46, 1.5)}</svg>
       <circle cx="30" cy="66" r="20" fill="#3fa35a"/><circle cx="58" cy="60" r="22" fill="#45ad58"/><circle cx="86" cy="66" r="20" fill="#3fa35a"/><rect x="10" y="66" width="96" height="24" fill="#45ad58"/><rect x="0" y="80" width="120" height="10" fill="#7fcf72"/>
       <circle cx="98" cy="24" r="9" fill="#fff" stroke="#3d7bff" stroke-width="4"/><path d="M104 30 112 38" stroke="#3d7bff" stroke-width="5" stroke-linecap="round"/>` },
-  boo: { name: tt('까꿍!', "Peekaboo!"), t: '#fff1c9', talk: tt('까꿍 놀이! 그림을 골라요.', "Peekaboo time! Pick a picture."),
-    art: `<svg x="0" y="0" width="120" height="54" overflow="hidden">${fr('bear', 60, 44, 1.5)}</svg><rect x="30" y="50" width="60" height="36" rx="6" fill="#ff8a65"/><rect x="26" y="44" width="68" height="12" rx="4" fill="#ff6a3d" transform="rotate(-12 30 50)"/><rect x="56" y="50" width="8" height="36" fill="#ffd23f"/>
-      <path d="M18 22 l3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3z" fill="#ffc93c"/><path d="M100 16 l2.5 5 5 2.5 -5 2.5 -2.5 5 -2.5 -5 -5 -2.5 5 -2.5z" fill="#ffc93c"/><path d="M104 52 l2 4 4 2 -4 2 -2 4 -2 -4 -4 -2 4 -2z" fill="#ff5d8f"/>` },
-  gone: { name: tt('누가 없지?', "Who's Gone?"), t: '#e6e3ff', talk: tt('누가 없어졌을까? 그림을 골라요.', "Who's gone? Pick a picture."),
-    art: `<rect x="6" y="64" width="108" height="8" rx="4" fill="#b8a8ff"/>${fr('cat', 22, 33, 1.25)}${fr('chick', 98, 34, 1.25)}
-      <circle cx="60" cy="40" r="17" fill="#fff" stroke="#8f7ad6" stroke-width="3" stroke-dasharray="5 4"/><text x="60" y="49" text-anchor="middle" font-family="Jua, sans-serif" font-size="26" fill="#8f7ad6">?</text>` },
   match: { name: tt('짝 맞추기', "Match Up"), t: '#d6f0ff', talk: tt('짝 맞추기! 카드를 몇 장으로 할까요?', "Match up! How many cards?"),
     art: `<rect x="10" y="8" width="44" height="34" rx="7" fill="#fff" stroke="#e3ecfa" stroke-width="3"/>${fr('bunny', 32, 27, 1)}<rect x="66" y="8" width="44" height="34" rx="7" fill="#8f7ad6" stroke="#fff" stroke-width="3"/>
       <rect x="10" y="48" width="44" height="34" rx="7" fill="#8f7ad6" stroke="#fff" stroke-width="3"/><rect x="66" y="48" width="44" height="34" rx="7" fill="#fff" stroke="#ffc93c" stroke-width="3"/>${fr('bunny', 88, 67, 1)}
@@ -1890,13 +2104,15 @@ const GAMES = {
 };
 function renderHome() {
   $('#bookBtn .bk-t').firstChild.textContent = tt('스티커북', 'Sticker Book');
-  const box = $('#games'); box.innerHTML = '';
+  const box = $('#games'), book = $('#bookBtn'); box.innerHTML = '';
   Object.keys(GAMES).forEach(g => {
     const b = document.createElement('button'); b.className = 'gtile'; b.style.setProperty('--t', GAMES[g].t);
     b.innerHTML = `<svg viewBox="0 0 120 90" aria-hidden="true">${GAMES[g].art}</svg><span class="gn">${GAMES[g].name}</span>`;
     b.addEventListener('click', () => { sfx.tap(); openPick(g); speak(GAMES[g].talk); });
     box.appendChild(b);
   });
+  book.classList.add('gtile'); book.style.setProperty('--t', '#e3ecff'); book.querySelector('.bk-t').classList.add('gn');
+  box.appendChild(book);
 }
 function openPick(g) {
   $('#gal').hidden = true;
@@ -1904,6 +2120,7 @@ function openPick(g) {
   $('#pickTitle').textContent = GAMES[S.game].name;
   syncOpts(); syncStickers();
   $('#sceneList').hidden = S.game === 'match' || S.game === 'color' || S.game === 'claw'; $('#sizeSec').hidden = S.game !== 'match'; $('#clawSec').hidden = S.game !== 'claw';
+  $('#levelRow').hidden = S.game !== 'diff'; syncLevel();
   $('#colorSec').hidden = S.game !== 'color'; if (S.game === 'color') renderColorList(); else syncGalBtn();
   if (S.game === 'match') syncPace();
   if (S.game === 'claw' && typeof renderClawPick === 'function') renderClawPick();
@@ -1942,49 +2159,38 @@ function syncStickers() {
 }
 function syncOpts() {
   if (!GAMES[S.game]) S.game = 'diff';
-  $('#modeSec').hidden = isPhone() || S.game === 'color'; // coloring is always one child per screen
 
-  document.querySelectorAll('#modeRow .opt').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.players === S.players)));
   const sb = $('#soundBtn'); sb.innerHTML = S.sound ? ICON.soundOn : ICON.soundOff; sb.setAttribute('aria-label', S.sound ? tt('소리 끄기', 'Sound off') : tt('소리 켜기', 'Sound on'));
 }
-$('#modeRow').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b) return; S.players = +b.dataset.players; save(); syncOpts(); sfx.tap(); speak(S.players === 2 ? tt('둘이 해요!', "Let's play together!") : tt('혼자 해요!', 'Playing solo!')); });
+{
+  const info = $('#infoDlg');
+  $('#infoBtn').addEventListener('click', () => { sfx.tap(); info.showModal(); });
+  info.querySelector('.paint-preview-close').addEventListener('click', () => info.close());
+  info.addEventListener('click', e => { if (e.target === info) info.close(); });
+}
 $('#soundBtn').addEventListener('click', () => { S.sound = !S.sound; save(); syncOpts(); if (S.sound) sfx.tap(); else try { speechSynthesis.cancel(); } catch (e) {} });
 
 /* ---------- game ---------- */
 let G = null;
-let NP = 1; // players in the current round: phones always play solo
 const GAME_MS = 5 * 60 * 1000, HINT_MS = 60 * 1000, WIGGLE_MS = 30 * 1000;
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function svgEl(tag, attrs) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
 function toSvg(svg, e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
 
-const play = (g, k) => g === 'claw' ? (HAS3D ? startClaw3(k) : startClaw(k)) : g === 'color' ? startColor(k) : g === 'diff' ? startGame(k) : g === 'gone' ? startGone(k) : g === 'match' ? startMatch(k) : startFriends(k, g);
+const play = (g, k) => g === 'claw' ? (HAS3D ? startClaw3(k) : startClaw(k)) : g === 'color' ? startColor(k) : g === 'diff' ? startGame(k) : g === 'match' ? startMatch(k) : startFriends(k);
 function startGame(key) {
   stopGame();
-  NP = isPhone() ? 1 : S.players;
-  // two players get different spots in the same picture, so peeking at the friend's side gives nothing away
-  const all = shuffle(Object.keys(SCENES[key].diffs));
-  const count = NP === 2 ? Math.min(3, all.length >> 1) : 3 + (Math.random() * 3 | 0); // 1P: 3, 4 or 5; 2P: 3 each
-  const sets = NP === 2 ? [all.slice(0, count), all.slice(count, count * 2)] : [all.slice(0, count)];
-  G = { mode: 'diff', key, chosen: sets[0], players: [], over: false, end: performance.now() + GAME_MS, tick: 0, wiggling: false };
+  // 쉬움: 3 or 4 of the five biggest changes. 어려움: 6 or 7 of all of them, the small ones included
+  const D = SCENES[key].diffs, hard = S.level === 'hard', keys = Object.keys(D);
+  const pool = hard ? keys : [...keys].sort((a, b) => D[b][2] - D[a][2]).slice(0, 5);
+  const count = Math.min(pool.length, hard ? 6 + (Math.random() * 2 | 0) : 3 + (Math.random() * 2 | 0));
+  const chosen = shuffle([...pool]).slice(0, count);
+  G = { mode: 'diff', key, chosen, hard, players: [], over: false, end: performance.now() + GAME_MS, tick: 0, wiggling: false };
   const game = $('#game'); game.innerHTML = '';
-  if (NP === 1) {
-    const root = document.createElement('div'); root.className = 'p1'; game.appendChild(root);
-    G.players.push(buildPlayer(root, { color: '#ff3d77', chosen: sets[0] }));
-    intro(root, count);
-    speak(tt(`다른 곳이 ${count}개 숨어 있어요. 찾아볼까요?`, `${count} differences are hiding. Can you find them?`));
-  } else {
-    const wrap = document.createElement('div'); wrap.className = 'p2'; game.appendChild(wrap);
-    const left = document.createElement('div'); left.className = 'half';
-    const mid = document.createElement('div'); mid.className = 'mid';
-    const right = document.createElement('div'); right.className = 'half';
-    mid.innerHTML = `<button class="icon" data-act="home" aria-label="${tt('처음으로', 'Home')}">${ICON.home}</button>`;
-    wrap.append(left, mid, right);
-    G.players.push(buildPlayer(left, { color: '#ff6a3d', label: tt('해님', 'Sun'), icon: ICON.sun, chosen: sets[0] }));
-    G.players.push(buildPlayer(right, { color: '#3d7bff', label: tt('달님', 'Moon'), icon: ICON.moon, chosen: sets[1] }));
-    intro(left, count); intro(right, count);
-    speak(tt(`다른 곳이 ${count}개씩 숨어 있어요. 친구 그림은 숨은 곳이 달라요. 내 그림에서 찾아요. 시작!`, `Each picture has ${count} differences, in different places. Look in your own picture. Go!`));
-  }
+  const root = document.createElement('div'); root.className = 'p1'; game.appendChild(root);
+  G.players.push(buildPlayer(root, { color: '#ff3d77', chosen }));
+  intro(root, count);
+  speak(tt(`다른 곳이 ${count}개 숨어 있어요. 찾아볼까요?`, `${count} differences are hiding. Can you find them?`));
   showGame();
   updateClock();
   G.tick = setInterval(updateClock, 250);
@@ -1992,24 +2198,23 @@ function startGame(key) {
 }
 
 function buildPlayer(root, opt) {
-  const two = NP === 2;
   root.innerHTML = `<div class="bar">
-      ${two ? `<span class="tag" style="--c:${opt.color}" aria-label="${opt.label}">${opt.icon}<span class="nm">${opt.label}</span></span>` : `<button class="icon" data-act="home" aria-label="${tt('처음으로', 'Home')}">${ICON.home}</button>`}
+      <button class="icon" data-act="home" aria-label="${tt('처음으로', 'Home')}">${ICON.home}</button>
       <div class="prog"><div class="stars"></div><div class="left" aria-live="polite"></div></div>
       <div class="clock" role="timer" aria-label="${tt('남은 시간', 'Time left')}">${ICON.clock}<span>5:00</span></div>
     </div>
     <div class="track" aria-hidden="true"><i></i></div>
     <div class="stage"><div class="board"><div class="pic"></div><div class="pic"></div></div></div>
-    <div class="result" hidden></div>`;
+`;
   const pics = root.querySelectorAll('.pic');
   const chosen = opt.chosen, set = new Set(chosen);
   const a = makeSvg(G.key, new Set()), b = makeSvg(G.key, set, opt.color, 8);
   pics[0].appendChild(a); pics[1].appendChild(b);
   pics[0].insertAdjacentHTML('afterbegin', `<span class="picap">${ICON.eye}${tt('보는 그림', 'Look here')}</span>`);
   pics[1].insertAdjacentHTML('afterbegin', `<span class="picap find" style="--c:${opt.color}">${ICON.search}${tt('여기서 찾아요', 'Find them here')}</span>`);
-  const stars = root.querySelector('.stars');
+  const stars = root.querySelector('.stars'); stars.classList.toggle('many', chosen.length > 5);
   chosen.forEach(() => { const sp = document.createElement('span'); sp.className = 'st'; sp.innerHTML = `<svg viewBox="0 0 40 40"><polygon points="${starPts(20, 21, 18, 8)}"/></svg>`; stars.appendChild(sp); });
-  const P = { chosen, set, root, leftEl: root.querySelector('.left'), color: opt.color, label: opt.label || '', lastMissTalk: 0, found: new Set(), lock: 0, svgs: [a, b], stars: [...stars.children],
+  const P = { chosen, set, root, leftEl: root.querySelector('.left'), color: opt.color, lastMissTalk: 0, found: new Set(), lock: 0, svgs: [a, b], stars: [...stars.children],
     board: root.querySelector('.board'), clock: root.querySelector('.clock'), clockText: root.querySelector('.clock span'), fill: root.querySelector('.track i') };
   [a, b].forEach(svg => svg.addEventListener('pointerdown', e => { e.preventDefault(); tap(P, svg, e); }));
   showLeft(P);
@@ -2026,15 +2231,15 @@ function updateClock() {
     P.fill.style.width = (left / GAME_MS * 100).toFixed(2) + '%';
     P.clock.classList.toggle('low', low); P.fill.parentNode.classList.toggle('low', low);
   });
-  if (left <= HINT_MS && !G.hinted) {
+  if (left <= (G.hard ? WIGGLE_MS : HINT_MS) && !G.hinted) { // 어려움: the hint waits until the last 30 seconds
     G.hinted = true;
     const areas = G.players.map(hintArea).filter(Boolean);
-    if (areas.length) speak(NP === 1 ? tt(`힌트! ${areas[0]} 잘 봐요.`, `Hint! Look closely at ${areas[0]}.`) : tt('힌트! 밝아지는 곳 근처를 잘 봐요.', 'Hint! Look closely near the bright spot.'));
+    if (areas.length && !G.hard) speak(tt(`힌트! ${areas[0]} 잘 봐요.`, `Hint! Look closely at ${areas[0]}.`)); // 어려움: the wiggle line right after says it
   }
   if (low && !G.wiggling) {
     G.wiggling = true;
     G.players.forEach(startWiggle);
-    speak(NP === 1 ? tt('30초 남았어요! 흔들흔들 움직이는 곳을 찾아봐요!', '30 seconds left! Look for the spots that wiggle!') : tt('30초 남았어요! 흔들리는 곳을 찾아봐요!', '30 seconds left! Find the wiggly spots!'));
+    speak(tt('30초 남았어요! 흔들흔들 움직이는 곳을 찾아봐요!', '30 seconds left! Look for the spots that wiggle!'));
   }
   if (left <= 0) timeUp();
 }
@@ -2121,16 +2326,15 @@ function tap(P, svg, e) {
     P.stars[P.found.size - 1].classList.add('on');
     showLeft(P, true);
     sfx.found();
-    if (P.found.size === P.chosen.length) return finish(P);
+    if (P.found.size === P.chosen.length) return finish();
     const left = P.chosen.length - P.found.size;
-    if (NP === 1) speak(`${PRAISE[Math.random() * PRAISE.length | 0]} ${left === 1 ? tt('이제 마지막 하나 남았어요!', 'Just one more!') : tt(`${left}개 남았어요.`, `${left} to go.`)}`);
-    else speak(tt(`${P.label} 찾았다!`, `${P.label} found one!`));
+    speak(`${PRAISE[Math.random() * PRAISE.length | 0]} ${left === 1 ? tt('이제 마지막 하나 남았어요!', 'Just one more!') : tt(`${left}개 남았어요.`, `${left} to go.`)}`);
   } else {
     const c = svgEl('circle', { cx: pt.x, cy: pt.y, r: 18, class: 'miss' });
     svg.querySelector('.marks').appendChild(c); setTimeout(() => c.remove(), 600);
     sfx.miss();
-    if (NP === 1 && now - P.lastMissTalk > 6000) { P.lastMissTalk = now; speak(MISS[Math.random() * MISS.length | 0]); }
-    P.lock = now + (NP === 2 ? 800 : 250);
+    if (now - P.lastMissTalk > 6000) { P.lastMissTalk = now; speak(MISS[Math.random() * MISS.length | 0]); }
+    P.lock = now + 250;
     P.board.classList.remove('oops'); void P.board.offsetWidth; P.board.classList.add('oops');
   }
 }
@@ -2148,20 +2352,17 @@ function intro(root, n, sub) {
 }
 function toast(root, text) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = text; root.appendChild(t); setTimeout(() => t.remove(), 2500); }
 
-const FACE = `<svg class="big" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#ffe066" stroke="#e09f00" stroke-width="2"/><circle cx="14" cy="17" r="2.2" fill="#243064"/><circle cx="26" cy="17" r="2.2" fill="#243064"/><path d="M13 25 q7 6 14 0" stroke="#243064" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`;
-const BIGSTAR = `<svg class="big" viewBox="0 0 40 40"><polygon points="${starPts(20, 21, 18, 8)}" fill="#ffc93c" stroke="#e09f00" stroke-width="2" stroke-linejoin="round"/></svg>`;
 const pickLabel = () => G && G.mode === 'match' ? tt('카드 고르기', 'Pick Cards') : G && G.mode === 'claw' ? tt('다른 기계', 'New Machine') : tt('다른 그림', 'New Picture');
-const actions = () => `<div class="actions"><button class="btn primary" data-act="again">${ICON.again}${tt('한 번 더', 'Again')}</button><button class="btn" data-act="pick">${ICON.grid}${pickLabel()}</button></div>`;
 
 function endRound() {
   G.over = true; clearInterval(G.tick); releaseWake();
   G.players.forEach(P => stopWiggle(P));
 }
 function arm(el) { el.classList.add('arming'); later(() => el.classList.remove('arming'), 1000); }
-function showResult(r) { r.hidden = false; arm(r); }
 function showWin(title, sub, filled, total, gift) {
   $('#win h2').textContent = title; $('#win p').textContent = sub; $('#win p').hidden = !sub;
   $('#gift').innerHTML = giftHtml(gift);
+  $('#wstars').classList.toggle('many', total > 5);
   $('#wstars').innerHTML = Array.from({ length: total }, (_, i) => i < filled ? starIcon() : starIcon('#fff', '#bcd0ec')).join('');
   $('#win [data-act="pick"]').innerHTML = ICON.grid + pickLabel();
   $('#wstars').hidden = false; $('#win [data-act="again"]').innerHTML = ICON.again + tt('한 번 더', 'Again');
@@ -2203,23 +2404,12 @@ const giftHtml = (g, sm) => !g ? '' : `<div class="gift${sm ? ' sm' : ''}">${sti
 const giftTalk = g => !g ? '' : g.complete ? tt(' 스티커북을 다 모았어요!', ' Your sticker book is full!') : g.isNew ? tt(` ${STK[g.k][0]} 스티커를 받았어요!`, ` You got the ${STK[g.k][0]} sticker!`) : tt(` ${STK[g.k][0]} 스티커 하나 더!`, ` One more ${STK[g.k][0]} sticker!`);
 function later(fn, ms) { const g = G; setTimeout(() => { if (G === g) fn(); }, ms); } // ignored if the round was left or replaced
 
-function finish(winner) {
+function finish() {
   endRound();
   const gift = award();
   later(() => { sfx.win(); confetti(); }, 350);
-  if (NP === 1) {
-    speak(tt('다 찾았어요! 정말 잘했어요!', 'You found them all! Great job!') + giftTalk(gift));
-    later(() => showWin(tt('다 찾았어요!', 'All found!'), '', G.chosen.length, G.chosen.length, gift), 700);
-  } else {
-    speak(tt(`${winner.label}이 먼저 다 찾았어요!`, `${winner.label} found them all first!`) + giftTalk(gift));
-    G.players.forEach(P => {
-      const r = P.root.querySelector('.result');
-      r.innerHTML = (P === winner
-        ? `${BIGSTAR}<h2>${tt('먼저 찾았어요!', 'Found them first!')}</h2>`
-        : `${FACE}<h2>${tt('잘했어요!', 'Well done!')}</h2>`) + giftHtml(gift, true) + actions();
-      later(() => showResult(r), 700);
-    });
-  }
+  speak(tt('다 찾았어요! 정말 잘했어요!', 'You found them all! Great job!') + giftTalk(gift));
+  later(() => showWin(tt('다 찾았어요!', 'All found!'), '', G.chosen.length, G.chosen.length, gift), 700);
 }
 
 /* time is up: show where the remaining spots were, then the result */
@@ -2229,22 +2419,9 @@ function timeUp() {
   sfx.timeup();
   const D = SCENES[G.key].diffs;
   G.players.forEach(P => P.chosen.filter(k => !P.found.has(k)).forEach(k => P.svgs.forEach(s => mark(s, D[k], '#8a93c0', 'found reveal'))));
-  if (NP === 1) {
-    const n = G.players[0].found.size;
-    speak((n ? tt(`시간이 다 됐어요! ${n}개나 찾았어요. 남은 곳은 여기였어요.`, `Time's up! You found ${n}! The rest were here.`) : tt('시간이 다 됐어요! 남은 곳은 여기였어요. 다음엔 꼭 찾아봐요.', "Time's up! The rest were here. Next time you'll find them!")) + giftTalk(gift));
-    later(() => showWin(tt('잘했어요!', 'Well done!'), '', n, G.chosen.length, gift), 2600);
-  } else {
-    const [a, b] = G.players, best = a.found.size === b.found.size ? null : (a.found.size > b.found.size ? a : b);
-    speak((best ? tt(`시간이 다 됐어요! ${best.label}이 더 많이 찾았어요!`, `Time's up! ${best.label} found more!`) : tt('시간이 다 됐어요! 둘이 똑같이 찾았어요!', "Time's up! You both found the same!")) + giftTalk(gift));
-    if (best) later(() => { sfx.win(); confetti(); }, 400);
-    G.players.forEach(P => {
-      const r = P.root.querySelector('.result');
-      r.innerHTML = (!best ? `${BIGSTAR}<h2>${tt('둘 다 잘했어요!', 'You both did great!')}</h2>`
-        : P === best ? `${BIGSTAR}<h2>${tt('더 많이 찾았어요!', 'Found the most!')}</h2>`
-        : `${FACE}<h2>${tt('잘했어요!', 'Well done!')}</h2>`) + giftHtml(gift, true) + actions();
-      later(() => showResult(r), 2600);
-    });
-  }
+  const n = G.players[0].found.size;
+  speak((n ? tt(`시간이 다 됐어요! ${n}개나 찾았어요. 남은 곳은 여기였어요.`, `Time's up! You found ${n}! The rest were here.`) : tt('시간이 다 됐어요! 남은 곳은 여기였어요. 다음엔 꼭 찾아봐요.', "Time's up! The rest were here. Next time you'll find them!")) + giftTalk(gift));
+  later(() => showWin(tt('잘했어요!', 'Well done!'), '', n, G.chosen.length, gift), 2600);
 }
 
 function stopGame() {
@@ -2291,29 +2468,18 @@ document.addEventListener('click', e => {
 $('#win [data-act="again"]').innerHTML = ICON.again + tt('한 번 더', 'Again');
 $('#win [data-act="pick"]').innerHTML = ICON.grid + tt('다른 그림', 'New Picture');
 
-/* ---------- friend games: one big picture, or two halves side by side for a 2-player race ---------- */
-const P2 = [{ color: '#ff6a3d', label: tt('해님', 'Sun'), icon: ICON.sun }, { color: '#3d7bff', label: tt('달님', 'Moon'), icon: ICON.moon }];
+/* ---------- 숨바꼭질: one big picture ---------- */
 const HOME_BTN = () => `<button class="icon" data-act="home" aria-label="${tt('처음으로', 'Home')}">${ICON.home}</button>`;
-const tagHtml = (o, extra = '') => `<span class="tag" style="--c:${o.color}" aria-label="${o.label}">${o.icon}<span class="nm">${o.label}</span>${extra}</span>`;
-const twoPlayers = () => !isPhone() && S.players === 2;
-function friendLayout(key, color, { race = false, right = '<span class="spacer"></span>' } = {}) {
+function friendLayout(key, color, { right = '<span class="spacer"></span>' } = {}) {
   const game = $('#game'); game.innerHTML = '';
   const stage = '<div class="stage"><div class="board"><div class="pic"></div></div></div>';
-  let Ps;
-  if (!race) {
-    const root = document.createElement('div'); root.className = 'p1 solo'; game.appendChild(root);
-    root.innerHTML = `<div class="bar">${HOME_BTN()}<div class="prog"></div>${right}</div>${stage}<div class="rot" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="15" y="6" width="18" height="34" rx="4" fill="#fff" stroke="#6b7aa8" stroke-width="3"/><circle cx="24" cy="35" r="1.8" fill="#6b7aa8"/><path d="M38 14a14 14 0 0 1 2 16" fill="none" stroke="#6b7aa8" stroke-width="3" stroke-linecap="round"/><path d="M36 27l4 4 3-5" fill="none" stroke="#6b7aa8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
-    Ps = [{ root, color }];
-  } else {
-    const wrap = document.createElement('div'); wrap.className = 'p2'; game.appendChild(wrap);
-    const mid = document.createElement('div'); mid.className = 'mid'; mid.innerHTML = HOME_BTN();
-    Ps = P2.map(o => { const root = document.createElement('div'); root.className = 'half solo'; root.innerHTML = `<div class="bar">${tagHtml(o)}<div class="prog"></div></div>${stage}<div class="result" hidden></div>`; return { root, ...o }; });
-    wrap.append(Ps[0].root, mid, Ps[1].root);
-  }
+  const root = document.createElement('div'); root.className = 'p1 solo'; game.appendChild(root);
+  root.innerHTML = `<div class="bar">${HOME_BTN()}<div class="prog"></div>${right}</div>${stage}<div class="rot"><svg viewBox="0 0 48 48"><rect x="15" y="6" width="18" height="34" rx="4" fill="#fff" stroke="#6b7aa8" stroke-width="3"/><circle cx="24" cy="35" r="1.8" fill="#6b7aa8"/><path d="M38 14a14 14 0 0 1 2 16" fill="none" stroke="#6b7aa8" stroke-width="3" stroke-linecap="round"/><path d="M36 27l4 4 3-5" fill="none" stroke="#6b7aa8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${tt('가로로 돌리면 더 크게 보여요', 'Turn sideways for a bigger picture')}</span></div>`;
+  const Ps = [{ root, color }];
   Ps.forEach(P => {
     P.pic = P.root.querySelector('.pic'); P.prog = P.root.querySelector('.prog'); P.lock = 0;
-    P.svg = makeSvg(key, new Set(), race ? P.color : color, 6);
-    P.svg.querySelector('.marks').insertAdjacentHTML('beforebegin', '<g class="spots"></g><g class="frs"></g>');
+    P.svg = makeSvg(key, new Set(), color, 6);
+    P.svg.querySelector('.marks').insertAdjacentHTML('beforebegin', '<g class="frs"></g>');
     P.pic.appendChild(P.svg);
     P.svg.addEventListener('pointerdown', e => {
       e.preventDefault(); if (!G || G.over || performance.now() < P.lock || !P.onTap) return;
@@ -2324,14 +2490,14 @@ function friendLayout(key, color, { race = false, right = '<span class="spacer">
   return Ps;
 }
 /* a friend: peeking (clipped by the edge it hides behind) or standing in the open */
-function putFriend(svg, k, sp, peek) {
+function putFriend(svg, k, sp, peek, depth = 0) {
   const g = svgEl('g', { class: 'fr' });
   if (peek) {
     const [x, y, d] = sp, id = 'fc' + (++svgN), cp = svgEl('clipPath', { id });
     cp.appendChild(svgEl('rect', d === 'u' ? { x: 0, y: 0, width: 400, height: y } : d === 'l' ? { x: 0, y: 0, width: x, height: 300 } : { x, y: 0, width: 400 - x, height: 300 }));
     svg.querySelector('defs').appendChild(cp); g.setAttribute('clip-path', `url(#${id})`);
   }
-  const [px, py] = peek ? peekAt(sp) : standAt(sp), rot = peek && sp[2] !== 'u' ? (sp[2] === 'l' ? -14 : 14) : 0;
+  const [px, py] = peek ? hideAt(sp, depth) : standAt(sp), rot = peek && sp[2] !== 'u' ? (sp[2] === 'l' ? -14 : 14) : 0;
   const t = svgEl('g', { class: 'fr-t' }); t.style.transform = `translate(${px}px, ${py}px) rotate(${rot}deg)`;
   t.innerHTML = frArt(k); g.appendChild(t);
   svg.querySelector('.frs').appendChild(g);
@@ -2351,190 +2517,170 @@ function pickSpots(list, n, gap = 46, pos = peekAt) {
   return shuffle([...list]).slice(0, n);
 }
 const tol = () => isPhone() ? 26 : 22;
-const roundStars = (n, on) => Array.from({ length: n }, (_, i) => `<span class="st${i < on ? ' on' : ''}"><svg viewBox="0 0 40 40"><polygon points="${starPts(20, 21, 18, 8)}"/></svg></span>`).join('');
-function friendWin(title) {
-  endRound();
-  const gift = award();
-  later(() => { sfx.win(); confetti(); }, 500);
-  speak(tt('다 찾았어요! 정말 잘했어요!', 'You found them all! Great job!') + giftTalk(gift));
-  later(() => showWin(title, '', 3, 3, gift), 1300);
-}
-/* end of a side-by-side race: a result card on each half, like 다른 그림 */
-function raceEnd(winner, line) {
-  endRound();
-  const gift = award();
-  later(() => { sfx.win(); confetti(); }, 400);
-  speak((winner ? tt(`${winner.label}이 ${line}`, `${winner.label} wins! ${line}`) : tt('둘 다 잘했어요!', 'You both did great!')) + giftTalk(gift));
-  G.fp.forEach(P => {
-    const r = P.root.querySelector('.result');
-    r.innerHTML = (!winner ? `${BIGSTAR}<h2>${tt('둘 다 잘했어요!', 'You both did great!')}</h2>` : P === winner ? `${BIGSTAR}<h2>${line}</h2>` : `${FACE}<h2>${tt('잘했어요!', 'Well done!')}</h2>`) + giftHtml(gift, true) + actions();
-    later(() => showResult(r), 1300);
-  });
-}
-
-/* 숨은 친구 (peek): three friends peek out from behind things. 2P: both halves hide the same friends in the same places — who finds them all first?
-   까꿍 (boo): sparkles mark every hiding place; three hide a friend. 2P: one picture, children take turns opening a sparkle. */
-function startFriends(key, mode) {
+/* 숨바꼭질 (peek): look at the friends, close your eyes while they hide, then find them all. Three rounds:
+   more friends each round and they hide deeper (round 3: only ears or a tail tip show). From round 2 one friend
+   sneaks to a new place mid-round ("쉿!"), and sometimes a surprise friend nobody saw hides too.
+   A friend nobody finds for a while giggles and wiggles. */
+const EYE_SHUT = '<svg viewBox="0 0 24 24"><path d="M3 10c3 4 6 5.5 9 5.5S18 14 21 10" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M6 13.5l-2 2.5M10 15.2l-.8 3M14 15.2l.8 3M18 13.5l2 2.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
+// 1판: faces peek out. 2판: deeper, and friends keep ducking down and popping back up. 3판: ears only, plus a sneak and a surprise friend
+const HIDE_ROUNDS = [{ n: 3, depth: 0, hint: 20000 }, { n: 4, depth: 9, hint: 16000, duck: true }, { n: 5, depth: 13, hint: 14000, move: true, surprise: true }];
+const peekT = (sp, depth) => { const [x, y] = hideAt(sp, depth), r = sp[2] === 'u' ? 0 : sp[2] === 'l' ? -14 : 14; return `translate(${x}px, ${y}px) rotate(${r}deg)`; };
+function startFriends(key) {
   stopGame();
-  const boo = mode === 'boo', two = twoPlayers(), race = two && !boo;
-  NP = race ? 2 : 1;
-  const ks = shuffle(Object.keys(FR)).slice(0, 3);
-  const spots = boo ? shuffle([...SPOTS[key]]).slice(0, 7) : pickSpots(SPOTS[key], 3);
-  const hideAt = boo ? shuffle([...spots]).slice(0, 3) : spots;
-  G = { mode, key, over: false, players: [], tick: 0, turn: 0, score: [0, 0] };
-  const Ps = friendLayout(key, boo ? '#ffc93c' : '#3fbf7f', { race });
-  const icons = P => `<div class="fics">${ks.map(k => `<span class="fic ${boo ? 'sil' : 'off'}" aria-label="${FR[k][0]}">${frIcon(k)}</span>`).join('')}</div>`;
-  Ps.forEach(P => {
-    P.prog.innerHTML = boo && two ? `<div class="turns">${tagHtml(P2[0], '<b class="cnt">0</b>')}${icons(P)}${tagHtml(P2[1], '<b class="cnt">0</b>')}</div>` : icons(P);
-    const ics = [...P.prog.querySelectorAll('.fic')];
-    P.items = ks.map((k, i) => ({ k, sp: hideAt[i], icon: ics[i], found: false, g: boo ? null : putFriend(P.svg, k, hideAt[i], true) }));
-    P.last = performance.now();
-  });
-  const turnTags = boo && two ? [...Ps[0].prog.querySelectorAll('.turns > .tag')] : [];
-  const showTurn = () => turnTags.forEach((t, i) => { t.classList.toggle('turn', i === G.turn); t.querySelector('.cnt').textContent = G.score[i]; });
-  showTurn();
-  const nextTurn = () => { G.turn ^= 1; Ps[0].lock = performance.now() + 700; later(showTurn, 700); };
-  const found = (P, it) => {
-    it.found = true; P.last = performance.now();
-    if (!it.g) it.g = putFriend(P.svg, it.k, it.sp, true);
-    hopOut(it.g, it.sp);
-    it.icon.classList.remove('off', 'sil'); it.icon.classList.add('on');
-    boo ? sfx.boo() : sfx.found();
-    if (boo && two) G.score[G.turn]++;
-    if (P.items.every(x => x.found)) {
-      if (race) return raceEnd(P, tt('먼저 찾았어요!', 'Found them first!'));
-      if (boo && two) {
-        showTurn(); endRound();
-        const [a, b] = G.score, w = a === b ? null : P2[a > b ? 0 : 1], gift = award();
-        const title = w ? tt(`${w.label}이 더 많이 찾았어요!`, `${w.label} found more!`) : tt('둘 다 잘했어요!', 'You both did great!');
-        later(() => { sfx.win(); confetti(); }, 500); speak(title + giftTalk(gift));
-        return later(() => showWin(title, '', 3, 3, gift), 1300);
-      }
-      return friendWin(tt('다 찾았어요!', 'All found!'));
-    }
-    if (boo && two) { speak(tt(`까꿍! ${FR[it.k][0]}${josa(FR[it.k][0], '이야', '야')}! ${P2[G.turn ^ 1].label} 차례!`, `Peekaboo! It's ${FR[it.k][0]}! ${P2[G.turn ^ 1].label}'s turn!`)); return nextTurn(); }
-    speak(boo ? tt(`까꿍! ${FR[it.k][0]}${josa(FR[it.k][0], '이야', '야')}!`, `Peekaboo! It's ${FR[it.k][0]}!`) : race ? tt(`${P.label} 찾았다!`, `${P.label} found one!`) : tt(`${FR[it.k][0]} 찾았다!`, `Found ${FR[it.k][0]}!`));
+  G = { mode: 'peek', key, over: false, players: [], tick: 0, tok: 0, phase: '', round: 0 };
+  const Ps = friendLayout(key, '#3fbf7f');
+  const star = `<svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="${starPts(20, 21, 17, 7.5)}"/></svg>`;
+  Ps[0].pic.insertAdjacentHTML('beforeend', `<div class="hs-steps" role="img">${[0, 1, 2].map(() => `<span class="hs-st">${star}</span>`).join('')}</div>`);
+  const showRound = done => {
+    const box = Ps[0].pic.querySelector('.hs-steps'); if (!box) return;
+    box.setAttribute('aria-label', tt(`3판 중 ${G.round + 1}판`, `Round ${G.round + 1} of 3`));
+    box.querySelectorAll('.hs-st').forEach((st, i) => { st.classList.toggle('on', i < G.round || (done && i === G.round)); st.classList.toggle('cur', !done && i === G.round); st.classList.toggle('pop', !!done && i === G.round); });
   };
-  if (boo) {
-    const P = Ps[0], opened = new Set();
-    spots.forEach(sp => {
-      const [x, y] = peekAt(sp), g = svgEl('g', { class: 'spot', 'data-i': SPOTS[key].indexOf(sp) });
-      g.innerHTML = `<circle cx="${x}" cy="${y}" r="11" fill="#fff" stroke="#ffc93c" stroke-width="3"/><polygon points="${starPts(x, y + .5, 8, 3.4)}" fill="#ffc93c"/>`;
-      P.svg.querySelector('.spots').appendChild(g);
-    });
-    P.onTap = pt => {
-      const sp = spots.filter(s => !opened.has(s)).map(s => [s, Math.hypot(pt.x - peekAt(s)[0], pt.y - peekAt(s)[1])]).sort((a, b) => a[1] - b[1])[0];
-      if (!sp || sp[1] > tol() + 4) return ripple(P.svg, pt);
-      opened.add(sp[0]);
-      { const o = P.svg.querySelector(`.spot[data-i="${SPOTS[key].indexOf(sp[0])}"]`); if (o) o.remove(); }
-      const it = P.items.find(x => x.sp === sp[0]);
-      if (it) return found(P, it);
-      const [x, y] = peekAt(sp[0]);
-      [[-8, 0], [8, -2], [0, -9]].forEach(([dx, dy]) => P.svg.querySelector('.marks').appendChild(svgEl('circle', { cx: x + dx, cy: y + dy, r: 6, class: 'puff' })));
-      sfx.empty();
-      if (two) { speak(tt(`여긴 없네! ${P2[G.turn ^ 1].label} 차례!`, `Not here! ${P2[G.turn ^ 1].label}'s turn!`)); nextTurn(); } else speak(tt('여긴 없네!', 'Not here!'));
-    };
-  } else {
+  Ps.forEach(P => P.pic.insertAdjacentHTML('beforeend', '<div class="hs-say" role="status" hidden></div>'));
+  const say = text => Ps.forEach(P => { const b = P.pic.querySelector('.hs-say'); b.hidden = !text; if (text) { b.textContent = text; b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; } });
+  const g0 = G, all = SPOTS[key];
+  const tray = (P, ks) => {
+    P.prog.innerHTML = `<div class="fics">${ks.map(k => `<span class="fic off" aria-label="${FR[k][0]}">${frIcon(k)}</span>`).join('')}</div>`;
+    return [...P.prog.querySelectorAll('.fic')];
+  };
+  // the seeking part: items = [{k, sp}] hidden at depth; done() when every friend in the round is found
+  const seek = (items, R, done) => {
+    G.phase = 'seek'; const rt = ++G.tok;
+    say(R.duck ? tt('쏙 나올 때 콕 눌러요!', 'Tap them when they pop up!') : tt('어디 숨었을까? 찾아봐요!', 'Where are they? Find them!')); later(() => { if (G.tok === rt && G.phase === 'seek') say(''); }, 2600);
+    const free = () => all.filter(sp => !Ps[0].items.some(it => it.sp === sp));
     Ps.forEach(P => {
+      const ics = tray(P, items.filter(it => !it.extra).map(it => it.k));
+      P.items = items.map(it => ({ ...it, found: false, icon: it.extra ? null : ics.shift() }));
+      P.svg.querySelector('.frs').innerHTML = '';
+      P.items.forEach(it => { it.g = putFriend(P.svg, it.k, it.sp, true, R.depth); });
+      P.last = performance.now();
       P.onTap = pt => {
         const it = P.items.filter(x => !x.found).map(x => [x, Math.hypot(pt.x - peekAt(x.sp)[0], pt.y - peekAt(x.sp)[1])]).sort((a, b) => a[1] - b[1])[0];
         if (it && it[1] <= tol()) return found(P, it[0]);
         ripple(P.svg, pt); sfx.miss();
-        if (race) P.lock = performance.now() + 800;
       };
     });
-    G.tick = setInterval(() => { // no find for a while: one hidden friend gives a little wiggle
-      if (!G || G.over) return;
+    const found = (P, it) => {
+      it.found = true; P.last = performance.now();
+      hopOut(it.g, it.sp);
+      if (it.extra) {
+        sfx.win(); it.g.classList.add('star-fr');
+        return speak(tt('우와! 깜짝 친구 반짝이를 찾았어요!', 'Wow! You found the surprise friend, Twinkle!'));
+      }
+      it.icon.classList.remove('off'); it.icon.classList.add('on');
+      sfx.found();
+      if (P.items.every(x => x.found || x.extra)) { if (G.tok !== rt || G.phase !== 'seek') return; G.phase = 'between'; Ps.forEach(Q => { Q.onTap = null; }); return done(P); }
+      speak(tt(`까꿍! ${FR[it.k][0]} 찾았다!`, `Peekaboo! Found ${FR[it.k][0]}!`));
+    };
+    // 2판: friends duck all the way down and pop back up, so you have to catch them peeking (same friend on both halves)
+    if (R.duck) {
+      const dt = setInterval(() => {
+        if (G !== g0 || G.tok !== rt || G.phase !== 'seek') return clearInterval(dt);
+        const idle = Ps[0].items.map((x, i) => i).filter(i => !Ps[0].items[i].extra && Ps.every(P => !P.items[i].down) && Ps.some(P => !P.items[i].found));
+        if (idle.length < 2) return;
+        const i = idle[Math.random() * idle.length | 0];
+        Ps.forEach(P => {
+          const it = P.items[i], g = it.g; if (it.found) return;
+          it.down = true; g.firstChild.style.transform = peekT(it.sp, 34);
+          setTimeout(() => { it.down = false; if (it.found || it.g !== g || G.tok !== rt || G.phase !== 'seek') return; g.firstChild.style.transform = peekT(it.sp, R.depth); }, 1500 + Math.random() * 700);
+        });
+      }, 1100);
+    }
+    // 쉿! one friend sneaks to a new hiding place while you watch
+    if (R.move) later(() => {
+      if (G.phase !== 'seek' || G.tok !== rt) return;
+      const left = Ps[0].items.filter(x => !x.found && !x.extra);
+      const to = shuffle(free()).find(sp => Ps[0].items.every(x => Math.hypot(peekAt(x.sp)[0] - peekAt(sp)[0], peekAt(x.sp)[1] - peekAt(sp)[1]) >= 46));
+      if (left.length < 2 || !to) return;
+      const idx = Ps[0].items.indexOf(left[Math.random() * left.length | 0]);
+      sfx.swoosh(); speak(tt('쉿! 누가 몰래 움직여요. 잘 봐요!', 'Shh! Someone is sneaking away. Watch!'));
       Ps.forEach(P => {
-        if (performance.now() - P.last < 20000) return;
-        const it = P.items.find(x => !x.found); if (!it) return;
-        it.g.classList.remove('wob'); void it.g.getBoundingClientRect(); it.g.classList.add('wob'); P.last = performance.now() - 8000;
+        const it = P.items[idx]; if (it.found) return;
+        const t = it.g.firstChild; P.lock = performance.now() + 1700;
+        hopOut(it.g, it.sp);
+        setTimeout(() => { const [x, y] = standAt(to); t.style.transform = `translate(${x}px, ${y}px) rotate(0deg)`; }, 650);
+        setTimeout(() => { if (G !== g0 || it.found) return; it.g.remove(); it.sp = to; it.g = putFriend(P.svg, it.k, to, true, R.depth); }, 1350);
+      });
+    }, 6000 + Math.random() * 3000);
+    G.tick = setInterval(() => { // no find for a while: a hidden friend giggles and wiggles
+      if (!G || G.over || G.phase !== 'seek') return;
+      Ps.forEach(P => {
+        if (performance.now() - P.last < R.hint) return;
+        const it = P.items.find(x => !x.found && !x.extra && !x.down) || P.items.find(x => !x.found && !x.extra); if (!it) return;
+        it.g.classList.remove('wob'); void it.g.getBoundingClientRect(); it.g.classList.add('wob'); sfx.giggle(); P.last = performance.now() - R.hint / 2;
       });
     }, 1000);
-  }
-  const names = ks.map(k => FR[k][0]).join(', '), namesEn = names.replace(/, ([^,]*)$/, ' and $1');
-  speak(boo ? (two ? tt('반짝이는 곳을 번갈아 눌러 봐요. 해님 먼저!', 'Take turns tapping the sparkles. Sun goes first!') : tt('반짝이는 곳을 톡 눌러 봐요. 친구 세 명이 숨어 있어요!', 'Tap the sparkles. Three friends are hiding!')) : race ? tt(`${names}, 누가 먼저 찾을까?`, `${namesEn}! Who will find them first?`) : tt(`${names}, 어디 숨었을까? 찾아봐요!`, `${namesEn}! Where are they hiding? Let's look!`));
-}
+  };
+  const closeEyes = (line, then) => { // eyes shut while the friends hide: count one, two, three
+    const tok = G.tok, words = tt(['하나', '둘', '셋'], ['One', 'Two', 'Three']);
+    const covers = Ps.map(P => { const cv = document.createElement('div'); cv.className = 'cover'; cv.innerHTML = `<div class="cover-in">${EYE_SHUT}<b class="count">${words[0]}</b><small>${tt('친구들이 숨는 중…', 'Friends are hiding…')}</small></div>`; P.pic.appendChild(cv); return cv; });
+    speak(line); sfx.tap(); say('');
+    [1, 2].forEach(i => later(() => covers.forEach(cv => { const c = cv.querySelector('.count'); c.textContent = words[i]; c.classList.remove('tick'); void c.offsetWidth; c.classList.add('tick'); sfx.tap(); }), i * 750));
+    later(() => { covers.forEach(c => c.remove()); if (G.tok === tok) then(); }, 2300);
+  };
+  const end = () => {
+    endRound();
+    const gift = award();
+    later(() => { sfx.win(); confetti(); }, 500);
+    speak(tt('숨바꼭질 끝! 다 찾았어요!', 'Hide and seek done! You found them all!') + giftTalk(gift));
+    later(() => showWin(tt('다 찾았어요!', 'All found!'), '', 3, 3, gift), 1300);
+  };
 
-/* 누가 없지? (gone): look at the friends, eyes closed, one is gone — who? three rounds.
-   2P: both halves show the same friends; whoever answers first wins the round's star. */
-const EYE_SHUT = '<svg viewBox="0 0 24 24"><path d="M3 10c3 4 6 5.5 9 5.5S18 14 21 10" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M6 13.5l-2 2.5M10 15.2l-.8 3M14 15.2l.8 3M18 13.5l2 2.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
-function startGone(key) {
-  stopGame();
-  const two = twoPlayers(); NP = two ? 2 : 1;
-  G = { mode: 'gone', key, over: false, players: [], tick: 0, round: 0, tok: 0, phase: '' };
-  const Ps = friendLayout(key, '#8f7ad6', { race: two, right: two ? '' : `<span class="rstars">${roundStars(3, 0)}</span>` });
-  Ps.forEach(P => P.wins = 0);
-  const mine = P => two ? `<div class="rs2">${roundStars(3, P.wins)}</div>` : '';
-  const g0 = G;
-  const round = () => {
+  const play1 = () => { // one round: watch, close eyes, seek
     if (G !== g0 || G.over) return;
     const tok = ++G.tok; G.phase = 'watch'; G.redo = false;
     if (document.hidden) { G.redo = true; return; }
-    const live = () => G === g0 && G.tok === tok;
-    const n = G.round === 0 ? 3 : 4;
-    const sps = pickSpots([...SPOTS[key].filter(canStand), ...(GROUND[key] || [])], n, 40, standAt), ks = shuffle(Object.keys(FR)).slice(0, n);
-    const gone = Math.random() * n | 0, ms = n === 3 ? 4000 : 5000;
+    const R = HIDE_ROUNDS[G.round], n = Math.min(R.n, all.length - 1);
+    showRound(false);
+    const ks = shuffle(Object.keys(FR)).slice(0, n), spots = pickSpots(all, n);
+    const items = ks.map((k, i) => ({ k, sp: spots[i] }));
+    const spare = all.filter(sp => !spots.includes(sp) && spots.every(o => Math.hypot(peekAt(o)[0] - peekAt(sp)[0], peekAt(o)[1] - peekAt(sp)[1]) >= 46)); // the surprise friend never shares a spot
+    if (R.surprise && spare.length && all.length - spots.length >= 2 && Math.random() < .6) items.push({ k: 'twinkle', sp: spare[Math.random() * spare.length | 0], extra: true });
+    const stand = pickSpots([...all.filter(canStand), ...(GROUND[key] || [])], n, 36, standAt);
     Ps.forEach(P => {
-      P.onTap = null;
-      P.svg.querySelector('.frs').innerHTML = '';
-      P.gs = ks.map((k, i) => putFriend(P.svg, k, sps[i], false));
-      P.prog.innerHTML = `${mine(P)}<div class="watch">${ICON.eye}<div class="track"><i></i></div></div>`;
-      const bar = P.prog.querySelector('.track i'); bar.style.transitionDuration = ms + 'ms';
-      requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = '0%'; }));
+      P.onTap = null; P.items = []; tray(P, ks); P.svg.querySelector('.frs').innerHTML = '';
+      P.runners = ks.map((k, i) => { const g = putFriend(P.svg, k, stand[i % stand.length], false); g.classList.add('arrive'); g.style.setProperty('--d', (i * .3) + 's'); return g; });
     });
-    speak(G.round === 0 ? tt('친구들을 잘 봐요!', 'Look closely at the friends!') : tt('잘 봐요!', 'Look closely!'));
+    // then they scamper off to hide: two dashes to random places, and the eyes close mid-run
+    const runAt = 1300 + 300 * n, rnd = () => [40 + Math.random() * 320, 120 + Math.random() * 140];
+    const legs = ks.map(() => [rnd(), rnd()]);
+    const dash = leg => Ps.forEach(P => P.runners.forEach((g, i) => {
+      g.classList.remove('arrive'); g.classList.add('run');
+      const t = g.firstChild; t.style.transition = 'transform .8s ease-in-out';
+      t.style.transform = `translate(${legs[i][leg][0]}px, ${legs[i][leg][1]}px) scaleX(${legs[i][leg][0] < (leg ? legs[i][0][0] : standAt(stand[i % stand.length])[0]) ? -1 : 1})`;
+    }));
+    later(() => { if (G.tok !== tok) return; say(tt('숨으러 간다! 다다다!', 'Off they run to hide!')); sfx.steps(); dash(0); }, runAt);
+    later(() => { if (G.tok !== tok) return; sfx.steps(); dash(1); }, runAt + 800);
+    ks.forEach((k, i) => later(() => tone(523 + i * 110, 0, .12, 'triangle', .12), i * 300));
+    say(G.round === 0 ? tt(`친구 ${n}명이 숨을 거예요. 잘 봐요!`, `${n} friends will hide. Watch them!`)
+      : G.round === 1 ? tt(`${n}명이 숨었다 나왔다 할 거예요!`, `${n} friends will pop down and up!`)
+      : tt(`${n}명이 귀만 내밀고 숨어요!`, `${n} friends will show just their ears!`));
+    speak(G.round === 0 ? tt('친구들이 숨바꼭질해요! 누가 있는지 잘 봐요.', 'The friends are playing hide and seek! Look who is here.')
+      : G.round === 1 ? tt(`두 번째 판! ${n}명이 쏙 숨었다 쏙 나왔다 해요. 나올 때 콕!`, `Round two! ${n} friends pop down and up. Tap them when they peek!`)
+      : tt(`마지막 판! ${n}명이 귀만 쏙 내밀고 숨어요.`, `Last round! ${n} friends hide with just their ears showing.`));
     later(() => {
-      if (!live()) return;
-      const covers = Ps.map(P => { const cv = document.createElement('div'); cv.className = 'cover'; cv.innerHTML = EYE_SHUT; P.pic.appendChild(cv); return cv; });
-      speak(tt('눈 감아요!', 'Close your eyes!'));
-      later(() => {
-        covers.forEach(c => c.remove());
-        if (!live()) return;
-        G.phase = 'ask';
-        let done = false;
-        const answer = (P, i) => {
-          if (done || performance.now() < P.lock) return;
-          const btn = P.prog.querySelector(`[data-i="${i}"]`);
-          if (i !== gone) {
-            P.wrong++; sfx.miss(); btn.classList.remove('no'); void btn.offsetWidth; btn.classList.add('no');
-            if (two) P.lock = performance.now() + 1000;
-            if (P.wrong >= 2) P.prog.querySelector(`[data-i="${gone}"]`).classList.add('wob');
-            return;
-          }
-          done = true; P.wins++;
-          Ps.forEach(Q => {
-            const b = Q.prog.querySelector(`[data-i="${gone}"]`); b.classList.remove('wob'); if (Q === P) b.classList.add('on');
-            putFriend(Q.svg, ks[gone], sps[gone], false).classList.add('back');
-            if (two) Q.prog.querySelector('.rs2').innerHTML = roundStars(3, Q.wins);
-          });
-          sfx.found();
-          if (!two) P.root.querySelectorAll('.rstars .st')[G.round].classList.add('on');
+      if (G.tok !== tok) return;
+      closeEyes(tt('눈 감고, 하나, 둘, 셋!', 'Close your eyes! One, two, three!'), () => {
+        seek(items, R, () => {
+          clearInterval(G.tick);
+          showRound(true);
+          Ps.forEach(Q => Q.items.forEach(it => { if (!it.found) hopOut(it.g, it.sp); }));
           G.round++;
-          if (G.round === 3) {
-            if (!two) return friendWin(tt('다 맞혔어요!', 'You got them all!'));
-            const [a, b] = Ps; return raceEnd(a.wins === b.wins ? null : a.wins > b.wins ? a : b, tt('더 많이 맞혔어요!', 'Got the most right!'));
+          if (G.round < HIDE_ROUNDS.length) {
+            sfx.win(); speak(tt('다 찾았어요! 다음 판!', 'All found! Next round!'));
+            say(tt('별 하나 획득! 다음 판으로!', 'You got a star! On to the next round!'));
+            return later(play1, 2200);
           }
-          speak(two ? tt(`${P.label} 맞혔어요! ${FR[ks[gone]][0]}!`, `${P.label} got it! ${FR[ks[gone]][0]}!`) : tt(`${FR[ks[gone]][0]}! 맞았어요!`, `${FR[ks[gone]][0]}! That's right!`));
-          later(round, 1800);
-        };
-        Ps.forEach(P => {
-          P.gs[gone].remove(); P.wrong = 0; P.lock = 0;
-          P.prog.innerHTML = `${mine(P)}<div class="fics">${shuffle(ks.map((k, i) => i)).map(i => `<button class="fic" data-i="${i}" aria-label="${FR[ks[i]][0]}">${frIcon(ks[i])}</button>`).join('')}</div>`;
-          P.prog.querySelectorAll('.fic').forEach(b => {
-            b.addEventListener('pointerdown', e => { e.preventDefault(); answer(P, +b.dataset.i); });
-            b.addEventListener('click', e => { if (e.detail === 0) answer(P, +b.dataset.i); }); // keyboard only
-          });
-          P.onTap = pt => { const [x, y] = standAt(sps[gone]); if (Math.hypot(pt.x - x, pt.y - (y + 8)) <= tol() + 6) answer(P, gone); else ripple(P.svg, pt); };
+          say('');
+          return end();
         });
-        speak(two ? tt('누가 없어졌을까? 먼저 눌러 봐요!', "Who's missing? Tap first!") : tt('누가 없어졌을까?', "Who's missing?"));
-      }, 1300);
-    }, ms + 200);
+        speak(tt('어디 숨었을까? 찾아봐요!', 'Where did they hide? Find them!'));
+      });
+    }, runAt + 1100);
   };
-  G.restart = round;
-  round();
+  G.restart = play1;
+  play1();
 }
-
 /* ---------- 짝 맞추기: flip two cards, find the pairs (faces are the sticker pictures) ---------- */
 const CARD_BACK = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" stroke-dasharray="4 4"/><polygon points="${starPts(20, 21, 9, 4)}" fill="#fff"/></svg>`;
 const miniDeck = (c, r) => `<svg viewBox="0 0 ${c * 26} ${r * 26}" aria-hidden="true">${Array.from({ length: c * r }, (_, i) => `<rect x="${(i % c) * 26 + 2}" y="${(i / c | 0) * 26 + 2}" width="22" height="22" rx="5" fill="${i === 1 || i === c + 2 ? '#fff' : '#8f7ad6'}" stroke="${i === 1 || i === c + 2 ? '#ffc93c' : '#fff'}" stroke-width="2"/>`).join('')}</svg>`;
@@ -2546,6 +2692,12 @@ const sayTime = sec => tt(sec < 60 ? `${sec}초` : `${Math.floor(sec / 60)}분${
 $('#sizeRow').innerHTML = [[4, 4, 2], [6, 4, 3], [8, 4, 4], [10, 5, 4]].map(([p, c, r]) => `<button class="opt" data-size="${p}">${miniDeck(c, r)}<span class="lbl">${tt(`카드 ${p * 2}장`, `${p * 2} cards`)}<span class="cap best"></span></span></button>`).join('');
 $('#sizeRow').addEventListener('click', e => { const b = e.target.closest('[data-size]'); if (b) { sfx.tap(); startMatch(+b.dataset.size); } });
 $('#paceRow').addEventListener('click', e => { const b = e.target.closest('[data-pace]'); if (!b) return; S.pace = b.dataset.pace; save(); syncPace(); sfx.tap(); speak(S.pace === 'timed' ? tt('시간 도전! 시간 안에 다 맞춰 봐요.', 'Timed! Match them all before time runs out.') : tt('편하게! 시간 걱정 없이 맞춰 봐요.', 'Relax! Match them with no rush.')); });
+function syncLevel() { document.querySelectorAll('#levelRow .opt').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.level === S.level))); }
+$('#levelRow').addEventListener('click', e => {
+  const b = e.target.closest('[data-level]'); if (!b) return;
+  S.level = b.dataset.level; save(); syncLevel(); sfx.tap();
+  speak(S.level === 'hard' ? tt('어려움! 작은 것까지 잘 찾아봐요.', 'Hard! Look for the little changes too.') : tt('쉬움! 크게 바뀐 곳을 찾아요.', 'Easy! Find the big changes.'));
+});
 function syncPace() { // 20 cards only on tablets; best times show for 편하게
   document.querySelectorAll('#paceRow .opt').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pace === S.pace)));
   document.querySelectorAll('#sizeRow [data-size]').forEach(b => {
@@ -2554,15 +2706,15 @@ function syncPace() { // 20 cards only on tablets; best times show for 편하게
   });
 }
 function startMatch(pairs) {
-  stopGame(); NP = 1;
-  const two = twoPlayers(), keys = shuffle(Object.keys(STK)).slice(0, pairs), deck = shuffle([...keys, ...keys]);
+  stopGame();
+  const keys = shuffle(Object.keys(STK)).slice(0, pairs), deck = shuffle([...keys, ...keys]);
   const timed = S.pace === 'timed', limit = LIMIT_S[pairs] * 1000;
-  G = { mode: 'match', key: pairs, over: false, players: [], tick: 0, turn: 0, score: [0, 0], fp: [], tok: 0, phase: '', t0: 0, pausedAt: 0 };
+  G = { mode: 'match', key: pairs, over: false, players: [], tick: 0, fp: [], tok: 0, phase: '', t0: 0, pausedAt: 0 };
   const game = $('#game'); game.innerHTML = '';
   const root = document.createElement('div'); root.className = 'p1 solo match'; game.appendChild(root);
-  // found pairs: little slots for small decks, a counter for big ones and for 2P
-  const slots = !two && pairs <= 6 ? `<div class="pairs">${keys.map(() => '<span class="pr"></span>').join('')}</div>` : `<div class="pcount"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="12" height="16" rx="3" fill="#8f7ad6"/><rect x="10" y="4" width="12" height="16" rx="3" fill="#fff" stroke="#ffc93c" stroke-width="2"/></svg><b>0</b>/${pairs}</div>`;
-  root.innerHTML = `<div class="bar">${HOME_BTN()}<div class="prog">${two ? `<div class="turns">${tagHtml(P2[0], '<b class="cnt">0</b>')}${slots}${tagHtml(P2[1], '<b class="cnt">0</b>')}</div>` : slots}</div><div class="clock" role="timer" aria-label="${timed ? tt('남은 시간', 'Time left') : tt('걸린 시간', 'Time')}">${ICON.clock}<span>${timed ? mmss(LIMIT_S[pairs]) : '0:00'}</span></div></div>
+  // found pairs: little slots for small decks, a counter for big ones
+  const slots = pairs <= 6 ? `<div class="pairs">${keys.map(() => '<span class="pr"></span>').join('')}</div>` : `<div class="pcount"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="12" height="16" rx="3" fill="#8f7ad6"/><rect x="10" y="4" width="12" height="16" rx="3" fill="#fff" stroke="#ffc93c" stroke-width="2"/></svg><b>0</b>/${pairs}</div>`;
+  root.innerHTML = `<div class="bar">${HOME_BTN()}<div class="prog">${slots}</div><div class="clock" role="timer" aria-label="${timed ? tt('남은 시간', 'Time left') : tt('걸린 시간', 'Time')}">${ICON.clock}<span>${timed ? mmss(LIMIT_S[pairs]) : '0:00'}</span></div></div>
     ${timed ? '<div class="track" aria-hidden="true"><i></i></div>' : ''}
     <div class="stage"><div class="cards">${deck.map(k => `<button class="card up" data-k="${k}" aria-label="${tt('카드', 'Card')}"><span class="ci"><span class="fc back">${CARD_BACK}</span><span class="fc front">${stickerSvg(k)}</span></span></button>`).join('')}</div></div>`;
   const stage = root.querySelector('.stage'), grid = root.querySelector('.cards'), cards = [...grid.children], prs = [...root.querySelectorAll('.pairs .pr')];
@@ -2588,9 +2740,6 @@ function startMatch(pairs) {
     grid.style.setProperty('--g', g + 'px'); grid.style.setProperty('--s', Math.floor(Math.min(best[1], 190)) + 'px');
     grid.style.gridTemplateColumns = `repeat(${best[0]}, var(--s))`;
   };
-  const tags = two ? [...root.querySelectorAll('.turns > .tag')] : [];
-  const showTurn = () => tags.forEach((t, i) => { t.classList.toggle('turn', i === G.turn); t.querySelector('.cnt').textContent = G.score[i]; });
-  showTurn();
   let open = [], lock = true, matched = 0;
   const flip = c => {
     if (lock || !G || G.over || c.classList.contains('up')) return;
@@ -2603,10 +2752,9 @@ function startMatch(pairs) {
       a.classList.add('matched'); b.classList.add('matched'); a.setAttribute('aria-disabled', 'true'); b.setAttribute('aria-disabled', 'true');
       if (prs.length) { prs[matched].innerHTML = stickerSvg(k); prs[matched].classList.add('on'); }
       matched++; if (pc) pc.textContent = matched;
-      if (two) { G.score[G.turn]++; showTurn(); }
       sfx.found();
       if (matched === pairs) return matchEnd();
-      speak(two ? tt(`${P2[G.turn].label} 맞췄어요! 한 번 더!`, `${P2[G.turn].label} got a pair! Go again!`) : `${STK[k][0]}!`);
+      speak(`${STK[k][0]}!`);
       return;
     }
     lock = true; sfx.empty();
@@ -2614,15 +2762,13 @@ function startMatch(pairs) {
     later(() => {
       if (G.over) return; // time ran out meanwhile: leave the revealed cards face up
       a.classList.remove('up', 'no'); b.classList.remove('up', 'no'); a.setAttribute('aria-label', tt('카드', 'Card')); b.setAttribute('aria-label', tt('카드', 'Card')); lock = false;
-      if (two) { G.turn ^= 1; showTurn(); speak(tt(`${P2[G.turn].label} 차례!`, `${P2[G.turn].label}'s turn!`)); }
     }, 1300);
   };
   const finishUp = () => { G.phase = 'end'; endRound(); if (cdn) cdn.remove(); G.awardKey = shuffle([...keys]).find(k => !S.stickers[k]) || keys[0]; return award(); };
   const matchEnd = () => {
-    const ms = elapsed(), sec = Math.max(1, Math.round(ms / 1000)), gift = finishUp(), [x, y] = G.score;
+    const ms = elapsed(), sec = Math.max(1, Math.round(ms / 1000)), gift = finishUp();
     let title, sub, talk;
-    if (two) { title = x === y ? tt('둘 다 잘했어요!', 'You both did great!') : tt(`${P2[x > y ? 0 : 1].label}이 더 많이 맞췄어요!`, `${P2[x > y ? 0 : 1].label} matched more!`); sub = timed ? tt(`${sayTime(Math.ceil((limit - ms) / 1000))} 남았어요`, `${sayTime(Math.ceil((limit - ms) / 1000))} left`) : tt(`${mmss(sec)} 걸렸어요`, `Took ${mmss(sec)}`); talk = title; }
-    else if (timed) { title = tt('시간 안에 다 맞췄어요!', 'All matched in time!'); sub = tt(`${sayTime(Math.ceil((limit - ms) / 1000))} 남았어요`, `${sayTime(Math.ceil((limit - ms) / 1000))} left`); talk = tt('시간 안에 다 맞췄어요! 정말 빨라요!', 'All matched in time! So fast!'); }
+    if (timed) { title = tt('시간 안에 다 맞췄어요!', 'All matched in time!'); sub = tt(`${sayTime(Math.ceil((limit - ms) / 1000))} 남았어요`, `${sayTime(Math.ceil((limit - ms) / 1000))} left`); talk = tt('시간 안에 다 맞췄어요! 정말 빨라요!', 'All matched in time! So fast!'); }
     else {
       const best = !S.best[pairs] || ms < S.best[pairs];
       if (best) { S.best[pairs] = Math.round(ms); save(); }
@@ -2634,11 +2780,11 @@ function startMatch(pairs) {
     later(() => showWin(title, sub, 3, 3, gift), 1200);
   };
   const timeUp = () => { // show where the rest were, praise what was found
-    const gift = finishUp(), [x, y] = G.score;
+    const gift = finishUp();
     cards.filter(c => !c.classList.contains('matched')).forEach(c => { c.classList.add('up', 'missed'); c.setAttribute('aria-label', STK[c.dataset.k][0]); });
     sfx.timeup();
-    const title = two ? (x === y ? tt('둘 다 잘했어요!', 'You both did great!') : tt(`${P2[x > y ? 0 : 1].label}이 더 많이 맞췄어요!`, `${P2[x > y ? 0 : 1].label} matched more!`)) : matched ? tt('잘했어요!', 'Well done!') : tt('다음엔 꼭!', 'Next time!');
-    speak(tt(`시간이 다 됐어요! ${two ? title : matched ? `${matched}쌍이나 찾았어요.` : '다음엔 꼭 찾아봐요.'}`, `Time's up! ${two ? title : matched ? `You found ${plural(matched, 'pair')}!` : "Let's find them next time."}`) + giftTalk(gift));
+    const title = matched ? tt('잘했어요!', 'Well done!') : tt('다음엔 꼭!', 'Next time!');
+    speak(tt(`시간이 다 됐어요! ${matched ? `${matched}쌍이나 찾았어요.` : '다음엔 꼭 찾아봐요.'}`, `Time's up! ${matched ? `You found ${plural(matched, 'pair')}!` : "Let's find them next time."}`) + giftTalk(gift));
     later(() => showWin(title, tt(`${matched}쌍 찾았어요`, `Found ${plural(matched, 'pair')}`), Math.round(matched / pairs * 3), 3, gift), 2200);
   };
   cards.forEach(c => {
@@ -2660,7 +2806,7 @@ function startMatch(pairs) {
       mw.remove();
       if (G.tok !== tok) return;
       cards.forEach(c => { c.classList.remove('up'); c.setAttribute('aria-label', tt('카드', 'Card')); }); lock = false; G.phase = 'play'; G.t0 = performance.now(); G.pausedAt = 0;
-      speak(timed ? (two ? tt('시간 안에 짝을 찾아요. 해님 먼저!', 'Find the pairs in time. Sun goes first!') : tt('시간 안에 같은 그림 두 장을 찾아요!', 'Find two cards that match before time runs out!')) : two ? tt('같은 그림 두 장을 찾아요. 해님 먼저!', 'Find two cards that match. Sun goes first!') : tt('같은 그림 두 장을 찾아요!', 'Find two cards that match!'));
+      speak(timed ? tt('시간 안에 같은 그림 두 장을 찾아요!', 'Find two cards that match before time runs out!') : tt('같은 그림 두 장을 찾아요!', 'Find two cards that match!'));
     }, PREVIEW_MS[pairs]);
   };
   G.restart = preview;
@@ -4021,7 +4167,6 @@ paintPortrait.addEventListener?.('change', syncPaintOrientation);
 let markN = 0;
 function startColor(key) {
   stopGame();
-  NP = 1; // a screen can't tell whose finger is whose, so coloring is solo
   G = { mode: 'color', key, over: false, tick: 0, st: loadArt(key), ops: [], live: new Map(), allowPortrait: S.paintPortrait,
     pl: [{ tool: 'brush', paint: '#ff4d4d', size: 2, stamp: 'star', mixBack: 'brush', mixPicks: [] }] };
   const page = PAGES[key], mural = !!page.sections;
@@ -4536,30 +4681,22 @@ function motor(P, lvl) {
 function startClaw(sp) {
   stopGame();
   if (!CLAW[sp]) sp = 'slow';
-  NP = twoPlayers() ? 2 : 1;
   const practice = S.cmode === 'practice';
   G = { mode: 'claw', key: sp, practice, over: false, tick: 0, beat: 0, players: [], cp: [], tws: [], raf: 0, last: 0 };
   G.off = () => G.cp.forEach(P => { if (P.mo) try { P.mo.g.gain.value = 0; P.mo.o.stop(); } catch (e) {} });
   const game = $('#game'); game.innerHTML = '';
   const hud = practice ? practiceHud : `<div class="pairs cslots">${`<span class="pr coin">${COIN}</span>`.repeat(C_TRIES)}</div>`;
-  const body = o => `<div class="bar">${o ? tagHtml(o) : HOME_BTN()}<div class="prog">${hud}</div><span class="spacer"></span></div>
+  const body = () => `<div class="bar">${HOME_BTN()}<div class="prog">${hud}</div><span class="spacer"></span></div>
     <div class="cwrap"><p class="chint" role="status">${tt('준비 중', 'Getting ready')}</p><div class="cin">${machineSvg(sp)}<div class="cpad">
       <button class="carr" data-d="-1" aria-label="${tt('왼쪽', 'Left')}">${ARROW(-1)}</button>
       <button class="cbtn" aria-label="${tt('뽑기', 'Grab')}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 8v24M13 22l11 11 11-11" stroke="#fff" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 41h20" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></button>
       <button class="carr" data-d="1" aria-label="${tt('오른쪽', 'Right')}">${ARROW(1)}</button></div></div></div>
-    <div class="result" hidden></div>`;
-  let roots;
-  if (NP === 1) {
-    const root = document.createElement('div'); root.className = 'p1 claw'; root.innerHTML = body(); game.appendChild(root); roots = [root];
-  } else {
-    const wrap = document.createElement('div'); wrap.className = 'p2'; game.appendChild(wrap);
-    const mid = document.createElement('div'); mid.className = 'mid'; mid.innerHTML = HOME_BTN();
-    roots = P2.map(o => { const h = document.createElement('div'); h.className = 'half claw'; h.innerHTML = body(o); return h; });
-    wrap.append(roots[0], mid, roots[1]);
-  }
+`;
+  const root = document.createElement('div'); root.className = 'p1 claw'; root.innerHTML = body(); game.appendChild(root);
+  const roots = [root];
   G.cp = roots.map((root, i) => {
     const svg = root.querySelector('.cmach'), q = s => svg.querySelector(s), x0 = C_MIN + 30 + Math.random() * 150;
-    const P = { i, root, svg, label: NP === 2 ? P2[i].label : '', x: x0, y: C_TOP, open: 1, phase: 'wait', tries: C_TRIES, caught: [], pile: [], held: null, prize: null,
+    const P = { i, root, svg, x: x0, y: C_TOP, open: 1, phase: 'wait', tries: C_TRIES, caught: [], pile: [], held: null, prize: null,
       vx: 0, px: x0, py: C_TOP, pvx: 0, sw: 0, sa: 0, wob: 0, hold: 0, tx: null, drag: null, left: 0, beepAt: 0, nLed: -1, moved: false, hinted: false,
       slots: [...root.querySelectorAll('.cslots .pr')], btn: root.querySelector('.cbtn'), hint: root.querySelector('.chint'), cnt: root.querySelector('.ccount'), claw: q('.cclaw'), cable: q('.ccable'), car: q('.ccar'), shadow: q('.cshadow'), armL: q('.carmL'), armR: q('.carmR'),
       pileL: q('.cpile'), heldL: q('.cheld'), doorL: q('.cdoor'), leds: [...svg.querySelectorAll('.cled circle')] };
@@ -4603,7 +4740,7 @@ function startClaw(sp) {
     return P;
   });
   showGame(); keepAwake();
-  speak(tt('인형뽑기! 화살표를 꾹 누르면 집게가 움직여요. 인형 위에 오면 빨간 버튼!', "Claw game! Hold an arrow to move the claw. When it's over a toy, press the red button!") + (NP === 2 ? tt(' 누가 더 많이 뽑을까?', ' Who will grab more?') : ''));
+  speak(tt('인형뽑기! 화살표를 꾹 누르면 집게가 움직여요. 인형 위에 오면 빨간 버튼!', "Claw game! Hold an arrow to move the claw. When it's over a toy, press the red button!"));
   G.tick = setInterval(clawTune, 180);
   G.raf = requestAnimationFrame(clawLoop);
   later(() => G.cp.forEach(startTry), 500);
@@ -4644,7 +4781,7 @@ function clawLoop(now) {
     ledDraw(P, Math.max(0, Math.ceil(P.left / M.time * 10)));
     const s = Math.ceil(P.left);
     if (s <= 3 && s > 0 && s !== P.beepAt) { P.beepAt = s; sfx.beep(); }
-    if (!P.moved && !P.hinted && NP === 1 && M.time - P.left > 4.5) { P.hinted = true; speak(tt('화살표를 꾹 눌러 봐요!', 'Press and hold an arrow!')); }
+    if (!P.moved && !P.hinted && M.time - P.left > 4.5) { P.hinted = true; speak(tt('화살표를 꾹 눌러 봐요!', 'Press and hold an arrow!')); }
     if (P.left <= 0) clawDrop(P);
   });
   const done = [];
@@ -4734,7 +4871,7 @@ async function toChute(P, t, alive) {
   const z = P.prize; later(() => { if (P.prize === z) takePrize(P); }, 3200);
   const first = !P.caught.length && !P.told;
   P.told = true;
-  speak(NP === 2 ? tt(`${P.label} 뽑았다!`, `${P.label} got one!`) : tt(`${STK[t.k][0]} 뽑았다!`, `Got the ${STK[t.k][0]}!`) + (first ? tt(' 아래 문을 눌러서 꺼내요!', ' Tap the door below to take it out!') : ''));
+  speak(tt(`${STK[t.k][0]} 뽑았다!`, `Got the ${STK[t.k][0]}!`) + (first ? tt(' 아래 문을 눌러서 꺼내요!', ' Tap the door below to take it out!') : ''));
 }
 function takePrize(P) {
   const z = P.prize; if (!z || !G) return;
@@ -4768,7 +4905,7 @@ async function clawDrop(P) {
     if (!P.prize) clawStatus(P, tt('인형 바로 위를 맞춰 봐요', 'Line up right over a toy'));
     sfx.empty(); await nap(200); if (!alive()) return;
     await tw(P, { y: C_TOP }, (P.y - C_TOP) * 6); if (!alive()) return;
-    if (NP === 1) speak(tt(['아까워요! 다시 해 봐요.', '음, 조금 옆이었어요!', '괜찮아요, 한 번 더!'], ['So close! Try again.', 'Hmm, just a little to the side!', "That's okay, one more time!"])[Math.random() * 3 | 0]);
+    speak(tt(['아까워요! 다시 해 봐요.', '음, 조금 옆이었어요!', '괜찮아요, 한 번 더!'], ['So close! Try again.', 'Hmm, just a little to the side!', "That's okay, one more time!"])[Math.random() * 3 | 0]);
     return afterTry(P, alive);
   }
   // caught! edge grabs and the weaker fast machine wobble more and may let go on the way
@@ -4776,7 +4913,7 @@ async function clawDrop(P) {
   if (!P.prize) clawStatus(P, tt('인형을 들어 올려요', 'Lifting the toy'));
   const qd = dx / C_TOL, keep = Math.random() < M.grip * (1 - .55 * qd * qd), stage = keep ? '' : ['lift', 'top', 'top', 'carry', 'carry'][Math.random() * 5 | 0];
   P.wob = 2 + qd * 7 + (keep ? 0 : 3);
-  const up = P.y - C_TOP, oops = () => { if (!P.prize) clawStatus(P, tt('앗, 인형이 미끄러졌어요', 'Oops, the toy slipped')); sfx.miss(); if (NP === 1) speak(tt('앗, 인형이 미끄러졌어요!', 'Oops, the toy slipped!')); };
+  const up = P.y - C_TOP, oops = () => { if (!P.prize) clawStatus(P, tt('앗, 인형이 미끄러졌어요', 'Oops, the toy slipped')); sfx.miss(); speak(tt('앗, 인형이 미끄러졌어요!', 'Oops, the toy slipped!')); };
   let won = false;
   if (stage === 'lift') {
     await tw(P, { y: P.y - up * .5 }, up * .5 * 8); if (!alive()) return;
@@ -4818,28 +4955,16 @@ async function afterTry(P, alive) {
   startTry(P);
 }
 function clawOut() {
-  if (G.cp.some(P => P.phase !== 'done')) { if (NP === 2) speak(tt('친구를 기다려요!', 'Waiting for your friend!')); return; }
+  if (G.cp.some(P => P.phase !== 'done')) return;
   G.over = true; releaseWake();
   G.cp.forEach(P => P.svg.classList.add('win'));
-  const all = G.cp.flatMap(P => P.caught), stk = all.filter(k => STK[k]), ico = G.icon || stickerSvg;
+  const all = G.cp.flatMap(P => P.caught), stk = all.filter(k => STK[k]);
   G.awardKey = shuffle([...stk]).find(k => !S.stickers[k]) || shuffle(Object.keys(STK)).find(k => !S.stickers[k]) || stk[0] || shuffle(Object.keys(STK))[0];
   const gift = award();
-  if (NP === 1) {
-    const n = all.length;
-    if (n) later(() => { sfx.win(); confetti(); }, 300);
-    speak((n ? tt(`${n}개나 뽑았어요! 정말 잘했어요!`, `You got ${n}! Great job!`) : tt('이번엔 못 뽑았지만 괜찮아요. 스티커 선물이에요!', "No prize this time, but that's okay. Here's a sticker gift!")) + giftTalk(gift));
-    later(() => showWin(n ? tt(`${n}개 뽑았어요!`, `Got ${n}!`) : tt('다음엔 꼭 뽑자!', 'Next time!'), '', n, C_TRIES, gift), 1100);
-    return;
-  }
-  const [a, b] = G.cp.map(P => P.caught.length), best = a === b ? null : G.cp[a > b ? 0 : 1];
-  later(() => { sfx.win(); confetti(); }, 300);
-  speak((best ? tt(`${best.label}이 더 많이 뽑았어요!`, `${best.label} got more!`) : tt('둘이 똑같이 뽑았어요!', 'You both got the same!')) + giftTalk(gift));
-  G.cp.forEach(P => {
-    const r = P.root.querySelector('.result'), n = P.caught.length;
-    r.innerHTML = (P === best ? `${BIGSTAR}<h2>${tt('더 많이 뽑았어요!', 'Got the most!')}</h2>` : `${FACE}<h2>${best ? tt('잘했어요!', 'Well done!') : tt('똑같아요!', "It's a tie!")}</h2>`)
-      + `<div class="cgot">${n ? P.caught.map(k => ico(k)).join('') : ''}</div>` + giftHtml(gift, true) + actions();
-    later(() => showResult(r), 1100);
-  });
+  const n = all.length;
+  if (n) later(() => { sfx.win(); confetti(); }, 300);
+  speak((n ? tt(`${n}개나 뽑았어요! 정말 잘했어요!`, `You got ${n}! Great job!`) : tt('이번엔 못 뽑았지만 괜찮아요. 스티커 선물이에요!', "No prize this time, but that's okay. Here's a sticker gift!")) + giftTalk(gift));
+  later(() => showWin(n ? tt(`${n}개 뽑았어요!`, `Got ${n}!`) : tt('다음엔 꼭 뽑자!', 'Next time!'), '', n, C_TRIES, gift), 1100);
 }
 
 /* ---------- 인형뽑기 3D: a little physics world inside a glass box. Prizes pile up, roll, get pushed, slip out of the claw, and only count when they drop through the hole ---------- */
@@ -5057,7 +5182,7 @@ function body3(P, kind, k, x, y, z) {
   else b.q.setFromEuler(new T3.Euler(0, b.yaw, b.tilt));
   P.bodies.push(b); return b;
 }
-// both players get the very same pile: the settle is deterministic, so a shared seed is enough
+// a seeded pile: the settle is deterministic, so the same seed always builds the same pile
 function fill3(P, mk, seed) {
   const r0 = Math.random; let s = seed | 0;
   Math.random = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -5155,7 +5280,6 @@ const ICON3 = s => { const [t, k] = s.split(':'); return t === 'snack' ? SNACK_I
 function startClaw3(mk) {
   stopGame();
   if (!MACH[mk]) mk = 'plush';
-  NP = twoPlayers() ? 2 : 1;
   const ta = S.cmode === 'time', practice = S.cmode === 'practice';
   if (!SPH3) { SPH3 = new T3.SphereGeometry(1, 22, 16); CAP3 = new T3.CapsuleGeometry(.065, .5, 6, 10); }
   G = { mode: 'claw', d3: true, key: mk, ta, practice, over: false, tick: 0, beat: 0, players: [], cp: [], tws: [], raf: 0, last: 0, icon: ICON3, endAt: 0, warned: false, beepAt: 0, seed: Math.random() * 2147483647 | 0 };
@@ -5163,24 +5287,17 @@ function startClaw3(mk) {
   const game = $('#game'); game.innerHTML = '';
   const hud = practice ? practiceHud : ta ? `<div class="ctime"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="8.5" fill="#fff" stroke="#ff6a3d" stroke-width="2.6"/><path d="M12 13.5V9M12 13.5l3 2" stroke="#243064" stroke-width="2.2" stroke-linecap="round"/><rect x="9.5" y="1.5" width="5" height="3" rx="1.2" fill="#ff6a3d"/></svg><div class="ctbar"><i></i></div><b class="ccount">0</b></div>`
     : `<div class="pairs cslots">${`<span class="pr coin">${COIN}</span>`.repeat(C_TRIES)}</div>`;
-  const body = o => `<div class="bar">${o ? tagHtml(o) : HOME_BTN()}<div class="prog">${hud}</div><span class="spacer"></span></div>
+  const body = () => `<div class="bar">${HOME_BTN()}<div class="prog">${hud}</div><span class="spacer"></span></div>
     <div class="cwrap"><div class="cin3">
       <div class="cstage"><p class="chint" role="status">${tt('준비 중', 'Getting ready')}</p><button type="button" class="cview" aria-pressed="false">${tt('위에서 보기', 'Top view')}</button><button type="button" class="cprize" hidden>${tt('선물 꺼내기', 'Take out prize')}</button></div>
       <div class="cpad3"><button class="carr" data-dx="0" data-dz="-1" aria-label="${tt('안쪽으로', 'Back')}">${ARR4(-90)}</button><button class="carr" data-dx="-1" data-dz="0" aria-label="${tt('왼쪽', 'Left')}">${ARR4(180)}</button><span class="cknob"></span><button class="carr" data-dx="1" data-dz="0" aria-label="${tt('오른쪽', 'Right')}">${ARR4(0)}</button><button class="carr" data-dx="0" data-dz="1" aria-label="${tt('앞으로', 'Forward')}">${ARR4(90)}</button></div>
       <button class="cbtn" aria-label="${tt('뽑기', 'Grab')}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 8v24M13 22l11 11 11-11" stroke="#fff" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 41h20" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></button>
-    </div></div><div class="result" hidden></div>`;
-  let roots;
-  if (NP === 1) {
-    const root = document.createElement('div'); root.className = 'p1 claw'; root.innerHTML = body(); game.appendChild(root); roots = [root];
-  } else {
-    const wrap = document.createElement('div'); wrap.className = 'p2'; game.appendChild(wrap);
-    const mid = document.createElement('div'); mid.className = 'mid'; mid.innerHTML = HOME_BTN();
-    roots = P2.map(o => { const h = document.createElement('div'); h.className = 'half claw'; h.innerHTML = body(o); return h; });
-    wrap.append(roots[0], mid, roots[1]);
-  }
+    </div></div>`;
+  const root = document.createElement('div'); root.className = 'p1 claw'; root.innerHTML = body(); game.appendChild(root);
+  const roots = [root];
   showGame();
   G.cp = roots.map((root, i) => {
-    const P = { i, root, label: NP === 2 ? P2[i].label : '', x: HOME3.x, z: HOME3.z, y: TOP3, cx: HOME3.x, cy: TOP3, cz: HOME3.z, open: 1, phase: 'wait', tries: C_TRIES, caught: [], held: null, prizes: [], bodies: [], grabbing: null,
+    const P = { i, root, x: HOME3.x, z: HOME3.z, y: TOP3, cx: HOME3.x, cy: TOP3, cz: HOME3.z, open: 1, phase: 'wait', tries: C_TRIES, caught: [], held: null, prizes: [], bodies: [], grabbing: null,
       vx: 0, vz: 0, px: HOME3.x, pz: HOME3.z, py: TOP3, pvx: 0, pvz: 0, ax: 0, aax: 0, az: 0, aaz: 0, wob: 0, hx: 0, hz: 0, tx: null, tz: null, drag: null, left: 0, beepAt: 0, nLed: -1, moved: false, hinted: false,
       zoom: 0, shake: 0, camX: 0, dist: 14, overhead: false, view: 0, tick: 0, edge: false, acc: 0,
       slots: [...root.querySelectorAll('.cslots .pr')], btn: root.querySelector('.cbtn'), stage: root.querySelector('.cstage'), hint: root.querySelector('.chint'),
@@ -5252,7 +5369,7 @@ function startClaw3(mk) {
   G.ro = new ResizeObserver(() => G && G.cp && G.cp.forEach(fit3)); G.cp.forEach(P => G.ro.observe(P.stage));
   keepAwake();
   const instruction = practice ? tt(' 연습! 천천히 집게를 옮겨 봐요.', ' Practice! Move the claw slowly.') : ta ? tt(' 타임 어택! 1분 동안 많이 뽑아요.', ' Time attack! Grab as many as you can in 1 minute.') : tt(' 화살표로 집게를 옮기고, 빨간 버튼!', ' Move the claw with the arrows, then press red!');
-  speak(MACH[mk].talk + instruction + (NP === 2 && !practice ? tt(' 누가 더 많이 뽑을까?', ' Who will grab more?') : ''));
+  speak(MACH[mk].talk + instruction);
   G.tick = setInterval(clawTune, 180);
   G.raf = requestAnimationFrame(loop3);
   later(() => { if (ta) { G.endAt = performance.now() + TA_S * 1000; sfx.jingle(); buzz([20, 60, 20]); } G.cp.forEach(try3); }, ta ? 1600 : 500);
@@ -5316,7 +5433,7 @@ function loop3(now) {
       if (s <= 3 && s > 0 && s !== P.beepAt) { P.beepAt = s; sfx.beep(); buzz(12); }
       if (P.left <= 0) drop3(P);
     }
-    if (!P.moved && !P.hinted && NP === 1 && P.left !== 0 && (G.ta ? G.endAt && TA_S - (G.endAt - now) / 1000 > 5 : TRY_S - P.left > 4.5)) { P.hinted = true; speak(tt('화살표를 꾹 눌러 봐요!', 'Press and hold an arrow!')); }
+    if (!P.moved && !P.hinted && P.left !== 0 && (G.ta ? G.endAt && TA_S - (G.endAt - now) / 1000 > 5 : TRY_S - P.left > 4.5)) { P.hinted = true; speak(tt('화살표를 꾹 눌러 봐요!', 'Press and hold an arrow!')); }
   });
   const done = [];
   G.tws = G.tws.filter(t => {
@@ -5408,7 +5525,7 @@ function prize3(P, b) {
   tw(o, { s: sc }, 320, backOut);
   P.caughtNow = true;
   const name = prizeName(b), first = !P.caught.length && !P.told; P.told = true;
-  speak(NP === 2 ? tt(`${P.label} 뽑았다!`, `${P.label} got one!`) : b.kind === 'giant' ? tt('우와! 왕 곰돌이를 뽑았어요!', 'Wow! You got the giant teddy bear!') : b.kind === 'capsule' ? tt('캡슐 뽑았다! 문을 눌러서 열어 봐요!', 'Got a capsule! Tap the door to open it!') : tt(`${name} 뽑았다!`, `Got the ${name}!`) + (first ? tt(' 아래 문을 눌러서 꺼내요!', ' Tap the door below to take it out!') : ''));
+  speak(b.kind === 'giant' ? tt('우와! 왕 곰돌이를 뽑았어요!', 'Wow! You got the giant teddy bear!') : b.kind === 'capsule' ? tt('캡슐 뽑았다! 문을 눌러서 열어 봐요!', 'Got a capsule! Tap the door to open it!') : tt(`${name} 뽑았다!`, `Got the ${name}!`) + (first ? tt(' 아래 문을 눌러서 꺼내요!', ' Tap the door below to take it out!') : ''));
   later(() => { if (P.prizes.includes(z)) take3(P, z); }, 3200);
 }
 function take3(P, which) {
@@ -5492,7 +5609,7 @@ async function drop3(P, tap) {
   await tw(P, { open: 1 }, 260); if (!alive()) return;
   await nap(900); if (!alive()) return; // give a falling prize time to drop through
   P.svg.classList.remove('go');
-  if (!P.caughtNow && NP === 1) speak(hit ? tt(['앗, 떨어졌어요!', '아이고, 미끄러졌어요!', '아까워요! 거의 다 왔는데!'], ['Oops, it fell!', 'Oh no, it slipped!', 'So close! Almost there!'])[Math.random() * 3 | 0] : tt(['아까워요! 다시 해 봐요.', '음, 조금 옆이었어요!', '괜찮아요, 한 번 더!'], ['So close! Try again.', 'Hmm, just a little to the side!', "That's okay, one more time!"])[Math.random() * 3 | 0]);
+  if (!P.caughtNow) speak(hit ? tt(['앗, 떨어졌어요!', '아이고, 미끄러졌어요!', '아까워요! 거의 다 왔는데!'], ['Oops, it fell!', 'Oh no, it slipped!', 'So close! Almost there!'])[Math.random() * 3 | 0] : tt(['아까워요! 다시 해 봐요.', '음, 조금 옆이었어요!', '괜찮아요, 한 번 더!'], ['So close! Try again.', 'Hmm, just a little to the side!', "That's okay, one more time!"])[Math.random() * 3 | 0]);
   if (!G.practice && (G.timeUp || !P.bodies.length || (!G.ta && !P.tries))) return end3(P);
   await nap(150); if (!alive()) return;
   try3(P);
@@ -5509,28 +5626,16 @@ async function end3(P) {
   clawOut3();
 }
 function clawOut3() {
-  if (G.cp.some(P => P.phase !== 'done')) { if (NP === 2) speak(tt('친구를 기다려요!', 'Waiting for your friend!')); return; }
+  if (G.cp.some(P => P.phase !== 'done')) return;
   G.over = true; releaseWake();
   G.cp.forEach(P => P.svg.classList.add('win'));
   G.awardKey = shuffle(Object.keys(STK)).find(k => !S.stickers[k]) || shuffle(Object.keys(STK))[0];
   const gift = award(), bk = 'claw:' + G.key + (G.ta ? ':t' : '');
-  if (NP === 1) {
-    const n = G.cp[0].caught.length, best = G.ta && n > (S.best[bk] || 0);
-    if (G.ta && n) { S.best[bk] = Math.max(n, S.best[bk] || 0); save(); }
-    if (n) later(() => { sfx.win(); confetti(); buzz([30, 60, 30, 60, 80]); }, 300);
-    speak((n ? tt(`${n}개나 뽑았어요! 정말 잘했어요!`, `You got ${n}! Great job!`) : tt('이번엔 못 뽑았지만 괜찮아요. 스티커 선물이에요!', "No prize this time, but that's okay. Here's a sticker gift!")) + (best ? tt(' 최고 기록이에요!', " That's your best!") : '') + giftTalk(gift));
-    later(() => showWin(n ? tt(`${n}개 뽑았어요!`, `Got ${n}!`) : tt('다음엔 꼭 뽑자!', 'Next time!'), best ? tt('최고 기록!', 'New best!') : G.ta && S.best[bk] ? tt(`최고 ${S.best[bk]}개`, `Best: ${S.best[bk]}`) : '', Math.min(n, 5), 5, gift), 1100);
-    return;
-  }
-  const [a, b] = G.cp.map(P => P.caught.length), best = a === b ? null : G.cp[a > b ? 0 : 1];
-  later(() => { sfx.win(); confetti(); buzz([30, 60, 30]); }, 300);
-  speak((best ? tt(`${best.label}이 더 많이 뽑았어요!`, `${best.label} got more!`) : tt('둘이 똑같이 뽑았어요!', 'You both got the same!')) + giftTalk(gift));
-  G.cp.forEach(P => {
-    const r = P.root.querySelector('.result'), n = P.caught.length;
-    r.innerHTML = (P === best ? `${BIGSTAR}<h2>${tt('더 많이 뽑았어요!', 'Got the most!')}</h2>` : `${FACE}<h2>${best ? tt('잘했어요!', 'Well done!') : tt('똑같아요!', "It's a tie!")}</h2>`)
-      + `<div class="cgot">${P.caught.slice(0, 12).map(ICON3).join('')}${n > 12 ? `<b>+${n - 12}</b>` : ''}</div>` + giftHtml(gift, true) + actions();
-    later(() => showResult(r), 1100);
-  });
+  const n = G.cp[0].caught.length, best = G.ta && n > (S.best[bk] || 0);
+  if (G.ta && n) { S.best[bk] = Math.max(n, S.best[bk] || 0); save(); }
+  if (n) later(() => { sfx.win(); confetti(); buzz([30, 60, 30, 60, 80]); }, 300);
+  speak((n ? tt(`${n}개나 뽑았어요! 정말 잘했어요!`, `You got ${n}! Great job!`) : tt('이번엔 못 뽑았지만 괜찮아요. 스티커 선물이에요!', "No prize this time, but that's okay. Here's a sticker gift!")) + (best ? tt(' 최고 기록이에요!', " That's your best!") : '') + giftTalk(gift));
+  later(() => showWin(n ? tt(`${n}개 뽑았어요!`, `Got ${n}!`) : tt('다음엔 꼭 뽑자!', 'Next time!'), best ? tt('최고 기록!', 'New best!') : G.ta && S.best[bk] ? tt(`최고 ${S.best[bk]}개`, `Best: ${S.best[bk]}`) : '', Math.min(n, 5), 5, gift), 1100);
 }
 // pick screen: coin play or time attack, then a machine
 function machPick(mk) {
