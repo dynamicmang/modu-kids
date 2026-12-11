@@ -98,6 +98,14 @@ button:focus-visible, a:focus-visible, textarea:focus-visible {
   box-shadow: 0 3px 0 #e8b957;
 }
 .action:active { transform: translateY(2px); box-shadow: 0 1px 0 #e8b957; }
+.action.move {
+  min-width: 96px;
+  font-size: 1.5rem;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#sea.on-land { touch-action: none; }
 .control-hint { font-size: .875rem; }
 .keyboard-hint { display: none; }
 @media (hover: hover) and (pointer: fine) {

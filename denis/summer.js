@@ -5,9 +5,14 @@
   const ctx = canvas.getContext('2d');
   const action = document.getElementById('action');
   const jump = document.getElementById('jump');
+  const left = document.getElementById('left');
+  const right = document.getElementById('right');
   const pause = document.getElementById('pause');
   const status = document.getElementById('game-status');
   const count = document.getElementById('shark-count');
+  const countLabel = document.getElementById('count-label');
+  const seaHints = document.querySelectorAll('.sea-hint');
+  const landHints = document.querySelectorAll('.land-hint');
 
   const width = 720;
   const playerX = 116;
@@ -17,14 +22,29 @@
   const warningDistance = 205;
   // Seconds when each shark reaches the runner, followed by time to reach the island.
   const sharkTimes = [2.9, 5.2, 7.5, 9.7, 11.9, 14];
-  const finishAt = sharkTimes.at(-1) + 2.6;
+  // The runner steps onto the island's shore and keeps running until the banana trees are overhead.
+  const shoreAt = sharkTimes.at(-1) + 2.6;
+  const stopAt = shoreAt + 3;
+  // Where the banana trees stand once the ground stops moving. Their leaves cover the whole ground.
+  const treeXs = [150, 360, 570];
+  const leafReach = 112;
+  // Seconds when each banana reaches the ground. Its monkey shakes the tree first, then it falls.
+  // The next tree is shaken only after the last banana has landed, so one banana comes at a time.
+  const bananaTimes = [1.8, 3.8, 5.8, 7.7, 9.6, 11.5].map(time => stopAt + time);
+  const shakeTime = 1;
+  const fallTime = .8;
+  const finishAt = bananaTimes.at(-1) + 1.4;
+  const walkSpeed = 230;
+  const minX = 40;
+  const maxX = 680;
   const T = (ko, en) => (window.ModuData?.lang?.() === 'en' ? en : ko);
   const messages = {
     ready: [T('출발!', 'Go!'), ''],
     playing: ['', ''],
     paused: [T('계속 건너기', 'Keep crossing'), T('잠깐 쉬는 중', 'Taking a break')],
     splash: [T('다시 해 보기', 'Try again'), T('첨벙!', 'Splash!')],
-    finished: [T('한 번 더', 'Play again'), T('도착!', 'You made it!')]
+    bonk: [T('다시 해 보기', 'Try again'), T('콩!', 'Bonk!')],
+    finished: [T('한 번 더', 'Play again'), T('다 피했다!', 'You dodged them all!')]
   };
 
   let mode = 'ready';
@@ -32,44 +52,104 @@
   let elevation = 0;
   let velocity = 0;
   let passed = 0;
+  let bananasPassed = 0;
+  let runnerX = playerX;
+  let walked = 0;
+  let hitBanana = null;
+  let shownLand = null;
+  let pointerTarget = null;
+  const holds = new Map();
+  const bananas = bananaTimes.map(time => ({ time, x: 0, tree: 0, aimed: false, down: false }));
   let frame = 0;
   let previousTime = null;
   let reducedMotion = window.ModuData.reducedMotion();
   let height, waterline, horizon, sky, sea;
+
+  const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+  const onLand = () => elapsed >= shoreAt;
+  // How far the ground has moved: it moves with the runner until the banana trees are overhead.
+  const travelled = () => Math.min(elapsed, stopAt);
+  const canopyY = () => waterline - 160;
 
   function showStatus(message) {
     if (status.textContent !== message) status.textContent = message;
   }
 
   function showCount() {
-    count.textContent = `${passed} / ${sharkTimes.length}`;
+    count.textContent = onLand()
+      ? `${bananasPassed} / ${bananas.length}`
+      : `${passed} / ${sharkTimes.length}`;
+  }
+
+  // Sea: jump over the sharks. Land: move left and right away from the bananas.
+  function syncPhase(moveFocus) {
+    const land = onLand();
+    const playing = mode === 'playing';
+    const jumpHadFocus = document.activeElement === jump;
+    shownLand = land;
+    jump.hidden = !playing || land;
+    left.hidden = right.hidden = !playing || !land;
+    // After the last banana, ‘Play again’ starts at sea, so the sea hints come back.
+    const landHint = land && mode !== 'finished';
+    for (const hint of seaHints) hint.hidden = landHint;
+    for (const hint of landHints) hint.hidden = !landHint;
+    canvas.classList.toggle('on-land', playing && land);
+    countLabel.textContent = land ? T('피한 바나나', 'Bananas dodged') : T('피한 상어', 'Sharks dodged');
+    showCount();
+    if (playing && land) showStatus(T('바나나를 피해!', 'Dodge the bananas!'));
+    if (moveFocus || (jumpHadFocus && land)) {
+      (playing ? (land ? right : jump) : action).focus({ preventScroll: true });
+    }
   }
 
   function setMode(next, moveFocus = true) {
     cancelAnimationFrame(frame);
     previousTime = null;
     mode = next;
+    holds.clear();
+    pointerTarget = null;
     const playing = mode === 'playing';
     action.hidden = playing;
-    jump.hidden = !playing;
     pause.hidden = !playing;
     action.textContent = messages[mode][0];
     showStatus(messages[mode][1]);
-    if (moveFocus) (playing ? jump : action).focus({ preventScroll: true });
+    syncPhase(moveFocus);
     draw();
     if (playing) frame = requestAnimationFrame(tick);
   }
 
   function start() {
     if (mode !== 'paused') {
-      elapsed = elevation = velocity = passed = 0;
-      showCount();
+      // A banana sends the runner back under the trees, not across the sea again.
+      const underTrees = mode === 'bonk';
+      elapsed = underTrees ? stopAt : 0;
+      passed = underTrees ? sharkTimes.length : 0;
+      elevation = velocity = bananasPassed = walked = 0;
+      runnerX = playerX;
+      hitBanana = null;
+      for (const banana of bananas) banana.aimed = banana.down = false;
     }
     setMode('playing');
   }
 
   function leap() {
-    if (mode === 'playing' && elevation === 0 && velocity === 0) velocity = jumpSpeed;
+    if (mode === 'playing' && !onLand() && elevation === 0 && velocity === 0) velocity = jumpSpeed;
+  }
+
+  function step(direction) {
+    if (mode !== 'playing' || !onLand()) return;
+    runnerX = clamp(runnerX + direction * 40, minX, maxX);
+    draw();
+  }
+
+  function moveDirection() {
+    if (pointerTarget !== null) {
+      const gap = pointerTarget - runnerX;
+      return Math.abs(gap) < 4 ? 0 : Math.sign(gap);
+    }
+    let direction = 0;
+    for (const held of holds.values()) direction += held;
+    return Math.sign(direction);
   }
 
   function sharkOffset(time) {
@@ -78,6 +158,20 @@
 
   function sharkHeight(offset) {
     return 67 * Math.max(0, Math.min(1, (155 - offset) / 78, (offset + 88) / 54));
+  }
+
+  function nearestTree(x) {
+    return treeXs.reduce((best, treeX, index) => (Math.abs(treeX - x) < Math.abs(treeXs[best] - x) ? index : best), 0);
+  }
+
+  function bananaFall(banana) {
+    return clamp((elapsed - (banana.time - fallTime)) / fallTime, 0, 1);
+  }
+
+  function bananaY(banana) {
+    const top = canopyY() + 26;
+    const ground = waterline - 6;
+    return top + (ground - top) * bananaFall(banana) ** 2;
   }
 
   function tick(now) {
@@ -90,6 +184,14 @@
       if (elevation <= 0 && velocity < 0) elevation = velocity = 0;
     }
 
+    const direction = onLand() ? moveDirection() : 0;
+    if (direction) {
+      let next = runnerX + direction * walkSpeed * dt;
+      if (pointerTarget !== null) next = direction > 0 ? Math.min(next, pointerTarget) : Math.max(next, pointerTarget);
+      runnerX = clamp(next, minX, maxX);
+    }
+    if (elevation === 0 && (elapsed < stopAt || direction)) walked += dt;
+
     const offset = sharkOffset(sharkTimes[passed] ?? Infinity);
     if (Math.abs(offset) < 29 && elevation < sharkHeight(offset) - 16) {
       setMode('splash');
@@ -99,6 +201,30 @@
       passed++;
       showCount();
     }
+
+    for (const banana of bananas) {
+      if (!banana.aimed && elapsed >= banana.time - fallTime - shakeTime) {
+        banana.aimed = true;
+        banana.x = clamp(runnerX, treeXs[0] - leafReach + 10, treeXs.at(-1) + leafReach - 10);
+        banana.tree = nearestTree(banana.x);
+      }
+      if (!banana.aimed || banana.down || elapsed < banana.time - fallTime) continue;
+      if (elapsed >= banana.time) {
+        banana.down = true;
+        bananasPassed++;
+        showCount();
+        continue;
+      }
+      const y = bananaY(banana);
+      const head = waterline - elevation - 74;
+      if (Math.abs(banana.x - runnerX) < 26 && y + 8 > head && y - 8 < waterline - elevation) {
+        hitBanana = banana;
+        setMode('bonk');
+        return;
+      }
+    }
+
+    if (onLand() !== shownLand) syncPhase(false);
     if (elapsed >= finishAt) {
       setMode('finished');
       return;
@@ -127,6 +253,9 @@
   const hair = new Path2D('M-18 -51 Q-22 -73 -1 -74 Q21 -76 22 -55 Q10 -57 5 -65 Q-4 -52 -18 -51Z');
   const shirt = new Path2D('M-8 -38 Q3 -42 13 -35 L11 -19 L-9 -19Z');
   const palm = new Path2D('M0 -38 Q-22 -61 -42 -41 Q-25 -46 -9 -31 Q-33 -44 -38 -21 Q-21 -31 -4 -25 Q-9 -49 10 -61 Q8 -50 5 -33 Q25 -53 39 -30 Q25 -38 10 -25 Q35 -33 37 -10 Q25 -23 4 -21Z');
+  const bananaLeaf = new Path2D('M0 0 Q56 -20 112 4 Q56 14 0 0Z');
+  const leafAngles = [-172, -140, -108, -74, -40, -8, 172].map(degrees => degrees * Math.PI / 180);
+  const banana = new Path2D('M-15 -3 Q0 13 15 -4 L13 -8 Q0 3 -13 -7Z');
 
   function drawShark(x, rise) {
     ctx.save();
@@ -169,13 +298,130 @@
     ctx.restore();
   }
 
+  // The island's shore: sand meets the sea at shoreX, grass begins a little further on.
+  function drawLand(shoreX) {
+    if (shoreX - 52 > width) return;
+    ctx.beginPath();
+    ctx.moveTo(shoreX - 52, height);
+    ctx.quadraticCurveTo(shoreX - 30, horizon + 6, shoreX + 18, horizon);
+    ctx.lineTo(width, horizon);
+    ctx.lineTo(width, height);
+    ctx.closePath();
+    ctx.fillStyle = '#ffe2a1';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(shoreX - 52, height);
+    ctx.quadraticCurveTo(shoreX - 30, horizon + 6, shoreX + 18, horizon);
+    ctx.strokeStyle = '#f7fff8';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(shoreX + 40, height);
+    ctx.quadraticCurveTo(shoreX + 58, horizon + 6, shoreX + 100, horizon);
+    ctx.lineTo(width, horizon);
+    ctx.lineTo(width, height);
+    ctx.closePath();
+    ctx.fillStyle = '#a9d985';
+    ctx.fill();
+    ctx.fillStyle = '#c4ea9f';
+    ctx.fillRect(Math.max(0, shoreX + 100), horizon, width, 5);
+    ctx.strokeStyle = '#86c46a';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    for (let x = shoreX + 170, row = 0; x < width + 20; x += 140, row++) {
+      if (x < -20) continue;
+      const y = row % 2 ? horizon + 22 : waterline + 26;
+      ctx.beginPath();
+      ctx.moveTo(x - 7, y - 8);
+      ctx.lineTo(x - 3, y);
+      ctx.lineTo(x, y - 10);
+      ctx.lineTo(x + 3, y);
+      ctx.lineTo(x + 7, y - 8);
+      ctx.stroke();
+    }
+  }
+
+  function drawBanana(x, y, turn) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(turn);
+    fill(banana, '#ffd84a');
+    ctx.strokeStyle = '#c99a1c';
+    ctx.lineWidth = 1.5;
+    ctx.stroke(banana);
+    ellipse(14, -6, 1.8, 1.8, '#6d4c2a');
+    ctx.restore();
+  }
+
+  function drawMonkey(x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#7a4c2e';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-7, 14);
+    ctx.quadraticCurveTo(-24, 20, -18, 34);
+    ctx.quadraticCurveTo(-14, 40, -10, 34);
+    ctx.stroke();
+    ellipse(0, 9, 11, 13, '#8a5a3a');
+    ctx.strokeStyle = '#8a5a3a';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(6, 3);
+    ctx.lineTo(21, -2);
+    ctx.stroke();
+    ellipse(-11, -11, 5, 5, '#8a5a3a');
+    ellipse(11, -11, 5, 5, '#8a5a3a');
+    ellipse(-11, -11, 2.5, 2.5, '#f0c99c');
+    ellipse(11, -11, 2.5, 2.5, '#f0c99c');
+    ellipse(0, -9, 11, 10, '#8a5a3a');
+    ellipse(1, -6, 7.5, 6, '#f3d2a8');
+    ellipse(-2, -10, 1.4, 1.8, '#252631');
+    ellipse(4, -10, 1.4, 1.8, '#252631');
+    ctx.strokeStyle = '#7a4c2e';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-1, -4);
+    ctx.quadraticCurveTo(1, -2, 4, -4);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawTree(x, shake) {
+    const top = canopyY();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#a0703f';
+    ctx.lineWidth = 15;
+    ctx.beginPath();
+    ctx.moveTo(x, waterline + 4);
+    ctx.quadraticCurveTo(x - 8, (waterline + top) / 2, x + shake * .5, top);
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(x + shake, top);
+    leafAngles.forEach((angle, index) => {
+      ctx.save();
+      ctx.rotate(angle);
+      if (Math.cos(angle) < 0) ctx.scale(1, -1);
+      fill(bananaLeaf, index % 2 ? '#3f9a5c' : '#58b46c');
+      ctx.restore();
+    });
+    ellipse(9, 16, 4, 8, '#ffd84a');
+    ellipse(16, 18, 4, 8, '#f5c93a');
+    ellipse(3, 20, 4, 7, '#f5c93a');
+    ctx.restore();
+    drawMonkey(x - 24 + shake, top + 14);
+  }
+
   function drawRunner() {
     const landing = mode === 'finished';
     const splash = mode === 'splash';
-    const stride = !reducedMotion && mode === 'playing' && elevation === 0 ? Math.sin(elapsed * 24) * 7 : 0;
-    if (!landing) ellipse(playerX, waterline + 5, 20, 4, '#b8f1ef');
+    const land = onLand();
+    const stride = !reducedMotion && mode === 'playing' && elevation === 0 &&
+      (elapsed < stopAt || moveDirection()) ? Math.sin(walked * 24) * 7 : 0;
+    if (!landing) ellipse(runnerX, waterline + 5, 20, 4, land ? 'rgba(46, 84, 40, .22)' : '#b8f1ef');
     ctx.save();
-    ctx.translate(playerX, waterline - elevation + (splash ? 9 : 0));
+    ctx.translate(runnerX, waterline - elevation + (splash ? 9 : 0));
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.lineWidth = 7;
@@ -204,7 +450,27 @@
     ellipse(17, -51, 1.7, 2.3, '#252631');
     ellipse(13, -45, 3, 1.7, '#fff3db');
     ctx.restore();
-    if (splash) drawDroplets(playerX);
+    if (splash) drawDroplets(runnerX);
+    if (mode === 'bonk' && hitBanana) drawBanana(runnerX + 3, waterline - 80, -.3);
+  }
+
+  function drawBananas(front) {
+    for (const item of bananas) {
+      if (!item.aimed || item === hitBanana && mode === 'bonk') continue;
+      if (item.down) {
+        if (!front) drawBanana(item.x, waterline - 4, 0);
+        continue;
+      }
+      const falling = elapsed >= item.time - fallTime;
+      if (!front) {
+        const growth = clamp((elapsed - (item.time - fallTime - shakeTime)) / (shakeTime + fallTime), 0, 1);
+        ellipse(item.x, waterline + 3, 6 + 12 * growth, 2.5 + 1.5 * growth, 'rgba(46, 84, 40, .28)');
+      } else if (falling) {
+        drawBanana(item.x, bananaY(item), (reducedMotion ? 1.2 : 1.2 + bananaFall(item) * 2.4));
+      } else {
+        drawBanana(item.x, canopyY() + 26, 1.3 + (reducedMotion ? 0 : Math.sin(elapsed * 30) * .25));
+      }
+    }
   }
 
   function draw() {
@@ -232,8 +498,15 @@
     if (mode === 'ready') {
       drawIsland(622);
       drawShark(422, 45);
-    } else if (elapsed >= finishAt - 2) {
-      drawIsland(playerX + 18 + (finishAt - elapsed) * speed);
+    } else {
+      drawLand(playerX + (shoreAt - travelled()) * speed);
+      const shaking = bananas.find(item => item.aimed && !item.down && elapsed < item.time - fallTime);
+      treeXs.forEach((treeX, index) => {
+        const x = treeX + (stopAt - travelled()) * speed;
+        if (x - leafReach > width) return;
+        const shake = !reducedMotion && mode === 'playing' && shaking?.tree === index ? Math.sin(elapsed * 42) * 3 : 0;
+        drawTree(x, shake);
+      });
     }
     for (const time of sharkTimes) {
       const offset = sharkOffset(time);
@@ -243,7 +516,9 @@
       if (rise > 0) drawShark(x, rise);
       if (offset > 36) drawDroplets(x);
     }
+    if (mode !== 'ready') drawBananas(false);
     drawRunner();
+    if (mode !== 'ready') drawBananas(true);
   }
 
   function fitSea() {
@@ -288,29 +563,79 @@
     showStatus(T('이 브라우저에서는 바다 화면을 열 수 없어.', "This browser can't open the sea screen."));
     return;
   }
-  showCount();
+  syncPhase(false);
   fitSea();
+
+  const gameX = event => {
+    const bounds = canvas.getBoundingClientRect();
+    return (event.clientX - bounds.left) / bounds.width * width;
+  };
+
+  // Keep receiving the finger's release even when it slides off; a pointer that already ended cannot be captured.
+  const capture = (element, event) => {
+    try { element.setPointerCapture(event.pointerId); } catch { /* The press still counts. */ }
+  };
 
   window.addEventListener('resize', fitSea);
   action.addEventListener('click', start);
   jump.addEventListener('click', leap);
-  canvas.addEventListener('pointerdown', event => { if (event.button === 0) leap(); });
+  // Hold an arrow button to keep moving. A keyboard press on the button moves one step.
+  for (const [button, direction] of [[left, -1], [right, 1]]) {
+    const key = `button${direction}`;
+    button.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || mode !== 'playing') return;
+      capture(button, event);
+      holds.set(key, direction);
+    });
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      button.addEventListener(type, () => holds.delete(key));
+    }
+    button.addEventListener('click', event => { if (event.detail === 0) step(direction); });
+    button.addEventListener('contextmenu', event => event.preventDefault());
+  }
+  // On the sea a tap jumps. On land, holding a finger on the ground walks there.
+  canvas.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
+    if (!onLand()) {
+      leap();
+      return;
+    }
+    if (mode !== 'playing') return;
+    capture(canvas, event);
+    pointerTarget = gameX(event);
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (pointerTarget !== null) pointerTarget = gameX(event);
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    canvas.addEventListener(type, () => { pointerTarget = null; });
+  }
   pause.addEventListener('click', () => setMode('paused'));
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && mode === 'playing') setMode('paused', document.activeElement === jump || document.activeElement === pause);
+    if (document.hidden && mode === 'playing') {
+      setMode('paused', [jump, left, right, pause].includes(document.activeElement));
+    }
   });
+  window.addEventListener('blur', () => holds.clear());
   window.addEventListener('modu:settings', () => {
     reducedMotion = window.ModuData.reducedMotion();
     draw();
   });
+  const arrows = { ArrowLeft: -1, ArrowRight: 1 };
   window.addEventListener('keydown', event => {
     if (mode !== 'playing' || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === 'Escape') {
       setMode('paused');
+    } else if (onLand()) {
+      if (arrows[event.key] && !event.target.closest('input, textarea, [contenteditable]')) {
+        event.preventDefault();
+        holds.set(event.key, arrows[event.key]);
+      }
     } else if ((event.code === 'Space' || event.key === 'ArrowUp') &&
         (event.target === jump || !event.target.closest('button, a, input, textarea, [contenteditable]'))) {
       event.preventDefault();
       if (!event.repeat) leap();
     }
   });
+  window.addEventListener('keyup', event => { holds.delete(event.key); });
 })();

@@ -19,24 +19,28 @@
       <a class="modu-home" href="./index.html"><span class="modu-icon" aria-hidden="true">←</span> <span data-en="Denis menu">Denis 메뉴</span></a>
       <div class="summer-title">
         <h1 data-en="Summer">여름</h1>
-        <p id="instructions" data-en="Dodge the sharks and reach the island!">상어를 피해 섬까지!</p>
+        <p id="instructions" data-en="Dodge the sharks to the island, then dodge the bananas!">상어를 피해 섬까지, 섬에서는 바나나를 피해!</p>
       </div>
     </header>
 
     <section class="play" aria-label="바다 건너기" data-en-aria-label="Cross the sea" aria-describedby="instructions">
       <div class="hud">
         <p class="game-status" id="game-status" role="status"></p>
-        <p class="shark-count"><span data-en="Sharks dodged">피한 상어</span> <b id="shark-count">0 / 6</b></p>
+        <p class="shark-count"><span id="count-label" data-en="Sharks dodged">피한 상어</span> <b id="shark-count">0 / 6</b></p>
       </div>
       <canvas id="sea" width="720" height="360" aria-hidden="true"></canvas>
       <div class="controls">
         <div class="buttons">
           <button class="action" id="action" type="button" data-en="Go!">출발!</button>
           <button class="action" id="jump" type="button" hidden data-en="↑ Jump!">↑ 점프!</button>
+          <button class="action move" id="left" type="button" hidden aria-label="왼쪽으로" data-en-aria-label="Move left">←</button>
+          <button class="action move" id="right" type="button" hidden aria-label="오른쪽으로" data-en-aria-label="Move right">→</button>
           <button class="modu-quiet" id="pause" type="button" hidden><span class="modu-icon" aria-hidden="true">Ⅱ</span> <span data-en="Pause">잠깐 쉬기</span></button>
         </div>
-        <p class="control-hint" data-en="Tap the sea to jump!">바다를 톡 누르면 점프!</p>
-        <p class="control-hint keyboard-hint" data-en="Space bar or ↑ key to jump">스페이스바 · ↑ 키로 점프</p>
+        <p class="control-hint sea-hint" data-en="Tap the sea to jump!">바다를 톡 누르면 점프!</p>
+        <p class="control-hint keyboard-hint sea-hint" data-en="Space bar or ↑ key to jump">스페이스바 · ↑ 키로 점프</p>
+        <p class="control-hint land-hint" hidden data-en="Hold where you want to go to move!">가고 싶은 쪽을 꾹 누르면 이동!</p>
+        <p class="control-hint keyboard-hint land-hint" hidden data-en="← → keys to move">← → 키로 이동</p>
       </div>
       <noscript><p data-en="Turn on JavaScript in the browser to play.">놀이를 시작하려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
     </section>
