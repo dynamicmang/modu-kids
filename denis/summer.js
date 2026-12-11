@@ -22,21 +22,32 @@
   const warningDistance = 205;
   // Seconds when each shark reaches the runner, followed by time to reach the island.
   const sharkTimes = [2.9, 5.2, 7.5, 9.7, 11.9, 14];
-  // The runner steps onto the island's shore and keeps running until the banana trees are overhead.
+  // The runner steps onto the island's shore and keeps running until the banana tree is overhead.
   const shoreAt = sharkTimes.at(-1) + 2.6;
   const stopAt = shoreAt + 3;
-  // Where the banana trees stand once the ground stops moving. Their leaves cover the whole ground.
-  const treeXs = [150, 360, 570];
-  const leafReach = 112;
-  // Seconds when each banana reaches the ground. Its monkey shakes the tree first, then it falls.
-  // The next tree is shaken only after the last banana has landed, so one banana comes at a time.
-  const bananaTimes = [1.8, 3.8, 5.8, 7.7, 9.6, 11.5].map(time => stopAt + time);
-  const shakeTime = 1;
-  const fallTime = .8;
-  const finishAt = bananaTimes.at(-1) + 1.4;
+  // One banana tree stands in the middle once the ground stops moving. It has three floors of
+  // branches, shorter towards the top; the runner stays under the lowest, widest one.
+  const treeX = 360;
+  const floorReach = [250, 190, 130];
+  // Monkeys sit on the branches, none above another: [floor, across from the trunk].
+  const monkeys = [
+    [0, -170], [0, -90], [0, 70], [0, 150],
+    [1, -130], [1, -50], [1, 110],
+    [2, -90], [2, -10], [2, 70]
+  ];
+  // Bananas fall in rounds: one, two or three at once. The first round is a single banana; the order
+  // of the rest, which floor each falls from, the time between rounds and where they fall change
+  // every time. A round starts only after the last one has landed, and counts once all of it has.
+  const roundSizes = [1, 1, 2, 1, 2, 3, 2, 1, 3, 2];
+  // Bananas that fall together land at least this far apart, so there is always room between them.
+  const bananaGap = 120;
+  const shakeTime = .8;
+  const longestFall = .85;
+
   const walkSpeed = 230;
-  const minX = 40;
-  const maxX = 680;
+  // On land the runner moves only under the monkeys, so every banana falls near one of them.
+  const minX = treeX - 190;
+  const maxX = treeX + 190;
   const T = (ko, en) => (window.ModuData?.lang?.() === 'en' ? en : ko);
   const messages = {
     ready: [T('출발!', 'Go!'), ''],
@@ -52,14 +63,15 @@
   let elevation = 0;
   let velocity = 0;
   let passed = 0;
-  let bananasPassed = 0;
+  let roundsPassed = 0;
   let runnerX = playerX;
   let walked = 0;
   let hitBanana = null;
   let shownLand = null;
   let pointerTarget = null;
   const holds = new Map();
-  const bananas = bananaTimes.map(time => ({ time, x: 0, tree: 0, aimed: false, down: false }));
+  let bananas = [];
+  let finishAt = Infinity;
   let frame = 0;
   let previousTime = null;
   let reducedMotion = window.ModuData.reducedMotion();
@@ -67,9 +79,15 @@
 
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
   const onLand = () => elapsed >= shoreAt;
-  // How far the ground has moved: it moves with the runner until the banana trees are overhead.
+  // How far the ground has moved: it moves with the runner until the banana tree is overhead.
   const travelled = () => Math.min(elapsed, stopAt);
-  const canopyY = () => waterline - 160;
+  // Height of a floor's branch, which droops a little towards its end. The top floor stays on screen.
+  function branchY(floor, dx = 0) {
+    const low = waterline - 128;
+    const top = Math.max(48, waterline - 230);
+    return low + (top - low) * floor / 2 + 10 * (dx / floorReach[floor]) ** 2;
+  }
+  const hangY = banana => branchY(banana.floor, banana.x - treeX) + 22;
 
   function showStatus(message) {
     if (status.textContent !== message) status.textContent = message;
@@ -77,7 +95,7 @@
 
   function showCount() {
     count.textContent = onLand()
-      ? `${bananasPassed} / ${bananas.length}`
+      ? `${roundsPassed} / ${roundSizes.length}`
       : `${passed} / ${sharkTimes.length}`;
   }
 
@@ -124,10 +142,10 @@
       const underTrees = mode === 'bonk';
       elapsed = underTrees ? stopAt : 0;
       passed = underTrees ? sharkTimes.length : 0;
-      elevation = velocity = bananasPassed = walked = 0;
-      runnerX = playerX;
+      elevation = velocity = roundsPassed = walked = 0;
+      runnerX = underTrees ? minX : playerX;
       hitBanana = null;
-      for (const banana of bananas) banana.aimed = banana.down = false;
+      bananas = makeBananas();
     }
     setMode('playing');
   }
@@ -138,7 +156,7 @@
 
   function step(direction) {
     if (mode !== 'playing' || !onLand()) return;
-    runnerX = clamp(runnerX + direction * 40, minX, maxX);
+    runnerX = clamp(runnerX + direction * 40, Math.min(minX, runnerX), maxX);
     draw();
   }
 
@@ -160,16 +178,61 @@
     return 67 * Math.max(0, Math.min(1, (155 - offset) / 78, (offset + 88) / 54));
   }
 
-  function nearestTree(x) {
-    return treeXs.reduce((best, treeX, index) => (Math.abs(treeX - x) < Math.abs(treeXs[best] - x) ? index : best), 0);
+  function shuffle(items) {
+    for (let index = items.length - 1; index > 0; index--) {
+      const other = Math.floor(Math.random() * (index + 1));
+      [items[index], items[other]] = [items[other], items[index]];
+    }
+    return items;
+  }
+
+  function makeBananas() {
+    const sizes = [roundSizes[0], ...shuffle(roundSizes.slice(1))];
+    let drop = stopAt + 1.4;
+    let last = drop;
+    const made = sizes.flatMap((size, round) => {
+      if (round) drop = last + longestFall + shakeTime + .1 + Math.random() * .4;
+      // Bananas of one round let go a little apart; the one aimed at the runner goes first.
+      return Array.from({ length: size }, (_, index) => {
+        const at = drop + (index ? Math.random() * .3 : 0);
+        last = Math.max(last, at);
+        return { drop: at, fall: longestFall, round, lead: index === 0, x: 0, floor: 0, monkey: 0, aimed: false, down: false };
+      });
+    });
+    finishAt = last + longestFall + 1.2;
+    return made;
+  }
+
+  // One banana of every round falls where the runner stands; the others fall at random places.
+  // Each comes from a floor whose branch reaches over that place, and from its nearest monkey.
+  function aimRound(round) {
+    const taken = [];
+    for (const banana of bananas.filter(item => item.round === round)) {
+      let x = clamp(runnerX, minX, maxX);
+      for (let tries = 0; !banana.lead && tries < 200; tries++) {
+        x = minX + Math.random() * (maxX - minX);
+        if (taken.every(other => Math.abs(other - x) >= bananaGap)) break;
+      }
+      taken.push(x);
+      const dx = x - treeX;
+      const floors = [...floorReach.keys()].filter(floor => floorReach[floor] >= Math.abs(dx));
+      banana.x = x;
+      banana.floor = floors[Math.floor(Math.random() * floors.length)];
+      banana.monkey = monkeys.reduce((best, [floor, monkeyX], index) => (
+        floor === banana.floor && (best < 0 || Math.abs(monkeyX - dx) < Math.abs(monkeys[best][1] - dx)) ? index : best
+      ), -1);
+      // A banana from higher up takes longer to fall.
+      banana.fall = clamp(.3 * Math.sqrt((waterline - 6 - hangY(banana)) / 40), .45, longestFall);
+      banana.aimed = true;
+    }
   }
 
   function bananaFall(banana) {
-    return clamp((elapsed - (banana.time - fallTime)) / fallTime, 0, 1);
+    return clamp((elapsed - banana.drop) / banana.fall, 0, 1);
   }
 
   function bananaY(banana) {
-    const top = canopyY() + 26;
+    const top = hangY(banana);
     const ground = waterline - 6;
     return top + (ground - top) * bananaFall(banana) ** 2;
   }
@@ -188,8 +251,10 @@
     if (direction) {
       let next = runnerX + direction * walkSpeed * dt;
       if (pointerTarget !== null) next = direction > 0 ? Math.min(next, pointerTarget) : Math.max(next, pointerTarget);
-      runnerX = clamp(next, minX, maxX);
+      runnerX = clamp(next, Math.min(minX, runnerX), maxX);
     }
+    // Coming ashore, the runner runs on until it stands under the monkeys.
+    if (onLand() && runnerX < minX) runnerX = Math.min(minX, runnerX + walkSpeed * .25 * dt);
     if (elevation === 0 && (elapsed < stopAt || direction)) walked += dt;
 
     const offset = sharkOffset(sharkTimes[passed] ?? Infinity);
@@ -203,16 +268,14 @@
     }
 
     for (const banana of bananas) {
-      if (!banana.aimed && elapsed >= banana.time - fallTime - shakeTime) {
-        banana.aimed = true;
-        banana.x = clamp(runnerX, treeXs[0] - leafReach + 10, treeXs.at(-1) + leafReach - 10);
-        banana.tree = nearestTree(banana.x);
-      }
-      if (!banana.aimed || banana.down || elapsed < banana.time - fallTime) continue;
-      if (elapsed >= banana.time) {
+      if (!banana.aimed && elapsed >= banana.drop - shakeTime) aimRound(banana.round);
+      if (!banana.aimed || banana.down || elapsed < banana.drop) continue;
+      if (elapsed >= banana.drop + banana.fall) {
         banana.down = true;
-        bananasPassed++;
-        showCount();
+        if (bananas.every(item => item.round !== banana.round || item.down)) {
+          roundsPassed++;
+          showCount();
+        }
         continue;
       }
       const y = bananaY(banana);
@@ -388,17 +451,10 @@
     ctx.restore();
   }
 
-  function drawTree(x, shake) {
-    const top = canopyY();
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = '#a0703f';
-    ctx.lineWidth = 15;
-    ctx.beginPath();
-    ctx.moveTo(x, waterline + 4);
-    ctx.quadraticCurveTo(x - 8, (waterline + top) / 2, x + shake * .5, top);
-    ctx.stroke();
+  function drawTuft(x, y, size) {
     ctx.save();
-    ctx.translate(x + shake, top);
+    ctx.translate(x, y);
+    ctx.scale(size, size);
     leafAngles.forEach((angle, index) => {
       ctx.save();
       ctx.rotate(angle);
@@ -406,11 +462,43 @@
       fill(bananaLeaf, index % 2 ? '#3f9a5c' : '#58b46c');
       ctx.restore();
     });
-    ellipse(9, 16, 4, 8, '#ffd84a');
-    ellipse(16, 18, 4, 8, '#f5c93a');
-    ellipse(3, 20, 4, 7, '#f5c93a');
     ctx.restore();
-    drawMonkey(x - 24 + shake, top + 14);
+  }
+
+  // shakes: how far each monkey moves right now; the whole tree sways while any of them shakes it.
+  function drawTree(x, shakes) {
+    const sway = shakes.find(Boolean) ?? 0;
+    const top = branchY(2);
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#a0703f';
+    ctx.lineWidth = 22;
+    ctx.beginPath();
+    ctx.moveTo(x, waterline + 4);
+    ctx.quadraticCurveTo(x - 10, (waterline + top) / 2, x + sway * .5, top - 6);
+    ctx.stroke();
+    floorReach.forEach((reach, floor) => {
+      ctx.lineWidth = 11 - floor * 2;
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(x + sway * .5, branchY(floor));
+        ctx.quadraticCurveTo(x + side * reach * .5 + sway, branchY(floor) - 8, x + side * reach + sway, branchY(floor, reach));
+        ctx.stroke();
+      }
+    });
+    // Leaves from the top floor down, so lower leaves sit in front.
+    drawTuft(x + sway * .5, top - 8, 1);
+    for (let floor = 2; floor >= 0; floor--) {
+      for (const side of [-1, 1]) {
+        const reach = floorReach[floor];
+        drawTuft(x + side * reach + sway, branchY(floor, reach) - 2, .72);
+      }
+    }
+    for (const [index, [floor, dx]] of monkeys.entries()) {
+      const y = branchY(floor, dx);
+      ellipse(x + dx + 17 + sway, y + 8, 4, 8, '#ffd84a');
+      ellipse(x + dx + 24 + sway, y + 10, 4, 8, '#f5c93a');
+      drawMonkey(x + dx + sway + shakes[index], y - 16);
+    }
   }
 
   function drawRunner() {
@@ -461,14 +549,14 @@
         if (!front) drawBanana(item.x, waterline - 4, 0);
         continue;
       }
-      const falling = elapsed >= item.time - fallTime;
+      const falling = elapsed >= item.drop;
       if (!front) {
-        const growth = clamp((elapsed - (item.time - fallTime - shakeTime)) / (shakeTime + fallTime), 0, 1);
+        const growth = clamp((elapsed - (item.drop - shakeTime)) / (shakeTime + item.fall), 0, 1);
         ellipse(item.x, waterline + 3, 6 + 12 * growth, 2.5 + 1.5 * growth, 'rgba(46, 84, 40, .28)');
       } else if (falling) {
         drawBanana(item.x, bananaY(item), (reducedMotion ? 1.2 : 1.2 + bananaFall(item) * 2.4));
       } else {
-        drawBanana(item.x, canopyY() + 26, 1.3 + (reducedMotion ? 0 : Math.sin(elapsed * 30) * .25));
+        drawBanana(item.x, hangY(item), 1.3 + (reducedMotion ? 0 : Math.sin(elapsed * 30) * .25));
       }
     }
   }
@@ -500,13 +588,12 @@
       drawShark(422, 45);
     } else {
       drawLand(playerX + (shoreAt - travelled()) * speed);
-      const shaking = bananas.find(item => item.aimed && !item.down && elapsed < item.time - fallTime);
-      treeXs.forEach((treeX, index) => {
-        const x = treeX + (stopAt - travelled()) * speed;
-        if (x - leafReach > width) return;
-        const shake = !reducedMotion && mode === 'playing' && shaking?.tree === index ? Math.sin(elapsed * 42) * 3 : 0;
-        drawTree(x, shake);
-      });
+      const x = treeX + (stopAt - travelled()) * speed;
+      if (x - floorReach[0] - 110 < width) {
+        const wobble = reducedMotion || mode !== 'playing' ? 0 : Math.sin(elapsed * 42) * 3;
+        const shaking = bananas.filter(item => item.aimed && !item.down && elapsed < item.drop);
+        drawTree(x, monkeys.map((monkey, index) => (shaking.some(item => item.monkey === index) ? wobble : 0)));
+      }
     }
     for (const time of sharkTimes) {
       const offset = sharkOffset(time);
@@ -530,7 +617,7 @@
 
     // Match the visible shape while keeping the course and jump distances in the same units.
     height = width * bounds.height / bounds.width;
-    waterline = Math.round(height * .69);
+    waterline = Math.round(height * .82);
     horizon = waterline - 43;
     ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
     sky = ctx.createLinearGradient(0, 0, 0, horizon);
