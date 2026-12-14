@@ -263,7 +263,8 @@ button { font: inherit; color: inherit; }
 .album figure { position: relative; margin: 0; border-radius: 12px; overflow: hidden; background: var(--night-2); cursor: pointer; }
 .album figure img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 0; }
 .album figcaption { font: 13px var(--display); color: var(--ink); text-align: center; padding: 4px 0 6px; }
-.album figure button { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: var(--berry); color: #fff; font-size: 15px; cursor: pointer; }
+.album figure button { position: absolute; top: 6px; right: 6px; min-width: 36px; height: 36px; padding: 0 10px; border: 0; border-radius: 18px; background: var(--berry); color: #fff; font: 18px var(--display); cursor: pointer; }
+.album figure button.arm { font-size: 14px; }
 #albumBig { width: auto; max-width: 100%; max-height: calc(100dvh - 220px); align-self: center; cursor: zoom-out; }
 .deco .sw-btn { width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 3px solid rgba(255,255,255,.25); }
 .deco .sw-btn[aria-pressed="true"] { border-color: var(--gold); transform: scale(1.12); }
@@ -298,6 +299,20 @@ body:has(#game:not([hidden])) .app > :not(.top) { visibility: hidden; } /* 별 �
 .game-end { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(340px, calc(100% - 32px)); text-align: center; align-items: center; }
 .game-end b { font-family: var(--display); font-weight: 400; font-size: 44px; color: var(--gold); }
 .game-end .actions { justify-content: center; }
+/* 결과 카드: 큰 버튼 하나는 한 줄 전체, 나머지는 그 아래 나란히 (좁은 폰에서도 카드가 넘치지 않게) */
+.game-end .actions { flex-wrap: wrap; gap: 8px; }
+.game-end .actions .btn { flex: 1 1 0; justify-content: center; }
+.game-end .actions .btn.on:not([hidden]) { flex-basis: 100%; }
+.game:has(#gameEnd:not([hidden])) .game-x { display: none; } /* 결과가 나오면 '닫기'만 남겨요 */
+/* 놀이 막대가 떠 있는 동안에는 '불 켜기'를 숨겨 막대와 겹치지 않게 해요 (트리 미션) */
+.stage:has(> .visit-bar:not([hidden])) #lightBtn { display: none; }
+/* 좁은 폰: 피아노 막대가 한 줄에 들어가게 '그만하기'는 X 아이콘만 (영어 글자가 더 길어요) */
+@media (max-width: 400px) {
+  .piano-bar { gap: 4px; padding: 5px; }
+  .piano-bar .btn { padding-inline: 9px; }
+  .piano-bar .stop { min-width: 40px; justify-content: center; }
+  .piano-bar .stop span { display: none; }
+}
 #showCv { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: pointer; outline: none; }
 #showCv:focus-visible { outline: 3px solid var(--gold); outline-offset: -6px; }
 .show-head {
@@ -653,7 +668,7 @@ body { background: radial-gradient(circle at 1px 1px, #d6ebff 1.5px, transparent
   #lightBtn { padding-inline: 0; width: 44px; justify-content: center; }
   #lightBtn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
-/* 간결한 화면: 위 줄은 뒤로·제목·소리 하나, 사진은 아이콘만 */
+/* 간결한 화면: 위 줄은 뒤로·제목·소리 하나 */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .logo { font-size: 23px; }
 .stage-actions .lbl { display: none; }
@@ -785,8 +800,8 @@ body { background: radial-gradient(circle at 1px 1px, #d6ebff 1.5px, transparent
     <div class="visit-bar" id="sleepBar" hidden><span id="sleepMsg" aria-live="polite"></span><button class="btn" id="sleepSong" type="button" data-en="Lullaby Off">자장가 끄기</button><button class="btn on" id="sleepWake" type="button" data-en="Good Morning!">아침이 됐어요!</button></div>
     <div class="visit-bar" id="snowBar" hidden><span id="snowMsg" aria-live="polite"></span><button class="btn on" id="snowGo" type="button" data-en="Stack">쌓기</button><button class="btn stop" id="snowStop" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6z"/></svg><span data-en="Stop">그만하기</span></button></div>
     <div class="visit-bar" id="fightBar" hidden><span id="fightMsg" aria-live="polite"></span><button class="btn stop" id="fightStop" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6z"/></svg><span data-en="Stop">그만하기</span></button></div>
-    <div class="visit-bar" id="partyBar" hidden><span data-en="Dance party!">댄스 파티!</span><button class="btn stop" id="partyStop" type="button" data-en="Stop">그만</button></div>
-    <div class="visit-bar piano-bar" id="pianoBar" hidden><button class="btn" id="pianoRec" type="button"><i class="rec-dot" aria-hidden="true"></i><span data-en="Record">녹음</span></button><button class="btn" id="pianoPlay" type="button" disabled data-en="▶ Play">▶ 듣기</button><button class="btn" id="pianoSong" type="button" data-en="♪ Play Along">♪ 따라 치기</button><button class="btn stop" id="pianoStop" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6z"/></svg><span data-en="Stop">그만하기</span></button></div>
+    <div class="visit-bar" id="partyBar" hidden><span data-en="Dance party!">댄스 파티!</span><button class="btn stop" id="partyStop" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6z"/></svg><span data-en="Stop">그만하기</span></button></div>
+    <div class="visit-bar piano-bar" id="pianoBar" hidden><button class="btn" id="pianoRec" type="button"><i class="rec-dot" aria-hidden="true"></i><span data-en="Record">녹음</span></button><button class="btn" id="pianoPlay" type="button" disabled data-en="▶ Play">▶ 듣기</button><button class="btn" id="pianoSong" type="button" data-en="♪ Play Along">♪ 따라 치기</button><button class="btn stop" id="pianoStop" type="button" aria-label="그만하기" data-en-aria-label="Stop"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6z"/></svg><span data-en="Stop">그만하기</span></button></div>
     <div class="visit-bar mission-bar" id="missionBar" hidden><span class="mgoals" id="missionGoals"></span><button class="btn stop" id="missionStop" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6z"/></svg><span data-en="Stop">그만하기</span></button></div>
     <div class="visit-bar" id="visitBar" hidden><span id="visitName"></span><button class="btn on" id="visitBack" type="button" data-en="Back to My Tree">내 트리로 돌아가기</button></div>
     <div class="toast" id="toast" role="status" hidden>
@@ -858,10 +873,10 @@ body { background: radial-gradient(circle at 1px 1px, #d6ebff 1.5px, transparent
         <button class="play" id="pMission" type="button"><canvas width="88" height="88" data-icon="gift" aria-hidden="true"></canvas><b data-en="Tree Mission">트리 미션</b><small id="missionNote" data-en="Hang the ornaments shown">보이는 장식을 달아요</small></button>
         <button class="play" id="pPiano" type="button"><canvas width="88" height="88" data-icon="piano" aria-hidden="true"></canvas><b data-en="Tree Piano">트리 피아노</b><small id="pianoNote" data-en="Play music on ornaments">장식을 톡톡 연주해요</small></button>
       </div>
-      <h3 data-en="Photos &amp; Collections">사진과 모음</h3>
+      <h3 data-en="Cards &amp; Collections">카드와 모음</h3>
       <div class="plays mini">
-        <button class="play" id="pAlbum" type="button"><canvas width="88" height="88" data-icon="album" aria-hidden="true"></canvas><b data-en="Tree Album">트리 앨범</b><small id="albumNote">찍은 사진이 모여요</small></button>
-        <button class="play" id="pCard" type="button"><canvas width="88" height="88" data-icon="card" aria-hidden="true"></canvas><b data-en="Make a Card">카드 만들기</b><small data-en="Make a card with your tree photo">트리 사진으로 카드를 꾸며요</small></button>
+        <button class="play" id="pAlbum" type="button"><canvas width="88" height="88" data-icon="album" aria-hidden="true"></canvas><b data-en="Tree Album">트리 앨범</b><small id="albumNote" data-en="Cards you make go here">만든 카드가 모여요</small></button>
+        <button class="play" id="pCard" type="button"><canvas width="88" height="88" data-icon="card" aria-hidden="true"></canvas><b data-en="Make a Card">카드 만들기</b><small data-en="Make a card with your tree">내 트리로 카드를 꾸며요</small></button>
         <button class="play" id="pBook" type="button"><canvas width="88" height="88" data-icon="book" aria-hidden="true"></canvas><b data-en="Sticker Book">스티커 책</b><small id="bookNote">스티커를 모아요</small></button>
         <button class="play" id="pVisit" type="button"><canvas width="88" height="88" data-icon="house" aria-hidden="true"></canvas><b data-en="Visit a Tree">트리 놀러 가기</b><small data-en="See a friend’s tree">친구 트리를 구경해요</small></button>
       </div>
@@ -919,7 +934,7 @@ body { background: radial-gradient(circle at 1px 1px, #d6ebff 1.5px, transparent
   <div class="card album-card">
     <h2 id="albumTitle" data-en="Tree Album">트리 앨범</h2>
     <p class="note" id="albumMsg"></p>
-    <img id="albumBig" alt="크게 본 사진" data-en-alt="Big photo" hidden>
+    <img id="albumBig" alt="크게 본 그림" data-en-alt="Big picture" hidden>
     <div class="album" id="albumGrid"></div>
     <div class="actions"><button class="btn on" id="albumSave" type="button" data-en="Save All">모아서 저장하기</button><button class="btn" id="albumClose" type="button" data-en="Close">닫기</button></div>
   </div>
@@ -2912,8 +2927,8 @@ function draw2D(time, dt, forPhoto) {
   drawWalkers(ctx, L, time, dt);
   drawProps(ctx, L, time, true);
   drawGuestScene(ctx, L, time);
-  if (snowB) drawSnowRoll(ctx, L, time);
   drawOrns2D(ctx, L, time, cer ? (o) => o.type !== 'light' : null, null);
+  if (snowB) drawSnowRoll(ctx, L, time); // 눈사람과 꾸미기 동그라미는 트리 장식보다 앞에 보여요
   if (cer) {
     // 점등식: 화면을 어둡게 덮고, 불빛만 그 위에 아래부터 차례로 켭니다.
     ctx.fillStyle = `rgba(4,10,20,${cer.dark * 0.72})`; ctx.fillRect(0, 0, W, Hs);
@@ -3994,10 +4009,10 @@ $('#garlandTgl').addEventListener('click', () => { firstGesture(); state.garland
 
 /* 안내 문구 */
 let hintTimer = 0, hintDim = 0;
-function flashHint(msg) {
+function flashHint(msg, ms = 2200) { // 놀이 결과처럼 중요한 말은 ms를 길게 줘서 천천히 읽게 해요
   clearTimeout(hintTimer); clearTimeout(hintDim); $('#hint').classList.remove('dim');
   $('#hint').textContent = msg; placeHint();
-  hintTimer = setTimeout(() => { hintTimer = 0; updateHint(); }, 2200);
+  hintTimer = setTimeout(() => { hintTimer = 0; updateHint(); }, ms);
 }
 function placeHint() { // 놀이 막대가 있으면 그 아래로 넉넉히 띄워요
   const h = $('#hint'), bar = [...stage.querySelectorAll(':scope > .visit-bar')].find((b) => !b.hidden);
@@ -4010,7 +4025,7 @@ function updateHint() {
   // 늘 떠 있는 안내는 잠시 뒤 스르르 사라져서 트리 아래 친구들을 가리지 않아요
   h.classList.remove('dim'); clearTimeout(hintDim); hintDim = setTimeout(() => h.classList.add('dim'), 4000);
   if (fight) h.innerHTML = T('<b>눈사람</b>을 톡 맞혀요! 날아오는 눈덩이도 <b>톡</b>', '<b>Tap</b> the snowmen! Tap flying snowballs too');
-  else if (snowB) h.innerHTML = T('눈덩이를 <b>끌어</b> 굴리고, 가운데 동그라미로!', '<b>Drag</b> to roll, then into the middle circle!');
+  else if (snowB) h.innerHTML = snowB.list[0].step === 'deco' ? T('동그라미를 <b>톡</b> 눌러 꾸며요', '<b>Tap</b> a circle to dress the snowman') : T('눈덩이를 <b>끌어</b> 굴리고, 가운데 동그라미로!', '<b>Drag</b> to roll, then into the middle circle!');
   else if (sleep && mode === '2d') h.innerHTML = T('쉿! 친구를 <b>톡</b> 해 봐요', 'Shh! <b>Tap</b> a friend');
   else if (party) h.innerHTML = T('친구를 <b>톡</b>! 빈 곳은 반짝 색종이', '<b>Tap</b> friends! Tap the sky for confetti');
   else if (piano) h.innerHTML = piano.song ? T('반짝이는 장식을 <b>톡</b>!', '<b>Tap</b> the shining ornament!') : piano.rec ? T('녹음 중! 장식을 <b>톡톡</b>', 'Recording! <b>Tap</b> ornaments') : T('장식을 <b>톡톡</b>! 위는 높은 소리', '<b>Tap</b> ornaments! Top ones sound high');
@@ -4021,7 +4036,7 @@ function updateHint() {
   }
 }
 
-/* 사진 */
+/* 키보드 */
 document.addEventListener('keydown', (e) => {
   if (show) { if (e.key === 'Escape' && show.phase === 'open') closeShow(); return; }
   if (game) { if (e.key === 'Escape') closeGame(); return; }
@@ -4211,7 +4226,7 @@ function endCeremony() {
   cer = null; cerNow = null; hideCer(); Audio.duck(false);
   $('#hint').hidden = false;
   $('#lightBtn').disabled = false;
-  flashHint(T('사진을 찍어 남겨요!', 'Take a photo to keep it!'));
+  flashHint(T('반짝반짝! 카드로 만들어 앨범에 남겨요', 'Sparkly! Make a card to keep it in the album'), 4000);
 }
 // 전구가 켜지는 순간마다 작은 불꽃을 튀깁니다.
 function lightSparks() {
@@ -4972,7 +4987,7 @@ function renderPlay() {
   $('#balloonNote').textContent = nw ? T(`소원 별 ${nw}개 반짝!`, `${nw} wish ${nw === 1 ? 'star' : 'stars'} shining!`) : T('소원을 하늘로 날려요', 'Send a wish to the sky');
   $('#pFight').disabled = false;
   $('#partyNote').textContent = state.melody && state.melody.length >= 3 ? T('내 노래로 춤을 춰요', 'Dance to your song') : T('친구들이 춤을 춰요', 'Friends dance');
-  $('#albumNote').textContent = state.album && state.album.length ? T(`사진 ${state.album.length}장 모였어요`, `${state.album.length} ${state.album.length === 1 ? 'photo' : 'photos'}`) : T('찍은 사진이 모여요', 'Your photos go here');
+  $('#albumNote').textContent = state.album && state.album.length ? T(`그림 ${state.album.length}장 모였어요`, `${state.album.length} ${state.album.length === 1 ? 'picture' : 'pictures'}`) : T('만든 카드가 모여요', 'Cards you make go here');
   $('#fightNote').textContent = T(`꼬마 눈사람과 한판!${state.fight.best ? ` 최고 ${state.fight.best}점` : ''}`, `Take on the little snowmen!${state.fight.best ? ` Best: ${state.fight.best}` : ''}`);
   const g = gameDay();
   $('#gameNote').textContent = g.best ? T(`최고 ${g.best}점!`, `Best: ${g.best}!`) : T('떨어지는 별을 받아요', 'Catch falling stars');
@@ -5067,7 +5082,7 @@ $('#replyOpen').addEventListener('click', () => {
    점선 동그라미 자리로 굴려 놓으면 차곡차곡 쌓여요. 다 쌓으면 모자·코·목도리·팔을 톡톡 눌러 바꿔요. */
 let snowB = null; // 만드는 중인 눈사람
 let snowTapT = -9, snowSay = '', snowBox = null;
-const SNOW_SAY = [T('안녕! 나는 눈사람이야', "Hi! I'm a snowman"), T('추운 게 제일 좋아!', 'I love the cold!'), T('내 코 멋지지?', 'Nice nose, right?'), T('같이 사진 찍자!', "Let's take a photo!"), T('녹지 않게 지켜 줘~', "Don't let me melt~")];
+const SNOW_SAY = [T('안녕! 나는 눈사람이야', "Hi! I'm a snowman"), T('추운 게 제일 좋아!', 'I love the cold!'), T('내 코 멋지지?', 'Nice nose, right?'), T('같이 놀자!', "Let's play!"), T('녹지 않게 지켜 줘~', "Don't let me melt~")];
 // 눌렀을 때 하는 재주 (차례대로 바뀌어요)
 const SNOW_ACTS = [
   { kind: 'jump', dur: 0.8, say: [T('폴짝!', 'Boing!'), T('하나 둘 셋, 점프!', 'One, two, three, jump!'), T('높이 뛰었다!', 'I jumped high!')] },
@@ -5253,7 +5268,7 @@ function startSnowB() {
 function snowText() {
   const L = snowB.list, allDeco = L.every((b) => b.step === 'deco');
   const st = (b) => (b.step === 'deco' ? T('꾸미기', 'Decorate') : `${SNOW_PART[b.i]} ${b.i + 1}/3`);
-  $('#snowMsg').textContent = allDeco ? T('동그라미를 눌러 꾸며요', 'Tap the circles to dress up') : T(`${SNOW_PART[L[0].i]} ${L[0].i + 1}/3`, `${SNOW_PART[L[0].i]} ${L[0].i + 1}/3`);
+  $('#snowMsg').textContent = allDeco ? T('눈사람 꾸미기', 'Dress up') : T(`${SNOW_PART[L[0].i]} ${L[0].i + 1}/3`, `${SNOW_PART[L[0].i]} ${L[0].i + 1}/3`);
   $('#snowGo').textContent = allDeco ? T('완성!', 'Done!') : T('쌓기', 'Stack');
   $('#snowGo').hidden = false;
 }
@@ -5272,7 +5287,7 @@ function endSnowB(done) {
     const t = nowSec();
     for (const w of walkers.values()) { w.hopT = t + Math.random() * 0.5; w.sayT = w.hopT + 0.3; w.say = [T('멋진 눈사람이다!', 'What a cool snowman!'), T('우와 크다!', "Wow, it's big!"), T('안녕 눈사람!', 'Hi, snowman!'), T('나도 같이 놀래!', 'I want to play too!')][Math.floor(Math.random() * 4)]; }
   }, 60));
-  flashHint(msg);
+  flashHint(msg, 4000);
 }
 function stackBall(L, b) {
   if (!b || b.step !== 'roll' || b.fly) return;
@@ -5465,7 +5480,7 @@ function endParade() {
   for (const w of walkers.values()) { w.u = (Math.random() * 2 - 1) * 0.85; w.row = Math.random() < 0.5 ? 0 : 1; w.hopT = nowSec() + Math.random() * 0.4; }
   if (!cer && !show) Audio.duck(false);
   Audio.sfxPlay('fanfare'); burst(W / 2, Hs * 0.35);
-  flashHint(claps ? T(`행진 끝! 박수 ${claps}번 짝짝짝`, `Parade over! ${claps} ${plural('clap', claps)}, clap clap clap`) : T('행진 끝! 수고했어', 'Parade over! Nice job'));
+  flashHint(claps ? T(`행진 끝! 박수 ${claps}번 짝짝짝`, `Parade over! ${claps} ${plural('clap', claps)}, clap clap clap`) : T('행진 끝! 수고했어', 'Parade over! Nice job'), 4000);
 }
 $('#pParade').addEventListener('click', wakeFirst(startParade));
 
@@ -5525,7 +5540,7 @@ function endFight() {
   const giftNote = !gift && n < FIGHT_GIFT && fs.day !== dayKey() ? T(` · ${FIGHT_GIFT}점이면 선물!`, ` · Get ${FIGHT_GIFT} points for a gift!`) : '';
   burst(W / 2, Hs * 0.35);
   const medal = n >= 25 ? T('금메달', 'Gold medal') : n >= FIGHT_GIFT ? T('은메달', 'Silver medal') : n >= 7 ? T('동메달', 'Bronze medal') : '';
-  flashHint(T(`눈싸움 끝! ${n}점${medal ? ` · ${medal}!` : ''}${bossWin ? ' · 대장을 이겼다!' : mobN ? ` · 꼬마 눈사람 ${mobN}명 맞힘` : ''}${best && n ? ' · 새 기록!' : ''}${giftNote}${lvNote}`, `Snowball fight over! ${n} ${plural('point', n)}${medal ? ` · ${medal}!` : ''}${bossWin ? ' · You beat the boss!' : mobN ? ` · Hit ${mobN} little ${mobN === 1 ? 'snowman' : 'snowmen'}` : ''}${best && n ? ' · New record!' : ''}${giftNote}${lvNote}`));
+  flashHint(T(`눈싸움 끝! ${n}점${medal ? ` · ${medal}!` : ''}${bossWin ? ' · 대장을 이겼다!' : mobN ? ` · 꼬마 눈사람 ${mobN}명 맞힘` : ''}${best && n ? ' · 새 기록!' : ''}${giftNote}${lvNote}`, `Snowball fight over! ${n} ${plural('point', n)}${medal ? ` · ${medal}!` : ''}${bossWin ? ' · You beat the boss!' : mobN ? ` · Hit ${mobN} little ${mobN === 1 ? 'snowman' : 'snowmen'}` : ''}${best && n ? ' · New record!' : ''}${giftNote}${lvNote}`), 5000);
   renderPlay();
   if (gift) setTimeout(() => giftBoxReward(T('잘했어요! 반짝이는 상자를 톡!', 'Great job! Tap the shiny box!')), 2800);
 }
@@ -5534,7 +5549,7 @@ $('#pFight').addEventListener('click', wakeFirst(startFight));
 /* ---------------- 친구 옷 입히기 ---------------- */
 let dr = null;
 const dressCv = $('#dressCv'), drc = dressCv.getContext('2d');
-const DRESS_SAY = [T('어때? 멋지지?', 'How do I look?'), T('이 옷 마음에 들어!', 'I love this outfit!'), T('따뜻해~', 'So warm~'), T('나 사진 찍어 줘!', 'Take my picture!'), T('크리스마스 패션!', 'Christmas style!')];
+const DRESS_SAY = [T('어때? 멋지지?', 'How do I look?'), T('이 옷 마음에 들어!', 'I love this outfit!'), T('따뜻해~', 'So warm~'), T('빙그르르 돌아 볼까?', 'Shall I twirl?'), T('크리스마스 패션!', 'Christmas style!')];
 function openDress() {
   if (visiting || toyCount() < 1) return;
   firstGesture();
@@ -6111,7 +6126,7 @@ function pianoUI() {
   const rec = !!(piano && piano.rec), playing = !!(piano && piano.timers.length);
   $('#pianoRec').classList.toggle('on', rec); $('#pianoRec span').textContent = rec ? T('멈추기', 'Stop') : T('녹음', 'Record');
   $('#pianoPlay').disabled = rec || playing || !!piano?.song || !(state.melody && state.melody.length);
-  $('#pianoSong').classList.toggle('on', !!(piano && piano.song)); $('#pianoSong').textContent = piano && piano.song ? T('■ 그만 치기', '■ Stop') : T('♪ 따라 치기', '♪ Play Along');
+  $('#pianoSong').classList.toggle('on', !!(piano && piano.song)); $('#pianoSong').textContent = piano && piano.song ? T('■ 멈추기', '■ Pause') : T('♪ 따라 치기', '♪ Play Along');
   $('#pianoRec').disabled = !!(piano && piano.song);
   $('#pianoNote').textContent = state.melody && state.melody.length ? T(`내 노래 ${state.melody.length}음 있어요`, `Your song: ${state.melody.length} notes`) : T('장식을 톡톡 연주해요', 'Play music on ornaments');
 }
@@ -6311,7 +6326,7 @@ function songTap(o) { // true면 처리 끝
   sg.i++; sg.miss = 0;
   if (sg.i >= sg.s.notes.length) {
     const name = sg.s.name; piano.song = null; pianoUI();
-    setTimeout(() => { Audio.sfxPlay('fanfare'); burst(W * 0.35, Hs * 0.3); burst(W * 0.65, Hs * 0.3); flashHint(T(`${name} 완성! 최고의 연주!`, `You played ${name}! Great playing!`)); }, 500);
+    setTimeout(() => { Audio.sfxPlay('fanfare'); burst(W * 0.35, Hs * 0.3); burst(W * 0.65, Hs * 0.3); flashHint(T(`${name} 완성! 최고의 연주!`, `You played ${name}! Great playing!`), 4000); }, 500);
     const t = nowSec(); for (const w of walkers.values()) { w.hopT = t + 0.5 + Math.random() * 0.4; w.sayT = w.hopT; w.say = [T('짝짝짝!', 'Clap clap clap!'), T('멋진 노래!', 'Great song!'), T('한 번 더!', 'Again!')][Math.floor(Math.random() * 3)]; }
   }
   return true;
@@ -6387,14 +6402,14 @@ function endParty(done) {
   if (done) {
     Audio.sfxPlay('fanfare'); burst(W * 0.3, Hs * 0.3); setTimeout(() => burst(W * 0.7, Hs * 0.3), 300);
     const t = nowSec(); for (const w of walkers.values()) { w.hopT = t + Math.random() * 0.4; w.sayT = w.hopT; w.say = [T('최고의 파티!', 'Best party ever!'), T('또 춤추자!', "Let's dance again!"), T('다리 아파~', 'My legs are tired~')][Math.floor(Math.random() * 3)]; }
-    flashHint(T('댄스 파티 끝! 짝짝짝', 'Dance party over! Clap clap clap'));
+    flashHint(T('댄스 파티 끝! 짝짝짝', 'Dance party over! Clap clap clap'), 4000);
   }
 }
 $('#pParty').addEventListener('click', wakeFirst(startParty));
 $('#partyStop').addEventListener('click', () => endParty(false));
 
 /* ---------------- 트리 앨범 ----------------
-   사진을 찍거나 카드를 저장하면 앨범에 모여요 (최근 12장). 모아서 한 장으로 저장할 수 있어요. */
+   카드를 저장하면 앨범에 모여요 (최근 12장). 모아서 한 장으로 저장할 수 있어요. */
 function albumAdd(src) {
   if (visiting) return;
   try {
@@ -6408,17 +6423,22 @@ function albumAdd(src) {
 }
 function renderAlbum() {
   const g = $('#albumGrid'); g.replaceChildren(); $('#albumBig').hidden = true; g.hidden = false;
-  $('#albumMsg').textContent = state.album.length ? T('사진을 톡 하면 크게 봐요', 'Tap a photo to see it big') : T('사진 찍기나 카드 저장을 하면 여기에 모여요!', 'Photos and saved cards show up here!');
+  $('#albumMsg').textContent = state.album.length ? T('그림을 톡 하면 크게 봐요', 'Tap a picture to see it big') : T('카드를 만들어 저장하면 여기에 모여요!', 'Saved cards show up here!');
   $('#albumSave').disabled = !state.album.length;
   state.album.forEach((a, i) => {
-    const f = document.createElement('figure'), im = document.createElement('img'); im.src = a.img; im.alt = T(`${a.d} 사진`, `Photo, ${dayLabel(a.d)}`);
+    const f = document.createElement('figure'), im = document.createElement('img'); im.src = a.img; im.alt = T(`${dayLabel(a.d)} 그림`, `Picture, ${dayLabel(a.d)}`);
     const cap = document.createElement('figcaption'); cap.textContent = dayLabel(a.d);
-    const del = document.createElement('button'); del.type = 'button'; del.textContent = '×'; del.setAttribute('aria-label', T(`${a.d} 사진 지우기`, `Delete photo, ${dayLabel(a.d)}`));
-    del.addEventListener('click', (ev) => { ev.stopPropagation(); state.album.splice(i, 1); save(); renderAlbum(); Audio.sfxPlay('pop'); });
+    const del = document.createElement('button'); del.type = 'button'; del.textContent = '×'; del.setAttribute('aria-label', T(`${dayLabel(a.d)} 그림 지우기`, `Delete picture, ${dayLabel(a.d)}`));
+    // 아이가 실수로 지우지 않게 두 번 눌러야 지워져요
+    del.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      if (!del.classList.contains('arm')) { del.classList.add('arm'); del.textContent = T('한 번 더!', 'Again?'); Audio.sfxPlay('boing'); setTimeout(() => { del.classList.remove('arm'); del.textContent = '×'; }, 3000); return; }
+      state.album.splice(i, 1); save(); renderAlbum(); Audio.sfxPlay('pop');
+    });
     f.addEventListener('click', () => { $('#albumBig').src = a.img; $('#albumBig').hidden = false; g.hidden = true; $('#albumMsg').textContent = T(`${a.d} · 톡 하면 돌아가요`, `${dayLabel(a.d)} · Tap to go back`); Audio.sfxPlay('pick'); });
     f.append(im, cap, del); g.append(f);
   });
-  $('#albumNote').textContent = state.album.length ? T(`사진 ${state.album.length}장 모였어요`, `${state.album.length} ${state.album.length === 1 ? 'photo' : 'photos'}`) : T('찍은 사진이 모여요', 'Your photos go here');
+  $('#albumNote').textContent = state.album.length ? T(`그림 ${state.album.length}장 모였어요`, `${state.album.length} ${state.album.length === 1 ? 'picture' : 'pictures'}`) : T('만든 카드가 모여요', 'Cards you make go here');
 }
 $('#albumBig').addEventListener('click', renderAlbum);
 function openAlbum() { if (visiting) return; firstGesture(); renderAlbum(); openModal('#albumModal', '#albumClose'); Audio.sfxPlay('magic'); }
@@ -6550,7 +6570,7 @@ function guestOrn(o) { // 장식을 달 때마다 불러요
   if (guestRT && guestRT.vis) { guestRT.hopT = nowSec(); spawnSparks(guestRT.x, guestRT.y - guestRT.s * 1.2, 10, ['#fff3b8', '#ffd84d'], 140); }
   if (g.have >= g.need) guestDone(); else Audio.sfxPlay('catch', g.have + 1);
 }
-function guestAct(kind) { // 불 켜기·사진·눈사람
+function guestAct(kind) { // 불 켜기·눈사람
   if (visiting) return;
   const g = state.guest; if (!g || g.done || g.kind !== kind || g.day !== dayKey()) return;
   g.have = 1; guestDone();
