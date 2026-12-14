@@ -590,6 +590,8 @@ button.fic.on{border-color:var(--sun)}
 .ob[aria-pressed="true"]{background:#fff3c2;box-shadow:0 0 0 3px var(--sun)}
 .ob svg{width:82%;height:82%}
 .pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:7px}
+/* the mixed paint's spot is kept while empty, so mixing never makes the panel jump */
+.pal .sw[data-mixed][hidden]{display:block!important;visibility:hidden}
 .sw{aspect-ratio:1;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 2px #d5e2f5;transition:transform .12s;padding:0}
 .sw[aria-pressed="true"]{transform:scale(1.1);box-shadow:0 0 0 3px var(--ink)}
 .sw.rb{background:conic-gradient(#ff4d4d,#ffd93d,#3fbf7f,#3d7bff,#9b6bff,#ff4d4d)}
@@ -691,6 +693,7 @@ button.fic.on{border-color:var(--sun)}
   .paint.one .ptools{width:clamp(256px,34vw,330px);align-self:start}
   .opt-slot>.off{display:none}
   .pal{grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px}
+  .pal .sw[data-mixed][hidden]{display:none!important}
 }
 @media (min-width:700px) and (min-height:700px){
   .ptools{padding:14px;gap:12px}
@@ -3818,6 +3821,8 @@ const markOf = (o, pre) => {
   const id = (o.id ? ` data-id="${o.id}"` : '') + (o.sheet === undefined ? '' : ` clip-path="url(#${pre}part${o.sheet})"`);
   if (o.k === 't') return `<g${id}>${stickerAt(o, o.x, o.y, pre)}${(o.trail || []).map(([x, y]) => stickerAt(o, x, y, pre, true)).join('')}</g>`;
   if (o.k === 'splash') return `<g${id}>${paintSplash(o, pre)}</g>`;
+  if (o.k === 'e' && o.sm) return `<g${id}>${o.sm} fill="#000"/></g>`;
+  if (o.white) return markOf({ ...o, white: false, id: 0 }, pre).replace('<path', `<path data-white="${o.id}"`);
   const stroke = o.k === 'e' ? '#000' : paint(o.p, pre);
   const line = `d="${ptsD(o.d)}" fill="none" stroke="${stroke}" stroke-width="${o.w}" stroke-linecap="round" stroke-linejoin="round"`;
   if (o.m) return `<g${id}><path ${line}/><path transform="translate(400) scale(-1 1)" ${line}/></g>`;
@@ -3826,16 +3831,24 @@ const markOf = (o, pre) => {
 function paintLayers(marks, pre, width) {
   const erasers = [], byRegion = new Map();
   for (const mark of marks) {
-    if (mark.k === 'e') { erasers.push(mark); continue; }
-    if (!byRegion.has(mark.r)) byRegion.set(mark.r, new Map());
-    const batches = byRegion.get(mark.r), step = erasers.length;
-    batches.set(step, (batches.get(step) || '') + markOf(mark, pre));
+    if (mark.k === 'e') erasers.push(mark);
+    // a new-style eraser also rubs out the filled color under it: a white line only a later fill covers again
+    if (mark.k === 'e' && !mark.wo) continue;
+    if (!byRegion.has(mark.r)) byRegion.set(mark.r, []);
+    const white = mark.k === 'e', batches = byRegion.get(mark.r), step = erasers.length, sticker = mark.k === 't', last = batches[batches.length - 1];
+    const html = white ? markOf({ ...mark, k: 'l', p: '#ffffff', white: true }, pre) : markOf(mark, pre);
+    if (last && last.step === step && last.sticker === sticker && last.white === white) last.html += html;
+    else batches.push({ step, sticker, white, html });
   }
-  let defs = erasers.map((mark, i) => `<g id="${pre}erase${i}">${markOf(mark, pre)}</g>`).join('');
-  const masks = new Map();
+  let defs = erasers.map((mark, i) => mark.sm
+    ? `<mask id="${pre}wv${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="300"><rect width="${width}" height="300" fill="#fff"/>${mark.cv || ''}</mask><g id="${pre}erase${i}"><g mask="url(#${pre}wv${i})">${markOf(mark, pre)}</g></g>`
+    : `<g id="${pre}erase${i}">${markOf(mark, pre)}</g>`).join('');
+  const masks = new Map(), stickers = new Map();
   for (const [region, batches] of byRegion) {
-    byRegion.set(region, [...batches].map(([step, strokes]) => {
-      const holes = erasers.slice(step).map((eraser, i) => eraser.r === null || eraser.r === region ? step + i : null).filter(i => i !== null);
+    const layer = (batch) => {
+      const { step, sticker, white, html: strokes } = batch;
+      // a fill wipes the brush paint and splashes under it, but never the stickers; an eraser's white-out only gives way to a fill
+      const holes = erasers.slice(step).map((eraser, i) => (eraser.r === null || eraser.r === region) && !(sticker && eraser.sm) && !(white && !eraser.sm) ? step + i : null).filter(i => i !== null);
       if (!holes.length) return strokes;
       const key = holes.join(',');
       if (!masks.has(key)) {
@@ -3844,9 +3857,12 @@ function paintLayers(marks, pre, width) {
         defs += `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="300"><rect width="${width}" height="300" fill="#fff"/>${holes.map(i => `<use href="#${pre}erase${i}"/>`).join('')}</mask>`;
       }
       return `<g mask="url(#${masks.get(key)})">${strokes}</g>`;
-    }).join(''));
+    };
+    // stickers sit on top of the picture's lines; inside an old part-clipped region they stay with its paint
+    if (region === null) stickers.set(null, batches.filter(b => b.sticker).map(layer).join(''));
+    byRegion.set(region, batches.filter(b => region !== null || !b.sticker).map(layer).join(''));
   }
-  return { defs, byRegion };
+  return { defs, byRegion, stickers };
 }
 function liveBody(P, body) {
   const out = [...body];
@@ -3864,15 +3880,19 @@ function comeAlive(svg) {
   return true;
 }
 function pageSvg(key, st, pre, { artists = true, reserveArtistStrip = false } = {}) {
-  const P = PAGES[key], width = pageWidth(key), f = st?.f || {}, { defs, byRegion } = paintLayers(st?.s || [], pre, width);
+  const P = PAGES[key], width = pageWidth(key), f = st?.f || {}, { defs, byRegion, stickers } = paintLayers(st?.s || [], pre, width);
   const authors = artists ? st?.authors : null;
   const body = P.sh.map((s, i) => s.det === 1 ? `${s.m} fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`
     : s.det === 2 ? `${s.m} fill="${INK}"/>`
     : `<g class="paint-region" data-r="${i}"><clipPath id="${pre}c${i}">${s.m}/></clipPath>${s.m} class="rf" data-r="${i}" fill="${paint(f[i] || '#ffffff', pre, 1)}"/><g clip-path="url(#${pre}c${i})"><g class="ripple"></g><g class="rs">${byRegion.get(i) || ''}</g></g>${s.m} class="ro" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/></g>`);
   const clips = P.sections?.map(({ x }, i) => `<clipPath id="${pre}part${i}"><rect x="${x}" width="400" height="300"/></clipPath>`).join('') || '';
   const drawing = P.sections ? P.sections.map(({ first, last }, i) => `<g clip-path="url(#${pre}part${i})">${body.slice(first, last).join('')}</g>`).join('') : liveBody(P, body);
+  // the picture's lines once more, above the brush paint, so painting never hides them (moves with the picture)
+  const lines = P.sh.map(s => s.det === 1 ? `${s.m} fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`
+    : s.det === 2 ? `${s.m} fill="${INK}"/>` : `${s.m} fill="none" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>`);
+  const lineArt = P.sections ? P.sections.map(({ first, last }, i) => `<g clip-path="url(#${pre}part${i})">${lines.slice(first, last).join('')}</g>`).join('') : liveBody(P, lines);
   const border = P.sections ? '' : '<rect x="2" y="2" width="396" height="296" rx="17" fill="none" stroke="#fff" stroke-width="4"/>';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${paintHeight(authors, reserveArtistStrip)}" class="pz" aria-hidden="true"><defs>${paintDefs(pre)}${clips}<clipPath id="${pre}fr"><rect width="${width}" height="300" rx="${P.sections ? 0 : 18}"/></clipPath></defs><defs class="ink-masks">${defs}</defs><g clip-path="url(#${pre}fr)">${drawing}<g class="free-ink">${byRegion.get(null) || ''}</g></g>${border}${artistMarks(authors, width, reserveArtistStrip)}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${paintHeight(authors, reserveArtistStrip)}" class="pz" aria-hidden="true"><defs>${paintDefs(pre)}${clips}<clipPath id="${pre}fr"><rect width="${width}" height="300" rx="${P.sections ? 0 : 18}"/></clipPath></defs><defs class="ink-masks">${defs}</defs><g clip-path="url(#${pre}fr)">${drawing}<g class="free-ink">${byRegion.get(null) || ''}</g><g class="line-top" pointer-events="none">${lineArt}</g><g class="sticker-top">${stickers.get(null) || ''}</g></g>${border}${artistMarks(authors, width, reserveArtistStrip)}</svg>`;
 }
 
 /* every page keeps its latest painting on this device */
@@ -3881,6 +3901,13 @@ let ART = {};
 try { const a = JSON.parse(localStorage.getItem(ART_KEY) || '{}'); if (a && typeof a === 'object') ART = a; } catch (e) {}
 const readPaintPoints = value => typeof value === 'string'
   ? value.split(' ').filter(Boolean).map(q => q.split(',').map(Number)).filter(q => q.length === 2 && q.every(Number.isFinite)) : [];
+/* what a fill wipes: the part's own shape, minus the parts drawn on top of it (so filling the sky never wipes the sea) */
+function wipeOf(key, id) {
+  const P = PAGES[key], sec = P.sections?.find(({ first, last }) => id >= first && id < last), end = sec ? sec.last : P.sh.length;
+  let cv = '';
+  for (let j = id + 1; j < end; j++) if (P.sh[j].det === 0) cv += `${P.sh[j].m} fill="#000"/>`;
+  return { sm: P.sh[id].m, cv };
+}
 function loadArt(k) {
   if (k === RAIL_MURAL.key && !Object.hasOwn(ART, k)) return loadEarlierMural();
   const a = ART[k] || {}, P = PAGES[k], st = { f: {}, s: [], authors: [], mix: solidPaint(a.mix) ? a.mix : null };
@@ -3896,11 +3923,12 @@ function loadArt(k) {
     if (o.k === 'splash' && o.r === null && okPaint(o.p) && Number.isFinite(o.x) && Number.isFinite(o.y) && Number.isFinite(o.a) && Number.isInteger(o.z) && SPLASH_SCALE[o.z]) {
       st.s.push({ r: null, k: 'splash', p: o.p, x: o.x, y: o.y, a: o.a, z: o.z, sheet });
     }
+    if (o.k === 'e' && o.r === null && isRegion(o.g)) st.s.push({ r: null, k: 'e', g: o.g, ...wipeOf(k, o.g), sheet });
     if ((o.k === 'l' && okPaint(o.p) || o.k === 'e') && typeof o.d === 'string') {
       const d = readPaintPoints(o.d);
       // Older games saved the eraser as a white line with widths distinct from the white brush.
       const isEraser = o.k === 'e' || (o.r !== null && o.p === '#ffffff' && ERASE.includes(+o.w));
-      if (d.length) st.s.push({ r: o.r, k: isEraser ? 'e' : 'l', p: isEraser ? undefined : o.p, w: Math.min(60, Math.max(1, +o.w || 6)), d, m: !isEraser && o.r === null && o.m === true, sheet });
+      if (d.length) st.s.push({ r: o.r, k: isEraser ? 'e' : 'l', p: isEraser ? undefined : o.p, w: Math.min(60, Math.max(1, +o.w || 6)), d, m: !isEraser && o.r === null && o.m === true, sheet, ...(o.k === 'e' && o.r === null && o.wo === true ? { wo: true } : {}) });
     }
   });
   if (Array.isArray(a.authors)) st.authors = [...new Set(a.authors.filter(key => typeof key === 'string' && (Object.hasOwn(ARTIST_SIGNS, key) || Object.hasOwn(LEGACY_ARTIST_COLORS, key))))].slice(0, artistLimit(k));
@@ -3931,7 +3959,8 @@ function savePaintMark(mark) {
   const { r, k, p, n, x, y, a, trail, w, d, m, z, sheet } = mark;
   if (k === 't') return { r, k, p, n, x, y, a, trail: trail?.length ? packPaintPoints(trail) : undefined, sheet };
   if (k === 'splash') return { r, k, p, x, y, a, z, sheet };
-  return { r, k, p, w, d: packPaintPoints(d), m: m || undefined, sheet };
+  if (k === 'e' && mark.sm) return { r, k, g: mark.g, sheet };
+  return { r, k, p, w, d: packPaintPoints(d), m: m || undefined, sheet, wo: mark.wo || undefined };
 }
 function saveArtSoon() {
   if (!G || G.mode !== 'color') return;
@@ -4045,14 +4074,16 @@ function drawPaint() {
   G.paper.innerHTML = pageSvg(G.key, G.st, 'pz-', { artists: false });
   G.svg = G.paper.querySelector('svg');
   // small shapes (eyes, cheeks, wheels…) get an invisible halo so a near-miss tap still fills them
-  G.box = {};
+  G.box = {}; G.rfEl = {}; G.partAt = new Map();
   G.svg.querySelectorAll('.rf').forEach(el => {
+    G.rfEl[el.dataset.r] = el;
     try {
       const b = el.getBBox(), offset = PAGES[G.key].sh[el.dataset.r].x || 0;
       G.box[el.dataset.r] = { x: b.x + offset, y: b.y, width: b.width, height: b.height };
       if (Math.max(b.width, b.height) < 30) { el.setAttribute('stroke', 'transparent'); el.setAttribute('stroke-width', '10'); }
     } catch (e) {}
   });
+  G.order = Object.keys(G.box).sort((a, b) => b - a);
   fitPaint();
   G.doneR = new Set(Object.keys(G.box).filter(regionDone)); G.allDone = allColored();
 }
@@ -4062,12 +4093,33 @@ function regionDone(r) {
   const b = G.box[r]; if (!b) return false;
   let ink = 0;
   for (const o of G.st.s) {
-    if (o.r !== r || o.p === '#ffffff') continue;
-    if (o.k === 't') { ink += 1000; continue; }
-    let len = 0; for (let i = 1; i < o.d.length; i++) len += Math.hypot(o.d[i][0] - o.d[i - 1][0], o.d[i][1] - o.d[i - 1][1]);
-    ink += len * o.w + o.w * o.w * .8;
+    if (o.k === 'e' || o.p === '#ffffff') continue;
+    if (o.k === 't') { ink += [[o.x, o.y], ...(o.trail || [])].filter(([x, y]) => partAt(x, y) === String(r)).length * 1000; continue; }
+    if (o.k === 'splash') { if (partAt(o.x, o.y) === String(r)) ink += (42 * SPLASH_SCALE[o.z]) ** 2 * 2; continue; }
+    const d = o.d;
+    if (d.length === 1 && partAt(d[0][0], d[0][1]) === String(r)) ink += o.w * o.w * .8;
+    for (let i = 1; i < d.length; i++) if (partAt(Math.round((d[i][0] + d[i - 1][0]) / 2), Math.round((d[i][1] + d[i - 1][1]) / 2)) === String(r)) ink += Math.hypot(d[i][0] - d[i - 1][0], d[i][1] - d[i - 1][1]) * o.w;
   }
   return ink >= b.width * b.height * .4;
+}
+/* is this picture point inside that part (its box first, then its real shape) */
+function inPart(r, x, y) {
+  const b = G.box[r]; if (!b || x < b.x || y < b.y || x > b.x + b.width || y > b.y + b.height) return false;
+  const el = G.rfEl?.[r]; if (!el) return true;
+  try { const q = G.svg.createSVGPoint(); q.x = x; q.y = y; return el.isPointInFill(q); } catch (e) { return true; }
+}
+/* the part you see at a point: the last one drawn there (the sky sits under the sea) */
+function partAt(x, y) {
+  const k = x + ',' + y; if (G.partAt.has(k)) return G.partAt.get(k);
+  let hit = null;
+  for (const r of G.order) if (inPart(r, x, y)) { hit = r; break; }
+  G.partAt.set(k, hit); return hit;
+}
+/* the parts a brush line, eraser, sticker or splash went over */
+function partsOf(o) {
+  if (!o || (o.k === 'e' && !o.wo)) return [];
+  const pts = o.k === 't' ? [[o.x, o.y], ...(o.trail || [])] : o.k === 'splash' ? [[o.x, o.y]] : o.d;
+  return [...new Set(pts.map(([x, y]) => partAt(x, y)).filter(r => r !== null))];
 }
 const allColored = () => Object.keys(G.box).length > 0 && Object.keys(G.box).every(r => G.doneR.has(r));
 /* after a stroke, stamp or fill: a part that just got colored sparkles and chimes; the whole page done gets a cheer */
@@ -4274,6 +4326,8 @@ function colorClick(e) {
     T.tool = T.mixBack === 'eraser' ? 'brush' : T.mixBack;
     saveArtSoon(); speak(tt('내가 섞은 색으로 칠해요!', "Let's paint with your mixed color!"));
     box.querySelector('[data-t="mix"]').focus({ preventScroll: true });
+    // on a short phone screen the new paint can sit below the panel's fold: bring it into view
+    requestAnimationFrame(() => box.querySelector('[data-mixed]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
   } else if (b.dataset.t) {
     if (T.tool === b.dataset.t) return;
     T.tool = b.dataset.t; speak(TOOL_TALK[T.tool]);
@@ -4300,9 +4354,10 @@ function setFill(r, v, anim) { // anim: spreadFill paints it in
   const el = G.svg.querySelector(`.rf[data-r="${r}"]`); if (el && !anim) el.setAttribute('fill', paint(v, 'pz-', 1));
 }
 function syncInk() {
-  const { defs, byRegion } = paintLayers(G.st.s, 'pz-', pageWidth(G.key));
+  const { defs, byRegion, stickers } = paintLayers(G.st.s, 'pz-', pageWidth(G.key));
   G.svg.querySelector('.ink-masks').innerHTML = defs;
   G.svg.querySelector('.free-ink').innerHTML = byRegion.get(null) || '';
+  G.svg.querySelector('.sticker-top').innerHTML = stickers.get(null) || '';
   G.svg.querySelectorAll('.paint-region').forEach(region => {
     region.querySelector('.rs').innerHTML = byRegion.get(+region.dataset.r) || '';
   });
@@ -4316,28 +4371,34 @@ function colorDown(e) {
   if (T.tool === 'fill') {
     const hit = e.target.closest('.rf'); if (!hit) return;
     const r = +hit.dataset.r;
-    const prev = connectedRegions(G.key, r).map(id => [id, G.st.f[id] || '#ffffff']).filter(([, color]) => color !== T.paint);
+    const painted = id => G.st.s.some(o => (o.k === 'l' || o.k === 'splash' || o.wo) && partsOf(o).includes(String(id)));
+    const prev = connectedRegions(G.key, r).map(id => [id, G.st.f[id] || '#ffffff']).filter(([id, color]) => color !== T.paint || painted(id));
     if (!prev.length) { sfx.tap(); return; }
     for (const [id] of prev) {
       setFill(id, T.paint, id === r);
       if (id === r) spreadFill(hit, r, T.paint, p); else checkDone(id, true);
     }
-    G.ops.push({ t: 'f', pl: pi, prev }); sfx.fill(); saveArtSoon();
+    // brush paint and splashes inside the filled part give way to the new color, so the fill always shows
+    const wipes = prev.filter(([id]) => painted(id))
+      .map(([id]) => ({ r: null, k: 'e', g: id, ...wipeOf(G.key, id), id: ++markN }));
+    if (wipes.length) { G.st.s.push(...wipes); syncInk(); }
+    G.ops.push({ t: 'f', pl: pi, prev, wipes }); sfx.fill(); saveArtSoon();
     sparkle(p.x, p.y, 5, 22); checkDone(r);
     return;
   }
   const erasing = T.tool === 'eraser';
-  if (erasing && !G.st.s.some(mark => mark.k !== 'e')) { sfx.empty(); return; }
+  if (erasing && !G.st.s.some(mark => mark.k !== 'e') && !Object.keys(G.st.f).length) { sfx.empty(); return; }
   let o;
   if (T.tool === 'stamp') o = { r: null, k: 't', p: T.paint, n: T.stamp, x, y, a: 0, trail: [] };
   else if (T.tool === 'splash') o = { r: null, k: 'splash', p: T.paint, x, y, a: Math.round(Math.random() * 359), z: T.size };
   else o = { r: null, k: erasing ? 'e' : 'l', p: erasing ? undefined : T.paint, w: (erasing ? ERASE : BRUSH)[T.size], d: [[x, y]] };
+  if (erasing) o.wo = true;
   o.id = ++markN; G.st.s.push(o);
   if (erasing) syncInk();
-  else G.svg.querySelector('.free-ink').insertAdjacentHTML('beforeend', markOf(o, 'pz-'));
+  else G.svg.querySelector(o.k === 't' ? '.sticker-top' : '.free-ink').insertAdjacentHTML('beforeend', markOf(o, 'pz-'));
   const el = G.svg.querySelector(`[data-id="${o.id}"]`);
   G.ops.push({ t: 'a', pl: pi, o }); saveArtSoon();
-  if (o.k === 'splash') { sfx.stamp(); sparkle(x, y, 9, 42 * SPLASH_SCALE[o.z]); return; }
+  if (o.k === 'splash') { sfx.stamp(); sparkle(x, y, 9, 42 * SPLASH_SCALE[o.z]); partsOf(o).forEach(r => checkDone(r)); return; }
   if (o.k === 't') { sfx.stamp(); sparkle(x, y, 4, 24); }
   G.live.set(e.pointerId, { o, el, t: performance.now() });
   if (T.tool === 'brush') sfx.scrib();
@@ -4368,7 +4429,9 @@ function colorMove(e) {
     if (Math.hypot(x - l[0], y - l[1]) >= 2) { L.o.d.push([x, y]); ch = true; }
   });
   if (!ch) return;
-  L.el.setAttribute('d', ptsD(L.o.d));
+  const d = ptsD(L.o.d);
+  L.el.setAttribute('d', d);
+  if (L.o.k === 'e') G.svg.querySelector(`[data-white="${L.o.id}"]`)?.setAttribute('d', d);
   // while painting: a soft scribble sound and a few stars trailing the finger
   const now = performance.now();
   if (L.o.k === 'l' && L.o.p !== '#ffffff' && now - L.t > 130) { L.t = now; sfx.scrib(); const q = L.o.d[L.o.d.length - 1]; sparkle(q[0], q[1], 1, 16, L.o.p); }
@@ -4376,13 +4439,14 @@ function colorMove(e) {
 function colorUp(e) {
   if (!G || !G.live || !G.live.has(e.pointerId)) return;
   const L = G.live.get(e.pointerId);
-  G.live.delete(e.pointerId); saveArtSoon(); checkDone(L.o.r);
+  G.live.delete(e.pointerId); saveArtSoon(); partsOf(L.o).forEach(r => checkDone(r));
 }
 function undoPaint(pi) {
   for (let i = G.ops.length - 1; i >= 0; i--) {
     const op = G.ops[i]; if (op.pl !== pi && op.pl !== -1) continue;
     G.ops.splice(i, 1);
     if (op.t === 'f') {
+      if (op.wipes?.length) { G.st.s = G.st.s.filter(o => !op.wipes.includes(o)); syncInk(); }
       for (const [id, prev] of op.prev) { setFill(id, prev); checkDone(id, true); }
     }
     else if (op.t === 'a') {
@@ -4394,7 +4458,7 @@ function undoPaint(pi) {
       G.st = { f: { ...op.snap.f, ...G.st.f }, s: [...op.snap.s, ...G.st.s], authors: G.st.authors.length ? G.st.authors : op.snap.authors, mix: G.st.mix || op.snap.mix };
       drawPaint();
     }
-    if (op.o) checkDone(op.o.r, true);
+    if (op.o) partsOf(op.o).forEach(r => checkDone(r, true));
     sfx.undo(); saveArtSoon(); return;
   }
   sfx.empty();

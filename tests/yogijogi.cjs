@@ -93,7 +93,9 @@ for (const key of Object.keys(pages)) {
     end = b + 1;
   }
   const svg = pageSvg(key, null, key);
-  assert.equal((svg.match(/<g class="lv /g) || []).length, pages[key].sections ? 0 : (pages[key].lv || []).length, key);
+  // each moving group appears twice: once with its colors and once in the line art drawn above the brush paint
+  assert.equal((svg.match(/<g class="lv /g) || []).length, pages[key].sections ? 0 : (pages[key].lv || []).length * 2, key);
+  assert.match(svg, /<g class="free-ink">[^]*<g class="line-top" pointer-events="none">[^]*<g class="sticker-top">/, key);
   assert.match(pageSvg(key, null, key), new RegExp(`viewBox="0 0 ${pages[key].width || 400} 300"`));
   assert.doesNotMatch(pageSvg(key, null, key), /NaN|undefined/);
 }
@@ -132,6 +134,33 @@ colors.G = { mode: 'color', key: 'flowerMural', st: flower };
 colors.painting.saveArtSoon(); colors.painting.flushArt();
 assert.deepEqual(flowerSky.map(region => storedArt.flowerMural.f[region]), ['#7fd0ff', '#7fd0ff']);
 assert.equal(Object.keys(loadArt('picnicMural').f).length, 0, 'painting a new mural does not change the others');
+// a fill over brush paint saves a part-shaped eraser: it hides the paint inside that part but never the stickers
+const groundPart = pages.playground.sh.findIndex(region => !region.det);
+colors.G = { mode: 'color', key: 'playground', st: { f: { [groundPart]: '#3d6bff' }, authors: [], mix: null, s: [
+  { r: null, k: 'l', p: '#ff4d4d', w: 13, d: [[10, 10], [200, 10]] },
+  { r: null, k: 't', p: '#ffd93d', n: 'star', x: 40, y: 40, a: 0, trail: [] },
+  { r: null, k: 'e', g: groundPart, sm: pages.playground.sh[groundPart].m }] } };
+colors.painting.saveArtSoon(); colors.painting.flushArt();
+assert.deepEqual(storedArt.playground.s[2], { r: null, k: 'e', g: groundPart }, 'the fill eraser saves only its part');
+const wiped = loadArt('playground');
+assert.equal(wiped.s[2].sm, pages.playground.sh[groundPart].m, 'the fill eraser gets its shape back when loaded');
+const wipedSvg = pageSvg('playground', wiped, 'wipe-');
+assert.match(wipedSvg, /<g class="free-ink"><g mask="url\(#wipe-mask0\)"><path[^>]*stroke="#ff4d4d"/, 'brush paint under the fill is masked');
+assert.match(wipedSvg, /<g class="sticker-top"><g>/, 'the sticker is not masked and sits above the lines');
+// the wipe leaves the parts drawn on top of its part alone (filling the sky keeps the paint on the sea)
+const laterParts = pages.playground.sh.map((region, i) => i > groundPart && region.det === 0 ? i : -1).filter(i => i >= 0);
+assert.ok(laterParts.length, 'playground has parts drawn over its first part');
+assert.match(wipedSvg, /<mask id="wipe-wv0"[^>]*><rect[^>]*fill="#fff"\/>[^]*fill="#000"\/><\/mask><g id="wipe-erase0"><g mask="url\(#wipe-wv0\)">/, 'the wipe skips the parts drawn over it');
+// a new eraser also rubs out fill color: it saves its flag and draws a white line that only a later fill covers
+colors.G = { mode: 'color', key: 'playground', st: { f: { [groundPart]: '#3d6bff' }, authors: [], mix: null, s: [
+  { r: null, k: 'e', w: 26, d: [[10, 10], [200, 10]], wo: true }] } };
+colors.painting.saveArtSoon(); colors.painting.flushArt();
+assert.equal(storedArt.playground.s[0].wo, true, 'the eraser keeps its white-out flag');
+const rubbed = loadArt('playground');
+assert.equal(rubbed.s[0].wo, true, 'the white-out flag loads back');
+assert.match(pageSvg('playground', rubbed, 'rub-'), /<g class="free-ink"><path data-white="[^"]*" d="M10 10[^"]*" fill="none" stroke="#ffffff"/, 'the eraser shows as a white line over the fill');
+rubbed.s.push({ r: null, k: 'e', g: groundPart, ...{ sm: pages.playground.sh[groundPart].m, cv: '' } });
+assert.match(pageSvg('playground', rubbed, 'rub-'), /<g class="free-ink"><g mask="url\(#rub-mask0\)"><path data-white=/, 'a later fill covers the white line');
 const legacy = loadArt('bunny');
 assert.equal(legacy.f[3], '#ff4d4d');
 assert.equal(legacy.s[1].p, '#3d6bff');
