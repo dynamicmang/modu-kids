@@ -11,26 +11,18 @@
     try { data.setSetting(input.dataset.setting, input.checked); $('settings-status').textContent = T('저장했어요. 모든 놀이에 적용돼요.', 'Saved. This applies to every game.'); }
     catch { syncSettings(); $('settings-status').textContent = T('설정을 저장하지 못했어요. 기기의 저장 공간과 브라우저 설정을 확인해 주세요.', 'Couldn\'t save the setting. Please check the device\'s storage and browser settings.'); }
   });
-  // Language: the globe button in the header and the select in the grown-ups menu.
-  // Switching reloads the page, then puts focus back where the choice was made.
+  // Language: only the globe menu in the header changes it. The settings row shows the current
+  // language and opens that same menu. Switching reloads the page, then focus returns to the globe.
   const REOPEN = 'modu-kids:reopen-language';
-  function switchLanguage(value, from) {
+  function switchLanguage(value) {
     if (value === data.languageChoice()) return true;
     try { data.setLanguage(value); } catch { return false; }
-    try { sessionStorage.setItem(REOPEN, from); } catch { /* Focus return is optional. */ }
+    try { sessionStorage.setItem(REOPEN, 'header'); } catch { /* Focus return is optional. */ }
     location.reload();
     return true;
   }
-  const language = $('language-select');
-  if (language) {
-    language.value = data.languageChoice();
-    language.addEventListener('change', () => {
-      if (!switchLanguage(language.value, 'parent')) {
-        language.value = data.languageChoice();
-        $('settings-status').textContent = T('설정을 저장하지 못했어요. 기기의 저장 공간과 브라우저 설정을 확인해 주세요.', "Couldn't save the setting. Please check the device's storage and browser settings.");
-      }
-    });
-  }
+  const current = $('language-current');
+  if (current) current.textContent = data.lang() === 'en' ? 'English' : '한국어';
   const langOpen = $('lang-open'), langMenu = $('lang-menu');
   if (langOpen && langMenu) {
     const items = [...langMenu.querySelectorAll('[data-lang]')];
@@ -45,7 +37,7 @@
       const item = event.target.closest('[data-lang]');
       if (!item) return;
       if (item.dataset.lang === data.languageChoice()) { setOpen(false, true); return; }
-      if (!switchLanguage(item.dataset.lang, 'header')) { setOpen(false, true); }
+      if (!switchLanguage(item.dataset.lang)) { setOpen(false, true); }
     });
     langMenu.addEventListener('keydown', event => {
       const at = items.indexOf(document.activeElement);
@@ -54,13 +46,18 @@
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && !langMenu.hidden) setOpen(false, true); });
     document.addEventListener('pointerdown', event => { if (!langMenu.hidden && !event.target.closest('.lang-switch')) setOpen(false); });
     langMenu.addEventListener('focusout', event => { if (!langMenu.hidden && !event.relatedTarget?.closest?.('.lang-switch')) setOpen(false); });
+    // From the settings: close them, then open the globe menu where it lives.
+    $('language-change')?.addEventListener('click', () => {
+      $('parent-guide')?.close();
+      langOpen.scrollIntoView?.({ block: 'nearest' });
+      setOpen(true);
+    });
   }
   // After a switch the page reloads; bring back the place the language was chosen.
   try {
     const from = sessionStorage.getItem(REOPEN);
     sessionStorage.removeItem(REOPEN);
-    if (from === 'parent') { $('parent-guide')?.showModal(); language?.focus(); }
-    else if (from === 'header') langOpen?.focus();
+    if (from) langOpen?.focus();
   } catch { /* Optional. */ }
   let pending = null;
   let reading = 0;
@@ -97,6 +94,7 @@
       if (pending.records['banjjak-tree-v1']) names.push(T('반짝반짝 트리', 'Twinkle Tree'));
       if (pending.records.yogijogi || pending.records['yogijogi-art']) names.push(T('요기조기', 'Peekaboo Spots'));
       if (Object.keys(pending.records).some(key => key.startsWith('gj-'))) names.push(T('글자 놀이터', 'Letter Playground'));
+      if (pending.records.ssukssuk) names.push(T('쑥쑥 마을', 'Ssukssuk Village'));
       $('restore-description').textContent = T('', 'Saved ') + new Date(pending.createdAt).toLocaleString(T('ko-KR', 'en-US')) + T('에 저장한 기록 · ', ' · ') + (names.join(', ') || T('화면 설정', 'Display setting'));
       $('restore-preview').hidden = false;
       $('records-status').textContent = T('파일을 확인했어요. 내용을 확인한 뒤 복원해 주세요.', 'File checked. Look it over, then restore.');

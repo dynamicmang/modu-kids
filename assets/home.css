@@ -157,7 +157,11 @@ dialog{--dialog-pad:27px}.dialog-top{position:sticky;top:calc(-1 * var(--dialog-
   .town-card .art { flex: none; }
   .games .town-card .card-copy p { display: block; margin: 4px 0 0; font-size: 14px; line-height: 1.6; }
 }
-.setting-row select{min-height:44px;max-width:60%;padding:4px 10px;border:1px solid #365e9e;border-radius:10px;background:#fff;color:#243655;font:inherit}
+.language-row{cursor:default}
+.language-row>span{white-space:nowrap}
+.language-change{display:inline-flex;align-items:center;gap:10px;min-height:44px;max-width:65%;padding:6px 12px;border:1px solid #365e9e;border-radius:10px;background:#fff;color:#243655;font:inherit;text-align:left;cursor:pointer}
+.language-change-label{flex:none;color:#2d5ca8;font-weight:700}
+@media (hover: hover) { .language-change:hover { background: #f1f6fc; } }
 
 /* Language switch beside "Add to Home Screen": a globe anyone can spot, whatever language the page is in. */
 .header-actions { display: flex; align-items: center; gap: 10px; flex: none; }
