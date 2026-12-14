@@ -24,21 +24,31 @@ button:focus-visible, a:focus-visible, textarea:focus-visible {
   max-width: 850px;
   min-height: 100svh;
   margin: auto;
-  padding: max(18px, var(--modu-safe-top)) max(16px, var(--modu-safe-right))
+  padding: max(12px, var(--modu-safe-top)) max(16px, var(--modu-safe-right))
     max(24px, var(--modu-safe-bottom)) max(16px, var(--modu-safe-left));
 }
-.summer-title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 14px;
+/* 위쪽 줄은 다른 게임 안쪽 화면과 같아요: 동그란 뒤로 버튼 · 가운데 제목 */
+.summer-bar {
+  display: grid;
+  grid-template-columns: var(--modu-tap) minmax(0, 1fr) var(--modu-tap);
+  align-items: center;
+  gap: 8px;
 }
+.summer-bar .modu-home {
+  width: var(--modu-tap); height: var(--modu-tap); padding: 0; gap: 0;
+  border-radius: 50%; justify-content: center; align-self: center;
+  box-shadow: 0 4px 0 #c9e3e6;
+}
+.summer-bar .modu-home .modu-icon { font-size: 22px; }
 .summer-header h1 {
+  grid-column: 2;
   margin: 0;
-  font-size: clamp(2.6rem, 8vw, 4rem);
-  line-height: 1.08;
-  letter-spacing: -.06em;
+  text-align: center;
+  font: 23px/1.2 'Jua', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  color: #243064;
 }
+@media (min-width: 700px) and (min-height: 700px) { .summer-header h1 { font-size: 30px; } }
+.summer-header > p { margin: 10px 0 14px; text-align: center; font-size: 15px; }
 .summer-header p, .control-hint {
   margin: 0;
   color: var(--muted);
@@ -147,15 +157,14 @@ button:focus-visible, a:focus-visible, textarea:focus-visible {
     padding-block: max(8px, var(--modu-safe-top)) max(14px, var(--modu-safe-bottom));
   }
   .summer-header {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
     gap: 4px 12px;
     margin-bottom: 8px;
   }
-  .summer-header h1 { font-size: 1.75rem; }
-  .summer-header p { font-size: .875rem; }
+  .summer-header h1 { font-size: 20px; }
+  .summer-header > p { margin: 0; font-size: .875rem; text-align: right; }
   #sea { aspect-ratio: 12 / 5; }
   .hud { padding-block: 6px; }
   .controls { padding-block: 6px 8px; }

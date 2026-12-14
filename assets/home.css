@@ -11,14 +11,8 @@ dialog{--dialog-pad:27px}.dialog-top{position:sticky;top:calc(-1 * var(--dialog-
 .denis-art {
   background: #e0f5f1;
 }
-.denis-art span {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 3 / 2;
-  font-size: clamp(42px, 6vw, 74px);
-}
 .denis-card .play-label, .summer-card .play-label { background: #def7f2; color: #155b57; }
-.denis-page { padding: max(18px, var(--modu-safe-top)) 0 max(32px, var(--modu-safe-bottom)); }
+.denis-page { padding: max(12px, var(--modu-safe-top)) 0 max(32px, var(--modu-safe-bottom)); }
 .denis-page h1 { margin: 0; }
 .denis-games {
   display: grid;
@@ -260,3 +254,7 @@ dialog{--dialog-pad:27px}.dialog-top{position:sticky;top:calc(-1 * var(--dialog-
 /* The footer is just the offline chip now: no divider, a little space above the cards. */
 .site-footer { border-top: 0; padding-top: 28px; }
 @media (max-width: 720px), (max-width: 1024px) and (orientation: portrait) { .site-footer { padding-top: 24px; } }
+/* 카드 버튼 글자는 한 줄로 (태블릿 4칸 배치에서 '발견하러 가기'가 두 줄로 꺾이지 않게) */
+.play-label > span:first-child { white-space: nowrap; }
+/* 좁은 카드 4칸 배치에서는 억지 줄바꿈을 빼서 '트리를' 한 단어만 따로 남지 않게 */
+@media (min-width: 900px) and (max-width: 1200px) { .games .game-card:not(.town-card) .card-copy p br { display: none; } }

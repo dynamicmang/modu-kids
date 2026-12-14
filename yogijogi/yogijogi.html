@@ -213,10 +213,10 @@ h1 span:nth-child(4){color:var(--blue);transform:translateY(4px) rotate(6deg)}
 .claw .cin{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 .cmach{display:block;flex:none;width:min(100cqw, calc((100cqh - 108px) * 400 / 470));height:auto;filter:drop-shadow(0 6px 10px rgba(36,48,100,.18));touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
 .cpad{flex:none;display:flex;align-items:center;gap:14px}
-.cbtn{flex:none;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a9e,#ff3d5e 60%,#d62a4a);box-shadow:0 7px 0 #a81d3a,0 10px 16px rgba(36,48,100,.25);display:grid;place-items:center;animation:cbtn 1.6s ease-in-out infinite;touch-action:none}
+.cbtn{flex:none;width:96px;height:96px;border-radius:50%;background:radial-gradient(ellipse 44% 24% at 50% 22%,rgba(255,255,255,.75),rgba(255,255,255,0) 72%),radial-gradient(circle at 50% 40%,#ff7a90,#ff2d50 58%,#c01a3c);box-shadow:inset 0 -7px 10px rgba(110,0,30,.35),0 6px 0 #a81d3a,0 0 0 7px #f3f5fa,0 6px 0 7px #b9c1d4,0 12px 18px 6px rgba(36,48,100,.22);display:grid;place-items:center;animation:cbtn 1.6s ease-in-out infinite;touch-action:none}
 .cbtn svg{width:54px;height:54px}
 @keyframes cbtn{50%{transform:scale(1.07)}}
-.cbtn:active,.busy .cbtn,.done .cbtn{animation:none;transform:translateY(5px);box-shadow:0 2px 0 #a81d3a,0 4px 8px rgba(36,48,100,.2)}
+.cbtn:active,.busy .cbtn,.done .cbtn{animation:none;transform:translateY(4px);box-shadow:inset 0 -3px 8px rgba(110,0,30,.4),0 2px 0 #a81d3a,0 -4px 0 7px #f3f5fa,0 2px 0 7px #b9c1d4,0 6px 10px 6px rgba(36,48,100,.18)}
 .busy .cbtn,.done .cbtn,.busy .carr,.done .carr{filter:saturate(.3) brightness(1.08)}
 .carr{flex:none;width:70px;height:70px;border-radius:22px;background:#fff;color:#4a5280;box-shadow:0 6px 0 #c3cce4,0 8px 14px rgba(36,48,100,.18);display:grid;place-items:center;touch-action:none;-webkit-user-select:none;user-select:none}
 .carr svg{width:40px;height:40px}
@@ -260,20 +260,20 @@ h1 span:nth-child(4){color:var(--blue);transform:translateY(4px) rotate(6deg)}
 
 .cin3{width:100%;height:100%;display:grid;grid-template:"stage stage" minmax(0,1fr) "pad btn" auto / 1fr 1fr;gap:10px 30px;align-items:center}
 .cstage{grid-area:stage;position:relative;width:100%;height:100%;min-height:0}
-.cstage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;-webkit-user-select:none;user-select:none}
+.cstage canvas{position:absolute;inset:34px 0 0;width:100%;height:calc(100% - 34px);display:block;cursor:pointer;-webkit-user-select:none;user-select:none}
 .chint,.cprize{position:absolute;z-index:1;left:50%;width:max-content;max-width:calc(100% - 12px);transform:translateX(-50%);margin:0;text-align:center;font-weight:700;line-height:1.3}
 .chint{top:4px;padding:4px 10px;border-radius:999px;background:#fff;color:var(--ink);font-size:14px;pointer-events:none}
 .chint:empty{padding:0}
 .cprize{bottom:4px;min-height:44px;padding:6px 14px;border:2px solid #e0a000;border-radius:14px;background:#fff0b0;color:#543618}
 .cview{position:absolute;z-index:1;right:4px;bottom:4px;min-height:44px;padding:6px 10px;border:2px solid #c5d5ed;border-radius:14px;background:#fff;color:var(--ink);font-size:14px;font-weight:700;white-space:nowrap}
-.cview[aria-pressed="true"]{border-color:#6b76bd;background:#e9edff}
+.cview[aria-pressed="true"]{border-color:#6b76bd;background:#e9edff}.cview{display:flex;align-items:center;gap:5px}.cview svg{width:20px;height:20px;flex:none}@media (max-width:360px){.cview{width:44px;padding:0;justify-content:center}.cview span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 .cstage:has(.cprize:not([hidden])) .cview{bottom:54px}
 .cin3 .cbtn{grid-area:btn;justify-self:start}
 .cpad3{grid-area:pad;justify-self:end;display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px);gap:4px;place-items:center}
 .cpad3 .carr{width:58px;height:58px;border-radius:18px}.cpad3 .carr svg{width:32px;height:32px}
-.cpad3 [data-dz="-1"]{grid-area:1/2}.cpad3 [data-dx="-1"]{grid-area:2/1}.cpad3 .cknob{grid-area:2/2;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8f98bb,#4a5280);box-shadow:0 3px 0 #333a63}.cpad3 [data-dx="1"]{grid-area:2/3}.cpad3 [data-dz="1"]{grid-area:3/2}
+.cpad3{position:relative;isolation:isolate}.cpad3::before{content:'';position:absolute;inset:-8px;z-index:-1;border-radius:50%;background:radial-gradient(circle at 50% 45%,#f7f9fd,#dde3f0 70%,#cbd3e6);box-shadow:inset 0 2px 0 #fff,0 4px 0 #b9c1d4,0 8px 16px rgba(36,48,100,.16)}.cpad3 [data-dz="-1"]{grid-area:1/2}.cpad3 [data-dx="-1"]{grid-area:2/1}.cpad3 .cknob{grid-area:2/2;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff 0 10%,#ff7a90 22%,#ff2d50 60%,#c01a3c);box-shadow:0 0 0 5px #e7ebf4,0 0 0 7px #b9c1d4,0 5px 6px 3px rgba(36,48,100,.25);transition:transform .12s}.cpad3:has([data-dx="-1"].on) .cknob{transform:translateX(-7px)}.cpad3:has([data-dx="1"].on) .cknob{transform:translateX(7px)}.cpad3:has([data-dz="-1"].on) .cknob{transform:translateY(-7px)}.cpad3:has([data-dz="1"].on) .cknob{transform:translateY(7px)}.cpad3 [data-dx="1"]{grid-area:2/3}.cpad3 [data-dz="1"]{grid-area:3/2}
 @container (orientation:landscape){.cin3{grid-template:"pad stage btn" minmax(0,1fr) / auto minmax(0,1fr) auto;gap:16px}.cin3 .cbtn{justify-self:center}.cpad3{justify-self:center}}
-@media (max-height:560px){.cpad3{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px)}.cpad3 .carr{width:48px;height:48px;border-radius:15px}.cpad3 .carr svg{width:26px;height:26px}.cpad3 .cknob{width:24px;height:24px}}
+@media (max-height:560px){.cpad3{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px)}.cpad3 .carr{width:48px;height:48px;border-radius:15px}.cpad3 .carr svg{width:26px;height:26px}.cpad3 .cknob{width:30px;height:30px}}
 @media (max-width:360px){.cpad3{grid-template-columns:repeat(3,50px);grid-template-rows:repeat(3,50px)}.cpad3 .carr{width:50px;height:50px}.cin3{gap:8px 18px}}
 /* 짝 맞추기 */
 .sizes .opt{flex-direction:column;justify-content:center;gap:8px;padding:16px}
@@ -4969,6 +4969,7 @@ function clawOut() {
 
 /* ---------- 인형뽑기 3D: a little physics world inside a glass box. Prizes pile up, roll, get pushed, slip out of the claw, and only count when they drop through the hole ---------- */
 const T3 = window.THREE;
+if (T3) T3.ColorManagement.legacyMode = false; // hex colours are sRGB; lighting is worked out in linear light
 const HAS3D = (() => { try { const c = document.createElement('canvas'); return !!(T3 && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; } })();
 const MACH = {
   plush: { name: tt('동물 인형', 'Plush Toys'), c: '#ff8ab3', d: '#e0588c', grip: .9, talk: tt('동물 인형 기계!', 'Plush toy machine!') },
@@ -5063,23 +5064,28 @@ function snack3(k) {
     x.fillStyle = '#fff'; x.beginPath(); x.arc(56, 48, 6, 0, 7); x.fill();
     snackTex[k] = cv;
   }
-  const t = new T3.CanvasTexture(snackTex[k]), mat = new T3.MeshPhysicalMaterial({ map: t, roughness: .35, clearcoat: .6 });
+  const t = new T3.CanvasTexture(snackTex[k]); t.encoding = T3.sRGBEncoding; const mat = new T3.MeshPhysicalMaterial({ map: t, roughness: .35, clearcoat: .6 });
   const me = new T3.Mesh(new T3.BoxGeometry(w, h, dpt), mat); me.castShadow = true; me.receiveShadow = true;
   if (k === 'juice') { const s = new T3.Mesh(new T3.CylinderGeometry(.03, .03, .3, 8), m3('#ffffff')); s.position.set(.1, h / 2 + .12, 0); me.add(s); }
   const g = new T3.Group(); g.add(me); return g;
 }
-function claw3() {
-  const g = new T3.Group(), metal = m3('#dfe4ef', { metalness: .9, roughness: .22 }), gold = m3('#ffc93c', { metalness: .6, roughness: .3 }), arms = [];
-  const hub = new T3.Mesh(new T3.CylinderGeometry(.3, .36, .34, 24), metal); hub.castShadow = true; g.add(hub);
-  const cap = new T3.Mesh(new T3.CylinderGeometry(.18, .3, .14, 24), gold); cap.position.y = .23; g.add(cap);
-  g.add(ball3(gold, .13, 0, -.2, 0));
+function claw3(M) {
+  const g = new T3.Group(), metal = new T3.MeshStandardMaterial({ color: '#eef1f7', metalness: 1, roughness: .16 }), steel = new T3.MeshStandardMaterial({ color: '#b9c0cf', metalness: 1, roughness: .3 }),
+    cap = new T3.MeshPhysicalMaterial({ color: M.c, roughness: .3, clearcoat: 1, clearcoatRoughness: .1 }), tipM = new T3.MeshPhysicalMaterial({ color: '#2a2f48', roughness: .5, clearcoat: .4 }), arms = [];
+  const hub = new T3.Mesh(new T3.CylinderGeometry(.3, .36, .34, 32), metal); hub.castShadow = true; g.add(hub);
+  [.12, -.1].forEach(y => { const r = new T3.Mesh(new T3.TorusGeometry(y > 0 ? .31 : .35, .022, 8, 32), steel); r.rotation.x = Math.PI / 2; r.position.y = y; g.add(r); });
+  const top = new T3.Mesh(new T3.CylinderGeometry(.16, .3, .16, 32), cap); top.position.y = .24; top.castShadow = true; g.add(top);
+  const knob = new T3.Mesh(new T3.CylinderGeometry(.06, .06, .12, 12), steel); knob.position.y = .37; g.add(knob);
+  g.add(ball3(steel, .12, 0, -.2, 0));
   for (let i = 0; i < 3; i++) {
     const piv = new T3.Group(); piv.rotation.y = i * Math.PI * 2 / 3 + Math.PI / 2; g.add(piv);
     const a = new T3.Group(); a.position.set(.24, -.1, 0); piv.add(a);
+    a.add(ball3(steel, .06, 0, 0, 0, 1, 1, 1, false));
     const up = new T3.Mesh(CAP3, metal); up.scale.set(1, 1.15, 1); up.position.y = -.3; up.castShadow = true; a.add(up);
     const tip = new T3.Group(); tip.position.y = -.6; tip.rotation.z = -.85; a.add(tip);
+    tip.add(ball3(steel, .055, 0, 0, 0, 1, 1, 1, false));
     const lo = new T3.Mesh(CAP3, metal); lo.scale.set(.9, .75, .9); lo.position.y = -.2; lo.castShadow = true; tip.add(lo);
-    tip.add(ball3(gold, .07, 0, -.42, 0));
+    tip.add(ball3(tipM, .075, 0, -.42, 0, 1, 1.25, 1));
     arms.push(a);
   }
   return { g, arms };
@@ -5092,77 +5098,166 @@ function clawPts(P) {
   for (let i = 0; i < 3; i++) { const th = i * Math.PI * 2 / 3 + Math.PI / 2, dx = Math.cos(th), dz = -Math.sin(th); pts.push({ x: P.cx + dx * Ar, y: P.cy + Ay, z: P.cz + dz * Ar, r: .09 }, { x: P.cx + dx * Tr, y: P.cy + Ty, z: P.cz + dz * Tr, r: .1 }); }
   return pts;
 }
-function dotsTex(bg, dot) {
-  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
-  x.fillStyle = bg; x.fillRect(0, 0, 128, 128); x.fillStyle = dot;
-  [[32, 32], [96, 96]].forEach(([a, b]) => { x.beginPath(); x.arc(a, b, 13, 0, 7); x.fill(); });
-  const t = new T3.CanvasTexture(c); t.wrapS = t.wrapT = T3.RepeatWrapping; return t;
+// a canvas drawn once and used as a colour texture
+function cvTex(w, h, draw, rep) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new T3.CanvasTexture(c); t.encoding = T3.sRGBEncoding; t.anisotropy = 4;
+  if (rep) { t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(rep[0], rep[1]); }
+  return t;
 }
+const mix3 = (a, b, k) => '#' + new T3.Color(a).lerp(new T3.Color(b), k).getHexString();
 function box3(m, w, h, d, x, y, z, sh) { const me = new T3.Mesh(new T3.BoxGeometry(w, h, d), m); me.position.set(x, y, z); me.receiveShadow = true; me.castShadow = !!sh; return me; }
+// a box with softly rounded edges, like moulded cabinet panels
+function rbox3(m, w, h, d, x, y, z, r = .1) {
+  const s = new T3.Shape(), a = w / 2 - r, b = h / 2 - r;
+  s.moveTo(-a, -b); s.lineTo(a, -b); s.lineTo(a, b); s.lineTo(-a, b); s.lineTo(-a, -b);
+  const g = new T3.ExtrudeGeometry(s, { depth: d - 2 * r, bevelEnabled: true, bevelThickness: r, bevelSize: r, bevelSegments: 4, curveSegments: 4 });
+  g.translate(0, 0, -(d - 2 * r) / 2);
+  const me = new T3.Mesh(g, m); me.position.set(x, y, z); me.receiveShadow = true; return me;
+}
 function glass3(w, h, x, y, z, ry) {
-  const me = new T3.Mesh(new T3.PlaneGeometry(w, h), new T3.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0, metalness: 0, transparent: true, opacity: .06, depthWrite: false, side: T3.DoubleSide, envMapIntensity: 1.5 }));
+  const me = new T3.Mesh(new T3.PlaneGeometry(w, h), new T3.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0, metalness: 0, transparent: true, opacity: .03, depthWrite: false, side: T3.DoubleSide, envMapIntensity: .6 }));
   me.position.set(x, y, z); me.rotation.y = ry || 0; return me;
 }
-// a soft studio to reflect in the chrome claw, the capsules and the glass
+// an arcade hall to reflect in the chrome, the paint, the capsules and the glass: warm ceiling panels and coloured neon
 function envFor(ren) {
   const pm = new T3.PMREMGenerator(ren), s = new T3.Scene();
-  const sky = new T3.Mesh(new T3.SphereGeometry(20, 16, 8), new T3.MeshBasicMaterial({ color: '#f3f0ff', side: T3.BackSide })); s.add(sky);
-  [[0, 12, 0, 14, 3], [-14, 5, 4, 3, 6], [14, 6, -3, 3, 8], [0, 4, 15, 10, 2]].forEach(([x, y, z, w, h]) => { const p = new T3.Mesh(new T3.PlaneGeometry(w, h), new T3.MeshBasicMaterial({ color: '#ffffff', side: T3.DoubleSide })); p.position.set(x, y, z); p.lookAt(0, 0, 0); s.add(p); });
-  const fl = new T3.Mesh(new T3.PlaneGeometry(40, 40), new T3.MeshBasicMaterial({ color: '#ffc6dc' })); fl.rotation.x = -Math.PI / 2; fl.position.y = -6; s.add(fl);
+  const sky = new T3.Mesh(new T3.SphereGeometry(20, 16, 8), new T3.MeshBasicMaterial({ color: '#d9dcef', side: T3.BackSide })); s.add(sky);
+  [[0, 12, 0, 14, 3, '#ffffff'], [-14, 5, 4, 3, 6, '#ffffff'], [14, 6, -3, 3, 8, '#ffffff'], [0, 4, 15, 10, 2, '#ffffff'], [-9, 2, -10, 6, 1, '#ff8ab3'], [10, 2, 9, 6, 1, '#6ad0ff']].forEach(([x, y, z, w, h, c]) => { const p = new T3.Mesh(new T3.PlaneGeometry(w, h), new T3.MeshBasicMaterial({ color: c, side: T3.DoubleSide })); p.position.set(x, y, z); p.lookAt(0, 0, 0); s.add(p); });
+  const fl = new T3.Mesh(new T3.PlaneGeometry(40, 40), new T3.MeshBasicMaterial({ color: '#5a5f80' })); fl.rotation.x = -Math.PI / 2; fl.position.y = -6; s.add(fl);
   const t = pm.fromScene(s, .04).texture; pm.dispose(); return t;
+}
+// the lit sign on the roof: the machine's name between two stars
+function signTex(M) {
+  let t;
+  const draw = (x, w, h) => {
+    const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#ffffff'); g.addColorStop(1, mix3(M.c, '#ffffff', .72)); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.fillStyle = mix3(M.c, '#ffffff', .5); for (let i = 0; i < 26; i++) { x.beginPath(); x.arc((i * 97) % w, 18 + (i * 53) % (h - 36), 5 + i % 3 * 2, 0, 7); x.fill(); }
+    x.font = `${h * .62}px Jua, 'Gowun Dodum', sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.lineJoin = 'round'; x.lineWidth = h * .14; x.strokeStyle = '#ffffff'; x.strokeText(M.name, w / 2, h * .54);
+    x.fillStyle = M.d; x.fillText(M.name, w / 2, h * .54);
+    const star = (cx, cy, r) => { x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; x.lineTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q); } x.closePath(); x.fillStyle = '#ffc93c'; x.fill(); x.lineWidth = 6; x.strokeStyle = '#ffffff'; x.stroke(); };
+    const tw = Math.min(w * .7, x.measureText(M.name).width); star(w / 2 - tw / 2 - h * .5, h * .52, h * .26); star(w / 2 + tw / 2 + h * .5, h * .52, h * .26);
+  };
+  t = cvTex(1024, 144, draw);
+  // the font may still be loading the first time: draw again once it is here
+  try { if (!document.fonts.check(`40px Jua`)) document.fonts.load(`40px Jua`).then(() => { const c = t.image; draw(c.getContext('2d'), c.width, c.height); t.needsUpdate = true; }).catch(() => {}); } catch (e) {}
+  return t;
+}
+// a small lit label, e.g. above the prize door
+function labelTex(text, bg, fg) {
+  return cvTex(256, 64, (x, w, h) => { x.fillStyle = bg; x.fillRect(0, 0, w, h); x.font = `${h * .72}px Jua, 'Gowun Dodum', sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = fg; x.fillText(text, w / 2, h * .56); });
 }
 // the cabinet, glass box, gantry, claw, prize hole and door, coin slot, timer lights
 function build3(P, mk) {
-  const M = MACH[mk], sc = new T3.Scene(), body = m3(M.c, { roughness: .35, metalness: .05 }), deep = m3(M.d, { roughness: .4 }), whiteM = m3('#ffffff', { roughness: .4 }), navy = m3('#3b4270', { roughness: .5 });
+  const M = MACH[mk], sc = new T3.Scene();
+  const paint = c => new T3.MeshPhysicalMaterial({ color: c, roughness: .34, metalness: 0, clearcoat: 1, clearcoatRoughness: .14 });
+  const body = paint(M.c), deep = paint(M.d), whiteM = paint('#ffffff');
+  const chrome = new T3.MeshStandardMaterial({ color: '#f2f4fa', metalness: 1, roughness: .14 });
+  const black = new T3.MeshPhysicalMaterial({ color: '#1b1f36', roughness: .3, clearcoat: .8, clearcoatRoughness: .2 });
+  const lit = c => new T3.MeshBasicMaterial({ color: c });
   sc.environment = envFor(P.ren);
-  sc.add(new T3.HemisphereLight('#ffffff', '#ffd2e4', .35));
-  const sun = new T3.DirectionalLight('#fffaf0', .62); sun.position.set(.3, 12, .8); sun.castShadow = true;
-  Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 2, far: 16 }); sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.002; sun.shadow.radius = 3;
+  sc.add(new T3.HemisphereLight('#ffffff', mix3(M.c, '#ffffff', .5), .4));
+  const sun = new T3.DirectionalLight('#fff6ea', 1.25); sun.position.set(.3, 12, .8); sun.castShadow = true;
+  Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 2, far: 16 }); sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.002; sun.shadow.radius = 4;
   sc.add(sun); sc.add(sun.target);
-  const fill = new T3.DirectionalLight('#ffffff', .25); fill.position.set(0, 3, 10); sc.add(fill);
-  const inner = new T3.PointLight(M.c, .45, 9); inner.position.set(0, 4.6, .5); sc.add(inner);
-  sc.add(box3(body, 7.2, 2.4, 4.8, 0, -1.2, 0));
-  sc.add(box3(deep, 7.3, .22, 4.9, 0, -.02, 0));
-  [-1, 1].forEach(sx => [-1, 1].forEach(sz => sc.add(box3(body, .3, 5.7, .3, sx * 3.3, 2.85, sz * 2.25))));
+  const fill = new T3.DirectionalLight('#ffffff', .45); fill.position.set(0, 3, 10); sc.add(fill);
+  const inner = new T3.PointLight('#fff4e0', .55, 9); inner.position.set(0, 4.8, .5); sc.add(inner);
+  // a soft shadow on the floor under the machine
+  const shadow = new T3.Mesh(new T3.PlaneGeometry(10, 7), new T3.MeshBasicMaterial({ transparent: true, depthWrite: false, map: cvTex(128, 128, (x, w) => { const g = x.createRadialGradient(w / 2, w / 2, 8, w / 2, w / 2, w / 2); g.addColorStop(0, 'rgba(30,30,60,.4)'); g.addColorStop(.6, 'rgba(30,30,60,.16)'); g.addColorStop(1, 'rgba(30,30,60,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); }) }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.set(0, -2.42, .2); sc.add(shadow);
+  // lower cabinet: moulded paint, a printed front, a chrome band on top and a dark kick plate
+  sc.add(rbox3(body, 7.2, 2.2, 4.8, 0, -1.1, 0, .14));
+  sc.add(rbox3(black, 7.1, .26, 4.7, 0, -2.27, 0, .08));
+  const art = new T3.Mesh(new T3.PlaneGeometry(6.8, 1.86), new T3.MeshPhysicalMaterial({ roughness: .3, clearcoat: 1, map: cvTex(512, 140, (x, w, h) => {
+    const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, M.c); g.addColorStop(1, M.d); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.fillStyle = 'rgba(255,255,255,.16)'; for (let i = -4; i < 14; i++) { x.beginPath(); x.moveTo(i * 44, h); x.lineTo(i * 44 + 22, h); x.lineTo(i * 44 + 22 + h * .6, 0); x.lineTo(i * 44 + h * .6, 0); x.fill(); }
+    x.fillStyle = 'rgba(255,255,255,.9)'; x.fillRect(0, 4, w, 3);
+  }) }));
+  art.position.set(0, -1.17, 2.405); art.receiveShadow = true; sc.add(art);
+  sc.add(rbox3(deep, 7.34, .24, 4.94, 0, -.02, 0, .06));
+  sc.add(box3(chrome, 7.36, .05, .05, 0, .1, 2.47)); sc.add(box3(chrome, 7.36, .05, .05, 0, -.14, 2.47));
+  // four corner posts, chrome on the inside edge
+  [-1, 1].forEach(sx => [-1, 1].forEach(sz => { const p = rbox3(body, .32, 5.7, .32, sx * 3.3, 2.85, sz * 2.25, .06); p.castShadow = true; sc.add(p); if (sz > 0) sc.add(box3(chrome, .05, 5.5, .05, sx * 3.13, 2.85, 2.38)); }));
+  // the roof and its lit sign, with chasing bulbs above and below
   P.roof = new T3.Group(); sc.add(P.roof);
-  P.roof.add(box3(body, 7.2, 1.1, 4.8, 0, 6.15, 0));
-  P.roof.add(box3(whiteM, 6.2, .75, .1, 0, 6.15, 2.42));
-  // LED strip under the roof, glowing down into the box
-  P.roof.add(box3(new T3.MeshBasicMaterial({ color: '#fffbe8' }), 6.0, .06, .12, 0, 5.56, 1.9));
-  P.bulbs = Array.from({ length: 9 }, (_, i) => { const b = new T3.Mesh(SPH3, new T3.MeshBasicMaterial({ color: RBS[i % 6] })); b.scale.setScalar(.15); b.position.set(-2.6 + i * .65, 6.15, 2.5); P.roof.add(b); b.userData.c = new T3.Color(RBS[i % 6]); return b; });
-  const wall = new T3.Mesh(new T3.PlaneGeometry(6.6, 5.4), new T3.MeshStandardMaterial({ map: dotsTex('#fff4fa', M.c + '55'), roughness: .9 })); wall.material.map.repeat.set(5, 4); wall.position.set(0, 2.7, -2.06); wall.receiveShadow = true; sc.add(wall);
-  const floorM = m3('#ffc2da', { roughness: .9 });
+  P.roof.add(rbox3(body, 7.3, 1.2, 4.9, 0, 6.2, 0, .14));
+  P.roof.add(rbox3(deep, 6.7, 1.0, .12, 0, 6.18, 2.44, .05));
+  const sign = new T3.Mesh(new T3.PlaneGeometry(6.3, .76), new T3.MeshBasicMaterial({ map: signTex(M) })); sign.position.set(0, 6.18, 2.51); P.roof.add(sign);
+  P.roof.add(box3(lit('#fffbe8'), 6.0, .06, .12, 0, 5.56, 1.9)); // LED strip glowing down into the box
+  const bulbAt = [];
+  for (let i = 0; i < 12; i++) bulbAt.push([-3.08 + i * .56, 6.64]);
+  for (let i = 11; i >= 0; i--) bulbAt.push([-3.08 + i * .56, 5.72]);
+  P.bulbs = bulbAt.map(([x, y], i) => { const b = new T3.Mesh(SPH3, new T3.MeshBasicMaterial({ color: RBS[i % 6] })); b.scale.set(.11, .11, .06); b.position.set(x, y, 2.52); P.roof.add(b); b.userData.c = new T3.Color(RBS[i % 6]); return b; });
+  // inside: a printed backdrop, two LED tubes in the back corners and a felt floor
+  const wall = new T3.Mesh(new T3.PlaneGeometry(6.6, 5.4), new T3.MeshStandardMaterial({ roughness: .85, map: cvTex(512, 420, (x, w, h) => {
+    const g = x.createRadialGradient(w / 2, h * .45, 30, w / 2, h * .5, w * .7); g.addColorStop(0, mix3(M.c, '#ffffff', .7)); g.addColorStop(.6, mix3(M.c, '#ffffff', .35)); g.addColorStop(1, M.c); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.strokeStyle = 'rgba(255,255,255,.28)'; x.lineWidth = 14; for (let r = 90; r < w; r += 110) { x.beginPath(); x.arc(w / 2, h * 1.05, r, Math.PI, 0); x.stroke(); }
+    x.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 18; i++) { x.beginPath(); x.arc((i * 131) % w, (i * 71) % (h * .6) + 20, 4 + i % 3 * 3, 0, 7); x.fill(); }
+  }) }));
+  wall.position.set(0, 2.7, -2.06); wall.receiveShadow = true; sc.add(wall);
+  [-1, 1].forEach(s => { sc.add(box3(lit(mix3(M.c, '#ffffff', .55)), .07, 5.2, .07, s * 3.02, 2.75, -1.98)); });
+  const floorM = new T3.MeshStandardMaterial({ roughness: 1, map: cvTex(128, 128, (x, w, h) => { x.fillStyle = mix3(M.c, '#ffffff', .45); x.fillRect(0, 0, w, h); for (let i = 0; i < 1400; i++) { x.fillStyle = Math.random() < .5 ? 'rgba(255,255,255,.14)' : 'rgba(0,0,0,.06)'; x.fillRect(Math.random() * w, Math.random() * h, 2, 2); } }, [4, 4]) });
   const f1 = new T3.Mesh(new T3.PlaneGeometry(4.8, 4.15), floorM); f1.rotation.x = -Math.PI / 2; f1.position.set(.75, .0, .025); f1.receiveShadow = true; sc.add(f1);
   const f2 = new T3.Mesh(new T3.PlaneGeometry(1.5, 2.67), floorM); f2.rotation.x = -Math.PI / 2; f2.position.set(-2.4, .0, -.715); f2.receiveShadow = true; sc.add(f2);
-  const acr = new T3.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0, transparent: true, opacity: .28, depthWrite: false, side: T3.DoubleSide });
+  // the prize chute: clear acrylic walls with a yellow edge, dark below
+  const acr = new T3.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0, transparent: true, opacity: .26, depthWrite: false, side: T3.DoubleSide, clearcoat: 1, envMapIntensity: 1.6 });
   const c1 = new T3.Mesh(new T3.PlaneGeometry(1.5, RIM3), acr); c1.position.set(-2.4, RIM3 / 2, .62); sc.add(c1);
   const c2 = new T3.Mesh(new T3.PlaneGeometry(1.48, RIM3), acr); c2.rotation.y = Math.PI / 2; c2.position.set(-1.65, RIM3 / 2, 1.36); sc.add(c2);
-  const rim = m3('#ffd93d', { roughness: .3 }); sc.add(box3(rim, 1.55, .12, .12, -2.4, RIM3, .62)); sc.add(box3(rim, .12, .12, 1.5, -1.65, RIM3, 1.36));
-  const hole = new T3.Mesh(new T3.PlaneGeometry(1.5, 1.48), new T3.MeshBasicMaterial({ color: '#1d2142' })); hole.rotation.x = -Math.PI / 2; hole.position.set(-2.4, -.6, 1.36); sc.add(hole);
-  [[1.5, .6, -2.4, -.3, .62, 0], [1.5, .6, -2.4, -.3, 2.1, Math.PI], [1.48, .6, -3.15, -.3, 1.36, Math.PI / 2], [1.48, .6, -1.65, -.3, 1.36, -Math.PI / 2]].forEach(([w, h, x, y, z, ry]) => { const p = new T3.Mesh(new T3.PlaneGeometry(w, h), new T3.MeshBasicMaterial({ color: '#2a2f55', side: T3.DoubleSide })); p.position.set(x, y, z); p.rotation.y = ry; sc.add(p); });
+  const rim = paint('#ffd23c'); sc.add(box3(rim, 1.55, .1, .1, -2.4, RIM3, .62)); sc.add(box3(rim, .1, .1, 1.5, -1.65, RIM3, 1.36));
+  const hole = new T3.Mesh(new T3.PlaneGeometry(1.5, 1.48), new T3.MeshBasicMaterial({ color: '#14172c' })); hole.rotation.x = -Math.PI / 2; hole.position.set(-2.4, -.6, 1.36); sc.add(hole);
+  [[1.5, .6, -2.4, -.3, .62, 0], [1.5, .6, -2.4, -.3, 2.1, Math.PI], [1.48, .6, -3.15, -.3, 1.36, Math.PI / 2], [1.48, .6, -1.65, -.3, 1.36, -Math.PI / 2]].forEach(([w, h, x, y, z, ry]) => { const p = new T3.Mesh(new T3.PlaneGeometry(w, h), new T3.MeshBasicMaterial({ color: '#232745', side: T3.DoubleSide })); p.position.set(x, y, z); p.rotation.y = ry; sc.add(p); });
+  // glass on three sides with a chrome header, and a few soft reflections
   sc.add(glass3(6.6, 5.4, 0, 2.8, 2.15)); sc.add(glass3(4.3, 5.4, -3.15, 2.8, 0, Math.PI / 2)); sc.add(glass3(4.3, 5.4, 3.15, 2.8, 0, Math.PI / 2));
-  [[-1.2, .9], [-.3, .35], [2.2, .5]].forEach(([x, w]) => { const s = new T3.Mesh(new T3.PlaneGeometry(w, 6.2), new T3.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .1, depthWrite: false })); s.position.set(x, 2.8, 2.17); s.rotation.z = -.45; sc.add(s); });
-  const rail = m3('#9aa3c0', { metalness: .7, roughness: .3 });
+  sc.add(box3(chrome, 6.3, .07, .07, 0, 5.5, 2.2));
+  const sheen = new T3.Mesh(new T3.PlaneGeometry(6.3, 5.3), new T3.MeshBasicMaterial({ transparent: true, depthWrite: false, map: cvTex(256, 216, (x, w, h) => {
+    const band = (a, bw, o) => { const g = x.createLinearGradient(a, 0, a + bw, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, `rgba(255,255,255,${o})`); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(a, 0, bw, h); };
+    x.setTransform(1, 0, -.42, 1, h * .42, 0); band(-10, 64, .34); band(66, 18, .26); band(196, 36, .2);
+  }) }));
+  sheen.position.set(0, 2.85, 2.17); sc.add(sheen);
+  // the gantry: chrome rails, a bridge and a little motor cart
+  const rail = new T3.MeshStandardMaterial({ color: '#c9cfdd', metalness: 1, roughness: .26 });
   [-1, 1].forEach(s => sc.add(box3(rail, .14, .14, 4.2, s * 3.0, RAIL3 + .05, 0)));
-  P.bridge = box3(rail, 6.1, .14, .16, 0, RAIL3 + .05, 0); sc.add(P.bridge);
-  P.cart = box3(m3('#6d7699', { metalness: .6, roughness: .35 }), .55, .3, .55, 0, RAIL3 - .08, 0, true); sc.add(P.cart);
-  P.cable = new T3.Mesh(new T3.CylinderGeometry(.03, .03, 1, 8), m3('#4a5280', { metalness: .5, roughness: .4 })); sc.add(P.cable);
-  const cl = claw3(); P.clawG = cl.g; P.arms = cl.arms; sc.add(cl.g);
+  P.bridge = box3(rail, 6.1, .12, .18, 0, RAIL3 + .05, 0); sc.add(P.bridge);
+  P.cart = new T3.Group(); sc.add(P.cart);
+  const motor = rbox3(black, .56, .3, .5, 0, 0, 0, .06); motor.castShadow = true; P.cart.add(motor);
+  P.cart.add(box3(chrome, .6, .06, .54, 0, -.17, 0)); P.cart.add(box3(deep, .3, .08, .52, 0, .18, 0));
+  P.cable = new T3.Mesh(new T3.CylinderGeometry(.026, .026, 1, 8), new T3.MeshStandardMaterial({ color: '#8f96aa', metalness: .9, roughness: .38 })); sc.add(P.cable);
+  const cl = claw3(M); P.clawG = cl.g; P.arms = cl.arms; sc.add(cl.g);
   P.guide = new T3.Mesh(new T3.TorusGeometry(.42, .028, 8, 30),
     new T3.MeshBasicMaterial({ color: '#ffd24c', transparent: true, opacity: .9, depthWrite: false }));
   P.guide.rotation.x = -Math.PI / 2; P.guide.visible = false; sc.add(P.guide);
-  sc.add(box3(navy, 1.5, 1.25, .08, -2.3, -1.25, 2.42));
+  // the control deck in front of the glass: a ball-top joystick and a big lit push button that move with the player
+  sc.add(rbox3(body, 7.3, .3, .95, 0, .02, 2.9, .1));
+  sc.add(box3(chrome, 7.3, .04, .04, 0, -.12, 3.38));
+  sc.add(rbox3(black, 5.2, .04, .62, .3, .18, 2.9, .02));
+  const base = new T3.Mesh(new T3.CylinderGeometry(.26, .3, .06, 28), chrome); base.position.set(-.2, .22, 2.9); sc.add(base);
+  P.stick = new T3.Group(); P.stick.position.set(-.2, .24, 2.9); sc.add(P.stick);
+  const shaft = new T3.Mesh(new T3.CylinderGeometry(.045, .045, .5, 12), chrome); shaft.position.y = .25; P.stick.add(shaft);
+  const ballTop = new T3.Mesh(SPH3, new T3.MeshPhysicalMaterial({ color: '#ff3d5e', roughness: .18, clearcoat: 1, clearcoatRoughness: .05 })); ballTop.scale.setScalar(.2); ballTop.position.y = .54; ballTop.castShadow = true; P.stick.add(ballTop);
+  const ring = new T3.Mesh(new T3.CylinderGeometry(.36, .38, .08, 32), chrome); ring.position.set(1.55, .22, 2.9); sc.add(ring);
+  P.push3 = new T3.Mesh(new T3.SphereGeometry(.3, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), new T3.MeshPhysicalMaterial({ color: '#ff2d50', emissive: '#ff2d50', emissiveIntensity: .25, roughness: .2, clearcoat: 1, clearcoatRoughness: .05 }));
+  P.push3.scale.y = .55; P.push3.position.set(1.55, .26, 2.9); sc.add(P.push3);
+  [[.55, '#3ba7ff'], [2.55, '#ffd23c']].forEach(([x, c]) => { const r = new T3.Mesh(new T3.CylinderGeometry(.16, .17, .05, 20), chrome); r.position.set(x, .21, 2.9); sc.add(r); const d = new T3.Mesh(new T3.SphereGeometry(.12, 18, 9, 0, Math.PI * 2, 0, Math.PI / 2), new T3.MeshPhysicalMaterial({ color: c, roughness: .2, clearcoat: 1 })); d.scale.y = .5; d.position.set(x, .23, 2.9); sc.add(d); });
+  // prize door: a lit label, a chrome frame round a dark opening and a clear flap that swings in
+  const lbl = new T3.Mesh(new T3.PlaneGeometry(1.5, .4), new T3.MeshBasicMaterial({ map: labelTex(tt('선물', 'PRIZE'), '#fff4c2', M.d) })); lbl.position.set(-2.3, -.39, 2.42); sc.add(lbl);
+  sc.add(box3(black, 1.5, 1.25, .08, -2.3, -1.25, 2.42));
+  [[1.66, .1, 0, .67], [1.66, .1, 0, -.67], [.1, 1.44, .78, 0], [.1, 1.44, -.78, 0]].forEach(([w, h, x, y]) => sc.add(box3(chrome, w, h, .08, -2.3 + x, -1.25 + y, 2.47)));
   P.doorHit = box3(new T3.MeshBasicMaterial({ visible: false }), 1.7, 1.45, .6, -2.3, -1.25, 2.6); sc.add(P.doorHit);
-  P.flap = new T3.Mesh(new T3.PlaneGeometry(1.3, .95), new T3.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0, transparent: true, opacity: .22, depthWrite: false })); P.flap.position.set(-2.3, -.82, 2.75); P.flap.geometry.translate(0, -.475, 0); sc.add(P.flap);
+  P.flap = new T3.Mesh(new T3.PlaneGeometry(1.3, .95), new T3.MeshPhysicalMaterial({ color: '#e9f2ff', roughness: .05, transparent: true, opacity: .3, depthWrite: false, clearcoat: 1, envMapIntensity: 1.6 })); P.flap.position.set(-2.3, -.82, 2.75); P.flap.geometry.translate(0, -.475, 0); sc.add(P.flap);
   const gm = new T3.MeshBasicMaterial({ color: '#ffe066', transparent: true, opacity: 0 }); P.glow = { material: gm };
-  [[1.66, .12, 0, .69], [1.66, .12, 0, -.69], [.12, 1.5, .77, 0], [.12, 1.5, -.77, 0]].forEach(([w, h, x, y]) => { const b = new T3.Mesh(new T3.PlaneGeometry(w, h), gm); b.position.set(-2.3 + x, -1.25 + y, 2.79); sc.add(b); });
-  sc.add(box3(whiteM, .55, .75, .06, -.85, -1.15, 2.42)); sc.add(box3(navy, .12, .45, .06, -.85, -1.15, 2.46));
-  P.coin3 = new T3.Mesh(new T3.CylinderGeometry(.17, .17, .05, 24), m3('#ffc93c', { metalness: .8, roughness: .25 })); P.coin3.rotation.x = Math.PI / 2; P.coin3.visible = false; sc.add(P.coin3);
-  sc.add(box3(navy, 3.2, .5, .06, 1.35, -1.15, 2.42));
-  P.leds3 = Array.from({ length: 10 }, (_, i) => { const b = new T3.Mesh(SPH3, new T3.MeshBasicMaterial({ color: '#59618f' })); b.scale.setScalar(.1); b.position.set(-.05 + i * .31, -1.15, 2.48); sc.add(b); return b; });
+  [[1.66, .12, 0, .69], [1.66, .12, 0, -.69], [.12, 1.5, .77, 0], [.12, 1.5, -.77, 0]].forEach(([w, h, x, y]) => { const b = new T3.Mesh(new T3.PlaneGeometry(w, h), gm); b.position.set(-2.3 + x, -1.25 + y, 2.52); sc.add(b); });
+  // coin door: a chrome plate with a red-lit slot
+  sc.add(rbox3(chrome, .62, .86, .08, -.85, -1.15, 2.42, .03));
+  sc.add(box3(lit('#ff4d5e'), .2, .54, .04, -.85, -1.15, 2.47)); sc.add(box3(black, .1, .44, .04, -.85, -1.15, 2.49));
+  P.coin3 = new T3.Mesh(new T3.CylinderGeometry(.17, .17, .05, 24), new T3.MeshStandardMaterial({ color: '#ffcf4a', metalness: 1, roughness: .22 })); P.coin3.rotation.x = Math.PI / 2; P.coin3.visible = false; sc.add(P.coin3);
+  // the timer: a dark glossy panel of lights in a chrome frame
+  sc.add(box3(chrome, 3.3, .6, .05, 1.35, -1.15, 2.415)); sc.add(box3(black, 3.2, .5, .06, 1.35, -1.15, 2.44));
+  P.leds3 = Array.from({ length: 10 }, (_, i) => { const b = new T3.Mesh(SPH3, new T3.MeshBasicMaterial({ color: '#59618f' })); b.scale.set(.1, .1, .05); b.position.set(-.05 + i * .31, -1.15, 2.48); sc.add(b); return b; });
   // a ball pit floor (decoration, it does not move)
-  for (let i = 0; i < 30; i++) { const x = -1.5 + Math.random() * 4.6, z = -1.9 + Math.random() * 3.8; sc.add(ball3(m3(RBS[i % 6], { roughness: .3 }), .14 + Math.random() * .05, x, .1, z, 1, 1, 1, false)); }
-  sc.traverse(o => { const m = o.material; if (m && m.envMapIntensity !== undefined && m.metalness < .5) m.envMapIntensity = .3; });
+  for (let i = 0; i < 30; i++) { const x = -1.5 + Math.random() * 4.6, z = -1.9 + Math.random() * 3.8; sc.add(ball3(new T3.MeshPhysicalMaterial({ color: RBS[i % 6], roughness: .25, clearcoat: 1 }), .14 + Math.random() * .05, x, .1, z, 1, 1, 1, false)); }
+  sc.traverse(o => { const m = o.material; if (!m) return; if (m.isMeshBasicMaterial) m.toneMapped = false; // lights and signs keep their exact colour
+    else if (m.metalness < .5 && m.envMapIntensity === 1) m.envMapIntensity = m.clearcoat ? .55 : .3; });
   P.scene = sc;
 }
 /* ---- the prizes as physics bodies (spheres) ---- */
@@ -5254,7 +5349,7 @@ function sync3(b) {
   b.g.position.set(b.px, b.py, b.pz); b.g.quaternion.copy(b.q);
 }
 function fit3(P) {
-  const w = P.stage.clientWidth, h = P.stage.clientHeight; if (!w || !h) return;
+  const w = P.svg.clientWidth, h = P.svg.clientHeight; if (!w || !h) return; // the hint sits above the canvas, so the sign stays readable
   P.ren.setSize(w, h, false); const c = P.cam; c.aspect = w / h;
   const t = Math.tan(c.fov * Math.PI / 360); P.dist = Math.max(4.75 / t, 4.0 / (t * c.aspect));
   cam3(P, 0);
@@ -5289,7 +5384,7 @@ function startClaw3(mk) {
     : `<div class="pairs cslots">${`<span class="pr coin">${COIN}</span>`.repeat(C_TRIES)}</div>`;
   const body = () => `<div class="bar">${HOME_BTN()}<div class="prog">${hud}</div><span class="spacer"></span></div>
     <div class="cwrap"><div class="cin3">
-      <div class="cstage"><p class="chint" role="status">${tt('준비 중', 'Getting ready')}</p><button type="button" class="cview" aria-pressed="false">${tt('위에서 보기', 'Top view')}</button><button type="button" class="cprize" hidden>${tt('선물 꺼내기', 'Take out prize')}</button></div>
+      <div class="cstage"><p class="chint" role="status">${tt('준비 중', 'Getting ready')}</p><button type="button" class="cview" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg><span>${tt('위에서 보기', 'Top view')}</span></button><button type="button" class="cprize" hidden>${tt('선물 꺼내기', 'Take out prize')}</button></div>
       <div class="cpad3"><button class="carr" data-dx="0" data-dz="-1" aria-label="${tt('안쪽으로', 'Back')}">${ARR4(-90)}</button><button class="carr" data-dx="-1" data-dz="0" aria-label="${tt('왼쪽', 'Left')}">${ARR4(180)}</button><span class="cknob"></span><button class="carr" data-dx="1" data-dz="0" aria-label="${tt('오른쪽', 'Right')}">${ARR4(0)}</button><button class="carr" data-dx="0" data-dz="1" aria-label="${tt('앞으로', 'Forward')}">${ARR4(90)}</button></div>
       <button class="cbtn" aria-label="${tt('뽑기', 'Grab')}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 8v24M13 22l11 11 11-11" stroke="#fff" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 41h20" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></button>
     </div></div>`;
@@ -5302,7 +5397,7 @@ function startClaw3(mk) {
       zoom: 0, shake: 0, camX: 0, dist: 14, overhead: false, view: 0, tick: 0, edge: false, acc: 0,
       slots: [...root.querySelectorAll('.cslots .pr')], btn: root.querySelector('.cbtn'), stage: root.querySelector('.cstage'), hint: root.querySelector('.chint'),
       collect: root.querySelector('.cprize'), tbar: root.querySelector('.ctbar i'), cnt: root.querySelector('.ccount') };
-    P.ren = new T3.WebGLRenderer({ antialias: true, alpha: true }); P.ren.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); P.ren.shadowMap.enabled = true; P.ren.shadowMap.type = T3.PCFSoftShadowMap;
+    P.ren = new T3.WebGLRenderer({ antialias: true, alpha: true }); P.ren.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); P.ren.shadowMap.enabled = true; P.ren.shadowMap.type = T3.PCFSoftShadowMap; P.ren.outputEncoding = T3.sRGBEncoding; P.ren.toneMapping = T3.NoToneMapping;
     P.stage.appendChild(P.ren.domElement); P.svg = P.ren.domElement;
     build3(P, mk); fill3(P, mk, G.seed);
     P.cam = new T3.PerspectiveCamera(34, 1, .5, 60); fit3(P);
@@ -5312,7 +5407,7 @@ function startClaw3(mk) {
     const viewButton = root.querySelector('.cview');
     viewButton.addEventListener('click', () => {
       P.overhead = !P.overhead;
-      viewButton.setAttribute('aria-pressed', String(P.overhead));
+      viewButton.setAttribute('aria-pressed', String(P.overhead)); viewButton.querySelector('span').textContent = P.overhead ? tt('앞에서 보기', 'Front view') : tt('위에서 보기', 'Top view');
       if (window.ModuData?.reducedMotion() || matchMedia('(prefers-reduced-motion: reduce)').matches) P.view = Number(P.overhead);
       sfx.tap();
     });
@@ -5455,6 +5550,12 @@ function loop3(now) {
     draw3(P, now);
     const n = Math.max(1, Math.round(dt * 120)); for (let i = 0; i < n; i++) phys3(P, dt / n);
     P.bodies.forEach(sync3);
+    if (P.stick) { // the joystick leans the way the claw travels; the button sinks while the claw is busy
+      const r = P.stick.rotation, k = Math.min(1, dt * 14);
+      r.z += (-P.vx / SPEED3 * .42 - r.z) * k; r.x += (P.vz / SPEED3 * .42 - r.x) * k;
+      const down = P.phase === 'busy'; P.push3.position.y += ((down ? .19 : .26) - P.push3.position.y) * k;
+      P.push3.material.emissiveIntensity = P.phase === 'move' ? .25 + .2 * Math.sin(now / 260) : .08;
+    }
     cam3(P, now);
     P.ren.render(P.scene, P.cam);
   });
