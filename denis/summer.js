@@ -46,13 +46,24 @@
     [1, -130], [1, -50], [1, 110],
     [2, -90], [2, -10], [2, 70]
   ];
-  // Bananas fall in rounds: one, two or three at once. The first round is a single banana; the order
-  // of the rest, which floor each falls from, the time between rounds and where they fall change
-  // every time. A round starts only after the last one has landed, and counts once all of it has.
-  const roundSizes = [1, 1, 2, 1, 2, 3, 2, 1, 3, 2];
-  // Bananas that fall together land at least this far apart, so there is always room between them.
-  const bananaGap = 120;
+  // Bananas fall in rounds, and the rounds get harder in three steps: [how many, of them bunches].
+  // First single bananas with time to spare, then a big bunch joins in, then three at once with
+  // less rest. The first round is always one banana; the order within each step, which floor each
+  // falls from and where they fall change every time. A round starts only after the last one has
+  // landed, and counts once all of it has.
+  const roundSteps = [
+    { rounds: [[1, 0], [1, 0], [2, 0]], rest: .6 },
+    { rounds: [[2, 1], [2, 0], [3, 0], [2, 1]], rest: .35 },
+    { rounds: [[3, 1], [3, 1], [3, 0]], rest: .1 }
+  ];
+  const roundCount = roundSteps.reduce((sum, step) => sum + step.rounds.length, 0);
+  // How far from its middle a banana or a bunch hits the runner. Things that fall together leave
+  // at least this much room between them, so there is always somewhere to stand.
+  const reachOf = item => (item.bunch ? 40 : 26);
+  const room = 68;
+  // A monkey shakes a little longer before a heavy bunch comes down.
   const shakeTime = .8;
+  const bunchShakeTime = 1.05;
   const longestFall = .85;
 
   const walkSpeed = 230;
@@ -115,7 +126,7 @@
 
   function showCount() {
     count.textContent = onLand()
-      ? `${roundsPassed} / ${roundSizes.length}`
+      ? `${roundsPassed} / ${roundCount}`
       : `${passed} / ${sharkTimes.length}`;
   }
 
@@ -219,16 +230,22 @@
   }
 
   function makeBananas() {
-    const sizes = [roundSizes[0], ...shuffle(roundSizes.slice(1))];
+    const plan = roundSteps.flatMap((step, index) => {
+      const rounds = index ? shuffle(step.rounds.slice()) : [step.rounds[0], ...shuffle(step.rounds.slice(1))];
+      return rounds.map(([size, bunches]) => ({ size, bunches, rest: step.rest }));
+    });
     let drop = stopAt + 1.4;
     let last = drop;
-    const made = sizes.flatMap((size, round) => {
-      if (round) drop = last + longestFall + shakeTime + .1 + Math.random() * .4;
+    const made = plan.flatMap(({ size, bunches, rest }, round) => {
+      const shake = bunches ? bunchShakeTime : shakeTime;
+      if (round) drop = last + longestFall + shake + rest + Math.random() * .4;
+      // Which of the round are bunches changes every time, the one aimed at the runner included.
+      const kinds = shuffle(Array.from({ length: size }, (_, index) => index < bunches));
       // Bananas of one round let go a little apart; the one aimed at the runner goes first.
-      return Array.from({ length: size }, (_, index) => {
+      return kinds.map((bunch, index) => {
         const at = drop + (index ? Math.random() * .3 : 0);
         last = Math.max(last, at);
-        return { drop: at, fall: longestFall, round, lead: index === 0, x: 0, floor: 0, monkey: 0, aimed: false, down: false };
+        return { drop: at, shake, fall: longestFall, round, bunch, lead: index === 0, x: 0, floor: 0, monkey: 0, aimed: false, down: false };
       });
     });
     finishAt = last + longestFall + 1.2;
@@ -241,20 +258,27 @@
     const taken = [];
     for (const banana of bananas.filter(item => item.round === round)) {
       let x = clamp(runnerX, minX, maxX);
-      for (let tries = 0; !banana.lead && tries < 200; tries++) {
-        x = minX + Math.random() * (maxX - minX);
-        if (taken.every(other => Math.abs(other - x) >= bananaGap)) break;
+      if (!banana.lead) {
+        // Any place far enough from the others, picked at random; failing that, the farthest one.
+        const spare = place => Math.min(...taken.map(other => Math.abs(other.x - place) - reachOf(other) - reachOf(banana) - room));
+        const places = [];
+        for (let place = minX; place <= maxX; place += 4) places.push(place);
+        const free = places.filter(place => spare(place) >= 0);
+        x = free.length ? free[Math.floor(Math.random() * free.length)]
+          : places.reduce((best, place) => (spare(place) > spare(best) ? place : best));
       }
-      taken.push(x);
+      taken.push({ x, bunch: banana.bunch });
       const dx = x - treeX;
-      const floors = [...floorReach.keys()].filter(floor => floorReach[floor] >= Math.abs(dx));
+      // A bunch hangs too low from the lowest floor, down to the runner's head, so it comes from
+      // the floors above; the middle one reaches over the whole walking range.
+      const floors = [...floorReach.keys()].filter(floor => floorReach[floor] >= Math.abs(dx) && !(banana.bunch && floor === 0));
       banana.x = x;
       banana.floor = floors[Math.floor(Math.random() * floors.length)];
       banana.monkey = monkeys.reduce((best, [floor, monkeyX], index) => (
         floor === banana.floor && (best < 0 || Math.abs(monkeyX - dx) < Math.abs(monkeys[best][1] - dx)) ? index : best
       ), -1);
       // A banana from higher up takes longer to fall.
-      banana.fall = clamp(.3 * Math.sqrt((waterline - 6 - hangY(banana)) / 40), .45, longestFall);
+      banana.fall = clamp(.3 * Math.sqrt((groundY(banana) - holdY(banana)) / 40), .45, longestFall);
       banana.aimed = true;
     }
   }
@@ -263,9 +287,13 @@
     return clamp((elapsed - banana.drop) / banana.fall, 0, 1);
   }
 
+  // Where a banana hangs and where it lands; a bunch hangs lower and sits on the ground taller.
+  const holdY = banana => hangY(banana) + (banana.bunch ? 20 : 0);
+  const groundY = banana => waterline - (banana.bunch ? 32 : 6);
+
   function bananaY(banana) {
-    const top = hangY(banana);
-    const ground = waterline - 6;
+    const top = holdY(banana);
+    const ground = groundY(banana);
     return top + (ground - top) * bananaFall(banana) ** 2;
   }
 
@@ -307,7 +335,7 @@
     }
 
     for (const banana of bananas) {
-      if (!banana.aimed && elapsed >= banana.drop - shakeTime) aimRound(banana.round);
+      if (!banana.aimed && elapsed >= banana.drop - banana.shake) aimRound(banana.round);
       if (!banana.aimed || banana.down || elapsed < banana.drop) continue;
       if (elapsed >= banana.drop + banana.fall) {
         banana.down = true;
@@ -319,7 +347,9 @@
       }
       const y = bananaY(banana);
       const head = waterline - elevation - 74;
-      if (Math.abs(banana.x - runnerX) < 26 && y + 8 > head && y - 8 < waterline - elevation) {
+      const below = banana.bunch ? 30 : 8;
+      const above = banana.bunch ? 18 : 8;
+      if (Math.abs(banana.x - runnerX) < reachOf(banana) && y + below > head && y - above < waterline - elevation) {
         hitBanana = banana;
         setMode('bonk');
         return;
@@ -501,6 +531,27 @@
     ellipse(14, -6, 1.8, 1.8, '#6d4c2a');
     ctx.restore();
   }
+
+  // A big bunch: two rows of bananas hanging from one stem, about twice as wide as a banana.
+  // Its middle is at (x, y); the stem reaches 45 up and the bananas 33 down.
+  function drawBunch(x, y, turn) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(turn);
+    ctx.scale(1.5, 1.5);
+    ctx.strokeStyle = '#7a5a2c';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, -30);
+    ctx.lineTo(0, -8);
+    ctx.stroke();
+    for (const k of [-2, -1, 0, 1, 2]) drawBanana(k * 8, 0, Math.PI / 2 + k * .25);
+    for (const k of [-1, 0, 1]) drawBanana(k * 9, 7, Math.PI / 2 + k * .3);
+    ctx.restore();
+  }
+
+  const drawFallen = (item, x, y, turn) => (item.bunch ? drawBunch : drawBanana)(x, y, turn);
 
   function drawMonkey(x, y) {
     ctx.save();
@@ -684,24 +735,26 @@
       }
     }
     if (splash) drawDroplets(runnerX);
-    if (mode === 'bonk' && hitBanana) drawBanana(runnerX + 3, waterline - 80, -.3);
+    if (mode === 'bonk' && hitBanana) drawFallen(hitBanana, runnerX + 3, waterline - (hitBanana.bunch ? 104 : 80), hitBanana.bunch ? 0 : -.3);
   }
 
   function drawBananas(front) {
     for (const item of bananas) {
       if (!item.aimed || item === hitBanana && mode === 'bonk') continue;
       if (item.down) {
-        if (!front) drawBanana(item.x, waterline - 4, 0);
+        if (!front) drawFallen(item, item.x, item.bunch ? groundY(item) : waterline - 4, 0);
         continue;
       }
       const falling = elapsed >= item.drop;
       if (!front) {
-        const growth = clamp((elapsed - (item.drop - shakeTime)) / (shakeTime + item.fall), 0, 1);
-        ellipse(item.x, waterline + 3, 6 + 12 * growth, 2.5 + 1.5 * growth, 'rgba(46, 84, 40, .28)');
+        const growth = clamp((elapsed - (item.drop - item.shake)) / (item.shake + item.fall), 0, 1);
+        const wide = item.bunch ? 2 : 1;
+        ellipse(item.x, waterline + 3, (6 + 12 * growth) * wide, 2.5 + 1.5 * growth * wide, 'rgba(46, 84, 40, .28)');
       } else if (falling) {
-        drawBanana(item.x, bananaY(item), (reducedMotion ? 1.2 : 1.2 + bananaFall(item) * 2.4));
+        drawFallen(item, item.x, bananaY(item), item.bunch ? (reducedMotion ? 0 : Math.sin(bananaFall(item) * 6) * .25) : (reducedMotion ? 1.2 : 1.2 + bananaFall(item) * 2.4));
       } else {
-        drawBanana(item.x, hangY(item), 1.3 + (reducedMotion ? 0 : Math.sin(elapsed * 30) * .25));
+        if (item.bunch) drawBunch(item.x, holdY(item), reducedMotion ? 0 : Math.sin(elapsed * 24) * .12);
+        else drawBanana(item.x, hangY(item), 1.3 + (reducedMotion ? 0 : Math.sin(elapsed * 30) * .25));
       }
     }
   }
