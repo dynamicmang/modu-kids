@@ -5,6 +5,7 @@
   const ctx = canvas.getContext('2d');
   const action = document.getElementById('action');
   const jump = document.getElementById('jump');
+  const dive = document.getElementById('dive');
   const left = document.getElementById('left');
   const right = document.getElementById('right');
   const pause = document.getElementById('pause');
@@ -21,7 +22,17 @@
   const gravity = 650;
   const warningDistance = 205;
   // Seconds when each shark reaches the runner, followed by time to reach the island.
-  const sharkTimes = [2.9, 5.2, 7.5, 9.7, 11.9, 14];
+  // A swimming shark comes along the surface: jump over it. A leaping shark jumps out of the water
+  // right over the runner: dive under it. The first three only swim, so the jump comes first.
+  const sharkTimes = [2.9, 5.1, 7.3, 9.5, 11.7, 13.9, 16, 18.1, 20.2, 22.3];
+  const sharkKinds = ['swim', 'swim', 'swim', 'leap', 'swim', 'leap', 'leap', 'swim', 'leap', 'swim'];
+  // A leaping shark is out of the water this far either side of the runner, highest over it.
+  const leapReach = 120;
+  const leapPeak = 80;
+  // A dive goes under for a moment and comes back up by itself. It stays down long enough that
+  // diving 0.25-0.8 s before a leaping shark passes gets under it, about as forgiving as a jump.
+  const diveTime = 1.1;
+  const diveDepth = 92;
   // The runner steps onto the island's shore and keeps running until the banana tree is overhead.
   const shoreAt = sharkTimes.at(-1) + 2.6;
   const stopAt = shoreAt + 3;
@@ -62,6 +73,7 @@
   let elapsed = 0;
   let elevation = 0;
   let velocity = 0;
+  let diveStart = null;
   let passed = 0;
   let roundsPassed = 0;
   let runnerX = playerX;
@@ -81,6 +93,14 @@
   const onLand = () => elapsed >= shoreAt;
   // How far the ground has moved: it moves with the runner until the banana tree is overhead.
   const travelled = () => Math.min(elapsed, stopAt);
+  // How far under the water the surfer is: down quickly, a moment below, then back up.
+  function depth() {
+    if (diveStart === null) return 0;
+    const time = elapsed - diveStart;
+    if (time < .15) return diveDepth * time / .15;
+    if (time < .85) return diveDepth;
+    return diveDepth * Math.max(0, 1 - (time - .85) / (diveTime - .85));
+  }
   // Height of a floor's branch, which droops a little towards its end. The top floor stays on screen.
   function branchY(floor, dx = 0) {
     const low = waterline - 128;
@@ -99,13 +119,13 @@
       : `${passed} / ${sharkTimes.length}`;
   }
 
-  // Sea: jump over the sharks. Land: move left and right away from the bananas.
+  // Sea: jump over or dive under the sharks. Land: move left and right away from the bananas.
   function syncPhase(moveFocus) {
     const land = onLand();
     const playing = mode === 'playing';
-    const jumpHadFocus = document.activeElement === jump;
+    const jumpHadFocus = document.activeElement === jump || document.activeElement === dive;
     shownLand = land;
-    jump.hidden = !playing || land;
+    jump.hidden = dive.hidden = !playing || land;
     left.hidden = right.hidden = !playing || !land;
     // After the last banana, ‘Play again’ starts at sea, so the sea hints come back.
     const landHint = land && mode !== 'finished';
@@ -143,6 +163,7 @@
       elapsed = underTrees ? stopAt : 0;
       passed = underTrees ? sharkTimes.length : 0;
       elevation = velocity = roundsPassed = walked = 0;
+      diveStart = null;
       runnerX = underTrees ? minX : playerX;
       hitBanana = null;
       bananas = makeBananas();
@@ -150,8 +171,15 @@
     setMode('playing');
   }
 
+  // One move at a time: no jumping while under the water, no diving in the air.
+  const onSurface = () => mode === 'playing' && !onLand() && elevation === 0 && velocity === 0 && diveStart === null;
+
   function leap() {
-    if (mode === 'playing' && !onLand() && elevation === 0 && velocity === 0) velocity = jumpSpeed;
+    if (onSurface()) velocity = jumpSpeed;
+  }
+
+  function sink() {
+    if (onSurface()) diveStart = elapsed;
   }
 
   function step(direction) {
@@ -176,6 +204,10 @@
 
   function sharkHeight(offset) {
     return 67 * Math.max(0, Math.min(1, (155 - offset) / 78, (offset + 88) / 54));
+  }
+
+  function leapHeight(offset) {
+    return leapPeak * (1 - (offset / leapReach) ** 2);
   }
 
   function shuffle(items) {
@@ -257,12 +289,19 @@
     if (onLand() && runnerX < minX) runnerX = Math.min(minX, runnerX + walkSpeed * .25 * dt);
     if (elevation === 0 && (elapsed < stopAt || direction)) walked += dt;
 
+    if (diveStart !== null && elapsed - diveStart >= diveTime) diveStart = null;
+
+    // A swimming shark hits a surfer who is not above it, under the water included.
+    // A leaping shark hits anyone who is not deep under the water.
     const offset = sharkOffset(sharkTimes[passed] ?? Infinity);
-    if (Math.abs(offset) < 29 && elevation < sharkHeight(offset) - 16) {
+    const leaping = sharkKinds[passed] === 'leap';
+    const reach = leaping ? 34 : 29;
+    const hit = leaping ? depth() < 40 : elevation < sharkHeight(offset) - 16 || depth() > 20;
+    if (Math.abs(offset) < reach && hit) {
       setMode('splash');
       return;
     }
-    if (offset <= -29) {
+    if (offset <= -reach) {
       passed++;
       showCount();
     }
@@ -337,6 +376,51 @@
     ellipse(x, waterline + 4, 38, 3, '#c5f5f3');
   }
 
+  // A leaping shark follows its arc, nose first.
+  function drawLeapingShark(x, offset) {
+    const tilt = Math.atan(2 * leapPeak * offset / leapReach ** 2);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, width, waterline + 7);
+    ctx.clip();
+    ctx.translate(x, waterline - leapHeight(offset));
+    ctx.rotate(tilt);
+    ctx.translate(0, -25);
+    fill(sharkFin, '#37688c');
+    fill(sharkBody, '#5388ac');
+    fill(sharkBelly, '#dfedf2');
+    ellipse(-26, 21, 4, 4, '#143449');
+    ctx.strokeStyle = '#244f66';
+    ctx.lineWidth = 2;
+    ctx.stroke(smile);
+    ctx.restore();
+  }
+
+  // Before a shark leaps, rings spread on the water over its dark shape.
+  function drawRipples(x) {
+    ellipse(x, waterline + 5, 46, 8, 'rgba(18, 58, 88, .45)');
+    ellipse(x - 6, waterline + 4, 26, 4, 'rgba(18, 58, 88, .35)');
+    ctx.strokeStyle = '#f7fff8';
+    ctx.lineWidth = 3.5;
+    const spread = reducedMotion ? .5 : (elapsed * 1.6) % 1;
+    for (const ring of [spread, (spread + .5) % 1]) {
+      ctx.globalAlpha = .4 + .6 * (1 - ring);
+      ctx.beginPath();
+      ctx.ellipse(x, waterline + 2, 18 + ring * 44, 4 + ring * 8, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawBoard(x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-.04);
+    ellipse(0, 0, 41, 5.5, '#ff9e4a');
+    ellipse(-2, -.5, 33, 1.6, '#fff3db');
+    ctx.restore();
+  }
+
   function drawDroplets(x) {
     ellipse(x, waterline + 3, 28, 4, '#d8fcf1');
     ellipse(x - 14, waterline - 10, 4, 7, '#f7fff8');
@@ -372,6 +456,8 @@
     ctx.closePath();
     ctx.fillStyle = '#ffe2a1';
     ctx.fill();
+    // The surfboard stays on the beach.
+    if (onLand()) drawBoard(shoreX + 2, waterline + 2);
     ctx.beginPath();
     ctx.moveTo(shoreX - 52, height);
     ctx.quadraticCurveTo(shoreX - 30, horizon + 6, shoreX + 18, horizon);
@@ -505,39 +591,98 @@
     const landing = mode === 'finished';
     const splash = mode === 'splash';
     const land = onLand();
-    const stride = !reducedMotion && mode === 'playing' && elevation === 0 &&
+    // On the sea the runner rides a surfboard, bobbing on the waves; on land it runs.
+    const surfing = !land;
+    const under = depth();
+    const bob = surfing && !reducedMotion && mode === 'playing' && elevation === 0 && !under ? Math.sin(elapsed * 5) * 2 : 0;
+    const stride = !surfing && !reducedMotion && mode === 'playing' && elevation === 0 &&
       (elapsed < stopAt || moveDirection()) ? Math.sin(walked * 24) * 7 : 0;
-    if (!landing) ellipse(runnerX, waterline + 5, 20, 4, land ? 'rgba(46, 84, 40, .22)' : '#b8f1ef');
+    const armsUp = elevation > 0 || landing;
+    if (!landing && !under) ellipse(runnerX, waterline + 5, surfing ? 36 : 20, 4, land ? 'rgba(46, 84, 40, .22)' : '#b8f1ef');
+    if (surfing && mode === 'playing' && elevation === 0 && !under && !reducedMotion) {
+      // Spray behind the board.
+      const puff = (elapsed * 6) % 1;
+      ellipse(runnerX - 44 - puff * 14, waterline - 3 - puff * 6, 4 - puff * 2, 3 - puff * 1.5, '#f7fff8');
+      ellipse(runnerX - 50 - puff * 10, waterline + 1, 6, 2.5, '#e6fffb');
+    }
+
+    const figure = () => {
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 7;
+      ctx.strokeStyle = '#19475c';
+      ctx.beginPath();
+      if (surfing) {
+        // Knees bent, feet wide apart on the board.
+        ctx.moveTo(-5, -21);
+        ctx.lineTo(-12, -12);
+        ctx.lineTo(-13, -4);
+        ctx.moveTo(4, -21);
+        ctx.lineTo(12, -12);
+        ctx.lineTo(13, -4);
+      } else {
+        ctx.moveTo(-5, -21);
+        ctx.lineTo(-9 + stride, -9);
+        ctx.lineTo(-9 + stride, -3);
+        ctx.moveTo(4, -21);
+        ctx.lineTo(10 - stride, -11);
+        ctx.lineTo(9 - stride, elevation > 0 ? -9 : -3);
+      }
+      ctx.stroke();
+      if (surfing) {
+        drawBoard(1, 2);
+        ellipse(-14, -3, 7, 4, '#ffe47d');
+        ellipse(16, -3, 7, 4, '#ffe47d');
+      } else {
+        ellipse(-6 + stride, -3, 7, 4, '#ffe47d');
+        ellipse(12 - stride, elevation > 0 ? -9 : -3, 7, 4, '#ffe47d');
+      }
+      ctx.strokeStyle = '#a45e39';
+      ctx.beginPath();
+      ctx.moveTo(-5, -32);
+      ctx.lineTo(surfing && !armsUp ? -24 : -17, armsUp ? -43 : surfing ? -30 : -25);
+      ctx.moveTo(9, -32);
+      ctx.lineTo(surfing && !armsUp ? 27 : 21, armsUp ? -46 : surfing ? -36 : -24);
+      ctx.stroke();
+      fill(shirt, '#f67959');
+      ellipse(2, -54, 18, 18, '#bd794d');
+      fill(hair, '#3b2d33');
+      ellipse(9, -52, 2.1, 2.6, '#252631');
+      ellipse(17, -51, 1.7, 2.3, '#252631');
+      ellipse(13, -45, 3, 1.7, '#fff3db');
+    };
+
+    const y = waterline - elevation + under + bob + (splash ? 9 : 0);
     ctx.save();
-    ctx.translate(runnerX, waterline - elevation + (splash ? 9 : 0));
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = 7;
-    ctx.strokeStyle = '#19475c';
-    ctx.beginPath();
-    ctx.moveTo(-5, -21);
-    ctx.lineTo(-9 + stride, -9);
-    ctx.lineTo(-9 + stride, -3);
-    ctx.moveTo(4, -21);
-    ctx.lineTo(10 - stride, -11);
-    ctx.lineTo(9 - stride, elevation > 0 ? -9 : -3);
-    ctx.stroke();
-    ellipse(-6 + stride, -3, 7, 4, '#ffe47d');
-    ellipse(12 - stride, elevation > 0 ? -9 : -3, 7, 4, '#ffe47d');
-    ctx.strokeStyle = '#a45e39';
-    ctx.beginPath();
-    ctx.moveTo(-5, -32);
-    ctx.lineTo(-17, elevation > 0 || landing ? -43 : -25);
-    ctx.moveTo(9, -32);
-    ctx.lineTo(21, elevation > 0 || landing ? -46 : -24);
-    ctx.stroke();
-    fill(shirt, '#f67959');
-    ellipse(2, -54, 18, 18, '#bd794d');
-    fill(hair, '#3b2d33');
-    ellipse(9, -52, 2.1, 2.6, '#252631');
-    ellipse(17, -51, 1.7, 2.3, '#252631');
-    ellipse(13, -45, 3, 1.7, '#fff3db');
+    if (under) {
+      // Above the water as usual; below it, seen faintly through the water.
+      ctx.beginPath();
+      ctx.rect(0, 0, width, waterline + 2);
+      ctx.clip();
+    }
+    ctx.translate(runnerX, y);
+    figure();
     ctx.restore();
+    if (under) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, waterline + 2, width, height);
+      ctx.clip();
+      ctx.globalAlpha = .35;
+      ctx.translate(runnerX, y);
+      figure();
+      ctx.restore();
+      // Bubbles rise where the surfer went under.
+      const rise = reducedMotion ? .5 : (elapsed * 2.2) % 1;
+      for (const [dx, phase, size] of [[-8, 0, 4], [6, .35, 3], [-1, .7, 2.5]]) {
+        const lift = (rise + phase) % 1;
+        ctx.strokeStyle = '#f7fff8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(runnerX + dx, waterline - lift * 16, size, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
     if (splash) drawDroplets(runnerX);
     if (mode === 'bonk' && hitBanana) drawBanana(runnerX + 3, waterline - 80, -.3);
   }
@@ -595,14 +740,23 @@
         drawTree(x, monkeys.map((monkey, index) => (shaking.some(item => item.monkey === index) ? wobble : 0)));
       }
     }
-    for (const time of sharkTimes) {
+    sharkTimes.forEach((time, index) => {
       const offset = sharkOffset(time);
-      if (offset > warningDistance || offset < -88 || mode === 'ready') continue;
       const x = playerX + offset;
+      if (mode === 'ready') return;
+      if (sharkKinds[index] === 'leap') {
+        if (offset > leapReach + warningDistance || offset < -leapReach - 40) return;
+        if (Math.abs(offset) < leapReach) drawLeapingShark(x, offset);
+        else if (offset > 0) drawRipples(x);
+        // A splash where it leaves the water and where it goes back in.
+        if (Math.abs(Math.abs(offset) - leapReach) < 40) drawDroplets(x);
+        return;
+      }
+      if (offset > warningDistance || offset < -88) return;
       const rise = sharkHeight(offset);
       if (rise > 0) drawShark(x, rise);
       if (offset > 36) drawDroplets(x);
-    }
+    });
     if (mode !== 'ready') drawBananas(false);
     drawRunner();
     if (mode !== 'ready') drawBananas(true);
@@ -666,6 +820,7 @@
   window.addEventListener('resize', fitSea);
   action.addEventListener('click', start);
   jump.addEventListener('click', leap);
+  dive.addEventListener('click', sink);
   // Hold an arrow button to keep moving. A keyboard press on the button moves one step.
   for (const [button, direction] of [[left, -1], [right, 1]]) {
     const key = `button${direction}`;
@@ -680,11 +835,14 @@
     button.addEventListener('click', event => { if (event.detail === 0) step(direction); });
     button.addEventListener('contextmenu', event => event.preventDefault());
   }
-  // On the sea a tap jumps. On land, holding a finger on the ground walks there.
+  // On the sea a tap on the top half jumps and on the bottom half dives.
+  // On land, holding a finger on the ground walks there.
   canvas.addEventListener('pointerdown', event => {
     if (event.button !== 0) return;
     if (!onLand()) {
-      leap();
+      const bounds = canvas.getBoundingClientRect();
+      if (event.clientY - bounds.top < bounds.height / 2) leap();
+      else sink();
       return;
     }
     if (mode !== 'playing') return;
@@ -700,7 +858,7 @@
   pause.addEventListener('click', () => setMode('paused'));
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && mode === 'playing') {
-      setMode('paused', [jump, left, right, pause].includes(document.activeElement));
+      setMode('paused', [jump, dive, left, right, pause].includes(document.activeElement));
     }
   });
   window.addEventListener('blur', () => holds.clear());
@@ -718,10 +876,12 @@
         event.preventDefault();
         holds.set(event.key, arrows[event.key]);
       }
-    } else if ((event.code === 'Space' || event.key === 'ArrowUp') &&
-        (event.target === jump || !event.target.closest('button, a, input, textarea, [contenteditable]'))) {
+    } else if ((event.code === 'Space' || event.key === 'ArrowUp' || event.key === 'ArrowDown') &&
+        (event.target === jump || event.target === dive || !event.target.closest('button, a, input, textarea, [contenteditable]'))) {
       event.preventDefault();
-      if (!event.repeat) leap();
+      // Space presses the focused button: it dives on the dive button and jumps everywhere else.
+      const down = event.key === 'ArrowDown' || (event.code === 'Space' && event.target === dive);
+      if (!event.repeat) (down ? sink : leap)();
     }
   });
   window.addEventListener('keyup', event => { holds.delete(event.key); });
