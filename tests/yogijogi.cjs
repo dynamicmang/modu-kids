@@ -95,7 +95,7 @@ for (const key of Object.keys(pages)) {
   const svg = pageSvg(key, null, key);
   // each moving group appears twice: once with its colors and once in the line art drawn above the brush paint
   assert.equal((svg.match(/<g class="lv /g) || []).length, pages[key].sections ? 0 : (pages[key].lv || []).length * 2, key);
-  assert.match(svg, /<g class="free-ink">[^]*<g class="line-top" pointer-events="none">[^]*<g class="sticker-top">/, key);
+  assert.match(svg, /<g class="free-ink">[^]*<g class="line-top" pointer-events="none" style="mix-blend-mode:multiply">[^]*<g class="sticker-top">/, key);
   assert.match(pageSvg(key, null, key), new RegExp(`viewBox="0 0 ${pages[key].width || 400} 300"`));
   assert.doesNotMatch(pageSvg(key, null, key), /NaN|undefined/);
 }

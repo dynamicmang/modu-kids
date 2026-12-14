@@ -492,7 +492,9 @@ button.fic.on{border-color:var(--sun)}
 .mural-sheet{position:relative;top:50%;transform:translateY(-50%);margin-inline:auto;overflow:hidden;background:#fff}
 .mural-stage .pz{filter:none}
 /* a finished picture comes alive for a few seconds: each part group moves its own way */
-.pz .lv{transform-box:fill-box;transform-origin:50% 100%}
+/* the base turning point is the bottom middle; spin, pulse, fly… set their own (so this rule must not outrank them) */
+.pz .lv{transform-box:fill-box}
+.lv{transform-origin:50% 100%}
 .pz.alive .lv{animation:var(--lv-a) var(--lv-t,1s) ease-in-out var(--lv-n,3) both;animation-delay:var(--lv-d,0s)}
 .lv-hop{--lv-a:lvHop}
 .lv-bounce{--lv-a:lvBounce;--lv-t:.6s;--lv-n:5}
@@ -4085,12 +4087,13 @@ function pageSvg(key, st, pre, { artists = true, reserveArtistStrip = false } = 
     : `<g class="paint-region" data-r="${i}"><clipPath id="${pre}c${i}">${s.m}/></clipPath>${s.m} class="rf" data-r="${i}" fill="${paint(f[i] || '#ffffff', pre, 1)}"/><g clip-path="url(#${pre}c${i})"><g class="ripple"></g><g class="rs">${byRegion.get(i) || ''}</g></g>${s.m} class="ro" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/></g>`);
   const clips = P.sections?.map(({ x }, i) => `<clipPath id="${pre}part${i}"><rect x="${x}" width="400" height="300"/></clipPath>`).join('') || '';
   const drawing = P.sections ? P.sections.map(({ first, last }, i) => `<g clip-path="url(#${pre}part${i})">${body.slice(first, last).join('')}</g>`).join('') : liveBody(P, body);
-  // the picture's lines once more, above the brush paint, so painting never hides them (moves with the picture)
+  // the picture's lines once more, above the brush paint, so painting never hides them (moves with the picture).
+  // Each part keeps a white face and the layer multiplies: white changes nothing, and a line hidden behind a part stays hidden.
   const lines = P.sh.map(s => s.det === 1 ? `${s.m} fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`
-    : s.det === 2 ? `${s.m} fill="${INK}"/>` : `${s.m} fill="none" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>`);
+    : s.det === 2 ? `${s.m} fill="${INK}"/>` : `${s.m} fill="#fff" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>`);
   const lineArt = P.sections ? P.sections.map(({ first, last }, i) => `<g clip-path="url(#${pre}part${i})">${lines.slice(first, last).join('')}</g>`).join('') : liveBody(P, lines);
   const border = P.sections ? '' : '<rect x="2" y="2" width="396" height="296" rx="17" fill="none" stroke="#fff" stroke-width="4"/>';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${paintHeight(authors, reserveArtistStrip)}" class="pz" aria-hidden="true"><defs>${paintDefs(pre)}${clips}<clipPath id="${pre}fr"><rect width="${width}" height="300" rx="${P.sections ? 0 : 18}"/></clipPath></defs><defs class="ink-masks">${defs}</defs><g clip-path="url(#${pre}fr)">${drawing}<g class="free-ink">${byRegion.get(null) || ''}</g><g class="line-top" pointer-events="none">${lineArt}</g><g class="sticker-top">${stickers.get(null) || ''}</g></g>${border}${artistMarks(authors, width, reserveArtistStrip)}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${paintHeight(authors, reserveArtistStrip)}" class="pz" aria-hidden="true"><defs>${paintDefs(pre)}${clips}<clipPath id="${pre}fr"><rect width="${width}" height="300" rx="${P.sections ? 0 : 18}"/></clipPath></defs><defs class="ink-masks">${defs}</defs><g clip-path="url(#${pre}fr)">${drawing}<g class="free-ink">${byRegion.get(null) || ''}</g><g class="line-top" pointer-events="none" style="mix-blend-mode:multiply">${lineArt}</g><g class="sticker-top">${stickers.get(null) || ''}</g></g>${border}${artistMarks(authors, width, reserveArtistStrip)}</svg>`;
 }
 
 /* every page keeps its latest painting on this device */
@@ -4546,8 +4549,9 @@ function colorClick(e) {
   else if (b.dataset.n) T.stamp = b.dataset.n;
   sfx.tap(); syncPanel(i);
 }
-function setFill(r, v, anim) { // anim: spreadFill paints it in
-  if (v === '#ffffff') delete G.st.f[r]; else G.st.f[r] = v;
+function setFill(r, v, anim) { // anim: spreadFill paints it in. v null = back to untouched; white filled on purpose counts as colored
+  if (!v) delete G.st.f[r]; else G.st.f[r] = v;
+  v = v || '#ffffff';
   const job = G.spread && G.spread[r]; if (job && !anim) job.end();
   const el = G.svg.querySelector(`.rf[data-r="${r}"]`); if (el && !anim) el.setAttribute('fill', paint(v, 'pz-', 1));
 }
@@ -4570,7 +4574,7 @@ function colorDown(e) {
     const hit = e.target.closest('.rf'); if (!hit) return;
     const r = +hit.dataset.r;
     const painted = id => G.st.s.some(o => (o.k === 'l' || o.k === 'splash' || o.wo) && partsOf(o).includes(String(id)));
-    const prev = connectedRegions(G.key, r).map(id => [id, G.st.f[id] || '#ffffff']).filter(([id, color]) => color !== T.paint || painted(id));
+    const prev = connectedRegions(G.key, r).map(id => [id, G.st.f[id] || null]).filter(([id, color]) => color !== T.paint || painted(id));
     if (!prev.length) { sfx.tap(); return; }
     for (const [id] of prev) {
       setFill(id, T.paint, id === r);
