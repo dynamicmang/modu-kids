@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e6f8ff">
+  <title data-en="Under the Sea Adventure · Pihen · Modu Kids">바닷속 모험 · 피헨 · 모두키즈</title>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+  <link rel="stylesheet" href="../assets/fonts.css">
+  <link rel="stylesheet" href="../assets/shared.css">
+  <link rel="stylesheet" href="./sea.css">
+  <script src="../assets/data.js" defer></script>
+  <script src="../assets/app.js" defer></script>
+  <script src="./sea.js" defer></script>
+</head>
+<body>
+  <main class="ocean">
+    <header class="ocean-header">
+      <div class="ocean-bar">
+        <a class="modu-home" href="./index.html" aria-label="피헨 메뉴로 돌아가기" data-en-aria-label="Back to Pihen menu"><span class="modu-icon" aria-hidden="true">←</span></a>
+        <h1 data-en="Under the Sea Adventure">바닷속 모험</h1>
+      </div>
+      <p id="instructions" data-en="Tap to jump! Each flower you pick up saves you once.">바다를 눌러 발판을 건너 봐! 꽃을 주우면 빠졌을 때 한 번 구해 줘.</p>
+    </header>
+
+    <section class="play" aria-label="바닷속 모험 놀이" data-en-aria-label="Under the Sea Adventure game" aria-describedby="instructions">
+      <div class="hud">
+        <p class="stage" id="stage" data-en="Stage 1 · Sea">1단계 · 바다</p>
+        <p class="tally balloon-tally"><span aria-hidden="true">🎈</span> <span class="visually-hidden" data-en="Balloons">풍선</span> <b id="balloon-count">0</b></p>
+        <p class="tally flower-tally" title="꽃 하나가 한 번 구해 줘요" data-en-title="Each flower saves you once"><span aria-hidden="true">🌸</span> <span class="visually-hidden" data-en="Flowers to save you">구해 줄 꽃</span> <b id="flower-count">0</b></p>
+      </div>
+      <!-- 피헨 says tips and news in a bubble over her head on the sea; this line is for screen readers. -->
+      <div class="sea-wrap">
+        <canvas id="sea" width="720" height="360" aria-hidden="true"></canvas>
+        <p class="game-status visually-hidden" id="game-status" role="status"></p>
+      </div>
+      <div class="controls">
+        <div class="buttons">
+          <button class="action" id="action" type="button" data-en="Go!">출발!</button>
+          <button class="action" id="jump" type="button" hidden data-en="↑ Jump!">↑ 점프!</button>
+          <button class="modu-quiet" id="pause" type="button" hidden><span class="modu-icon" aria-hidden="true">Ⅱ</span> <span data-en="Pause">잠깐 쉬기</span></button>
+        </div>
+      </div>
+      <noscript><p data-en="Turn on JavaScript in the browser to play.">놀이를 시작하려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+    </section>
+
+    <section class="idea" aria-labelledby="idea-title">
+      <h2 id="idea-title" data-en="Pihen's idea notebook">피헨의 상상 노트</h2>
+      <form id="idea-form">
+        <label for="idea-note" data-en="What should happen under the sea next time?">다음엔 바닷속에서 어떤 일이 일어나면 좋을까?</label>
+        <textarea id="idea-note" rows="2" maxlength="240"></textarea>
+        <div class="idea-actions">
+          <button class="modu-quiet" type="submit"><span class="modu-icon" aria-hidden="true">✓</span> <span data-en="Save idea">생각 저장</span></button>
+          <p id="idea-status" role="status"></p>
+        </div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

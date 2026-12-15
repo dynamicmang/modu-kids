@@ -1,0 +1,181 @@
+:root {
+  color-scheme: light;
+  --ink: #2b2a4a;
+  --muted: #4f5672;
+  --paper: #fffdfb;
+  font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: linear-gradient(#e6f8ff, #fff0f6);
+  color: var(--ink);
+}
+button, a, canvas { touch-action: manipulation; }
+button, textarea { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, a:focus-visible, textarea:focus-visible {
+  outline: 3px solid #1d64a7;
+  outline-offset: 4px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.ocean {
+  max-width: 850px;
+  min-height: 100svh;
+  margin: auto;
+  padding: max(12px, var(--modu-safe-top)) max(16px, var(--modu-safe-right))
+    max(24px, var(--modu-safe-bottom)) max(16px, var(--modu-safe-left));
+}
+/* The top row matches the other games: a round back button and the title in the middle. */
+.ocean-bar {
+  display: grid;
+  grid-template-columns: var(--modu-tap) minmax(0, 1fr) var(--modu-tap);
+  align-items: center;
+  gap: 8px;
+}
+.ocean-bar .modu-home {
+  width: var(--modu-tap); height: var(--modu-tap); padding: 0; gap: 0;
+  border-radius: 50%; justify-content: center; align-self: center;
+  box-shadow: 0 4px 0 #f3d2e1;
+}
+.ocean-bar .modu-home .modu-icon { font-size: 22px; }
+.ocean-header h1 {
+  grid-column: 2;
+  margin: 0;
+  text-align: center;
+  font: 23px/1.2 'Jua', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  color: #3a2f6b;
+}
+@media (min-width: 700px) and (min-height: 700px) { .ocean-header h1 { font-size: 30px; } }
+.ocean-header > p { margin: 10px 0 14px; text-align: center; font-size: 15px; text-wrap: balance; }
+.ocean-header p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+  word-break: keep-all;
+}
+.play, .idea {
+  border: 2px solid #f1c6da;
+  border-radius: 24px;
+  background: var(--paper);
+}
+.play { box-shadow: 0 5px 0 #f3d9e5; }
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 12px 16px;
+}
+.hud p { margin: 0; }
+.stage {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: #ffe1ee;
+  color: #9c2f62;
+  font-size: .88rem;
+  font-weight: 750;
+}
+/* 피헨 says tips and news in a bubble drawn on the sea, over her head. */
+.sea-wrap { position: relative; }
+.tally {
+  flex-shrink: 0;
+  padding: 3px 9px;
+  border-radius: 12px;
+  background: #e2f3fb;
+  font-size: .88rem;
+}
+.hud .balloon-tally { margin-left: auto; background: #ffe1ee; }
+.flower-tally { background: #e8f8dc; }
+@media (max-width: 600px) {
+  .stage { white-space: nowrap; }
+}
+#sea {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 25 / 12;
+  background: #4fbcd8;
+}
+.controls { padding: 12px 16px; text-align: center; }
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+}
+.action {
+  min-width: 128px;
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 2px solid #c25b8c;
+  border-radius: 14px;
+  background: #ffc4dc;
+  color: var(--ink);
+  font-size: 1.18rem;
+  font-weight: 750;
+  box-shadow: 0 3px 0 #e69bbd;
+}
+.action:active { transform: translateY(2px); box-shadow: 0 1px 0 #e69bbd; }
+#sea { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.idea {
+  margin-top: 20px;
+  padding: 18px 18px 8px;
+}
+.idea h2 { margin: 0 0 10px; font-size: 1.2rem; }
+.idea label { display: block; margin-bottom: 10px; color: var(--muted); line-height: 1.5; word-break: keep-all; }
+.idea textarea {
+  display: block;
+  width: 100%;
+  min-height: 80px;
+  padding: 12px;
+  border: 1px solid #d9a3bd;
+  border-radius: 10px;
+  color: var(--ink);
+  resize: vertical;
+}
+.idea-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 10px; }
+.idea-actions p { margin: 0; color: var(--muted); }
+
+@media (orientation: portrait) {
+  #sea { aspect-ratio: 16 / 10; }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  #sea { aspect-ratio: 5 / 4; }
+}
+@media (max-width: 420px) {
+  .hud { padding: 10px 12px; font-size: .9rem; }
+  .controls { padding-inline: 10px; }
+  .action { min-width: 104px; }
+}
+@media (orientation: landscape) and (max-height: 530px) {
+  .ocean {
+    max-width: min(850px, max(320px, calc((100svh - 180px) * 2.4 + 32px)));
+    padding-block: max(8px, var(--modu-safe-top)) max(14px, var(--modu-safe-bottom));
+  }
+  .ocean-header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 4px 12px;
+    margin-bottom: 8px;
+  }
+  .ocean-header h1 { font-size: 20px; white-space: nowrap; }
+  .ocean-bar { grid-template-columns: var(--modu-tap) auto; }
+  .ocean-header > p { margin: 0; font-size: .875rem; text-align: right; text-wrap: balance; }
+  #sea { aspect-ratio: 12 / 5; }
+  .hud { padding-block: 6px; }
+  .controls { padding-block: 6px 8px; }
+  .buttons { gap: 6px 10px; }
+  .action { min-width: 104px; min-height: 44px; padding-block: 5px; }
+}
