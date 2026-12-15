@@ -1,18 +1,19 @@
 // Network first: reopening a game online receives published changes, without reloading active play.
-const VERSION = '2026.12.10.30';
+const VERSION = '2026.12.10.31';
 const ROOT = new URL('./', self.location.href);
 const PREFIX = `modu-kids:${ROOT.pathname}:`;
 const CACHE = PREFIX + VERSION;
 const GAME_PAGES = [
   './xmas-tree/xmas-tree.html', './yogijogi/yogijogi.html',
-  './language-playground/language-playground.html', './denis/summer.html'
+  './language-playground/language-playground.html', './denis/summer.html', './pihen/sea.html'
 ].map(path => new URL(path, ROOT).href);
 const CORE = [
   './index.html', './assets/fonts.css', './assets/home.css', './assets/shared.css', './assets/app.js', './assets/data.js', './assets/updates.js', './assets/parent.js',
   './manifest.webmanifest', './manifest.en.webmanifest', './assets/icon.svg', './assets/icon-192.png', './assets/icon-512.png',
   './xmas-tree/manifest.webmanifest',
   './xmas-tree/icon-192.png', './xmas-tree/icon-512.png',
-  './denis/index.html', './denis/summer.css', './denis/summer.js'
+  './denis/index.html', './denis/summer.css', './denis/summer.js',
+  './pihen/index.html', './pihen/sea.css', './pihen/sea.js'
   // 쑥쑥 마을 is still being made locally: it is not saved for offline play until it is released.
 ].map(path => new URL(path, ROOT).href).concat(GAME_PAGES);
 const KNOWN = new Set(CORE);

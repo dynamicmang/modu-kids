@@ -46,7 +46,7 @@ async function request(path){let result;handlers.get('fetch')({request:new Reque
   assert(stores.has('another-app:cache') && stores.has('modu-kids:/other-project/:v1'));
   assert(!stores.has('modu-kids:/modu-kids/:v0'));
   assert(!stores.has('modu-kids:/modu-kids/:v1'));
-  assert(stores.has('modu-kids:/modu-kids/:2026.12.10.30'));
+  assert(stores.has('modu-kids:/modu-kids/:2026.12.10.31'));
   let work,ready;
   handlers.get('message')({data:{type:'OFFLINE_STATUS'},ports:[{postMessage:v=>ready=v.ready}],waitUntil:p=>work=p});await work;assert.equal(ready,true);
   context.self.registration.active = {}; skipped = false;
@@ -57,6 +57,8 @@ async function request(path){let result;handlers.get('fetch')({request:new Reque
   assert.equal((await send('APPLY_UPDATE')).accepted,false); assert.equal(skipped,false);
   playingClients = [{url:base+'denis/summer.html?from=denis#game'}];
   assert.equal((await send('APPLY_UPDATE')).accepted,false);
+  playingClients = [{url:base+'pihen/sea.html'}];
+  assert.equal((await send('CHECK_PLAYING')).playing,true,'피헨 game counts as playing');
   playingClients = [{url:base+'denis/index.html'}];
   assert.equal((await send('CHECK_PLAYING')).playing,false);
   playingClients = [{url:'https://other.example/xmas-tree/xmas-tree.html'}, {url:base+'index.html'}];
@@ -70,6 +72,10 @@ async function request(path){let result;handlers.get('fetch')({request:new Reque
   assert.match(await (await request('denis/summer.html')).text(),/<title[^>]*>여름/);
   assert.match(await (await request('denis/summer.css')).text(),/#sea/);
   assert.match(await (await request('denis/summer.js')).text(),/sharkTimes/);
+  assert.match(await (await request('pihen/index.html')).text(),/href="\.\/sea\.html"/);
+  assert.match(await (await request('pihen/sea.html')).text(),/바닷속 모험/);
+  assert.match(await (await request('pihen/sea.css')).text(),/sea-wrap/);
+  assert.match(await (await request('pihen/sea.js')).text(),/LEVEL START/);
   // Fonts are saved in the app, so text keeps its look offline.
   const fontCss = fs.readFileSync(path.join(root, 'assets/fonts.css'), 'utf8');
   const fontNames = [...fontCss.matchAll(/url\(\.\/fonts\/([^)]+)\)/g)].map(m => m[1]);
