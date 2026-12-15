@@ -70,9 +70,9 @@ assert.equal(extendStickerTrail(draggedStamp, 27, 80).length, 0);
 assert.equal(extendStickerTrail(draggedStamp, 117, 80).length, 3);
 assert.equal(JSON.stringify(draggedStamp.trail), '[[51,80],[82,80],[113,80]]');
 const detailed = Object.keys(pages).filter(key => pages[key].detail);
-assert.equal(Object.values(pages).filter(page => !page.mural && !page.width).length, 130);
+assert.equal(Object.values(pages).filter(page => !page.mural && !page.width).length, 160);
 assert.equal(Object.values(pages).filter(page => page.mural).length, 3);
-assert.equal(detailed.length, 57);
+assert.equal(detailed.length, 66);
 const smallMurals = Object.keys(pages).filter(key => pages[key].sections?.length === 2);
 assert.deepEqual(smallMurals, ['flowerMural', 'picnicMural', 'roofMural', 'shellMural']);
 for (const key of smallMurals) {
@@ -290,5 +290,5 @@ const spatial = { bodies: [], caught: [], tries: 5 };
 Promise.all([practice.ready.startTry(flat), practice.ready.try3(spatial)]).then(() => {
   assert.deepEqual(flat, { pile: ['toy'], tries: 5, phase: 'move' });
   assert.deepEqual(spatial, { bodies: ['toy'], caught: [], tries: 5, phase: 'move' });
-  console.log('PASS yogijogi: 130 sheets that come alive when finished, 5 panoramic murals, linked regions and migration, color mixing, paint splashes, legacy mirror strokes, sticker trails, artist marks, rotation, eraser order and claw practice.');
+  console.log('PASS yogijogi: 160 sheets that come alive when finished, 5 panoramic murals, linked regions and migration, color mixing, paint splashes, legacy mirror strokes, sticker trails, artist marks, rotation, eraser order and claw practice.');
 }).catch(error => { console.error(error); process.exitCode = 1; });
