@@ -47,8 +47,16 @@ const colors = vm.createContext({
   tt: ko => ko
 });
 vm.runInContext(section("const INK = ", 'const TICON =') +
-  '\nthis.painting = { pages: PAGES, loadArt, pageSvg, connectedRegions, saveArtSoon, flushArt, mixPaints, extendStickerTrail };', colors);
-const { pages, loadArt, pageSvg, connectedRegions, mixPaints, extendStickerTrail } = colors.painting;
+  '\nthis.painting = { pages: PAGES, loadArt, pageSvg, connectedRegions, saveArtSoon, flushArt, mixPaints, extendStickerTrail, themes: COLOR_THEMES, pageTheme: PAGE_THEME, sounds: PAGE_SOUNDS, pageSound };', colors);
+const { pages, loadArt, pageSvg, connectedRegions, mixPaints, extendStickerTrail, themes, pageTheme, sounds, pageSound } = colors.painting;
+// every picture sits in exactly one theme chip, and every sound belongs to a real picture
+const themed = Object.values(themes).flatMap(([, , keys]) => keys.split(' '));
+assert.equal(new Set(themed).size, themed.length, 'no picture is in two themes');
+assert.deepEqual([...themed].sort(), Object.keys(pages).filter(key => !pages[key].mural && !pages[key].width).sort());
+for (const key of Object.keys(sounds)) assert(pages[key], `${key} has a sound and a picture`);
+assert.equal(pageSound('flowerHat'), '멍멍!');
+assert.equal(pageSound('gimbap'), '냠냠!', 'food without a sound of its own says yum');
+assert.equal(pageSound('rainbow'), '');
 // English: every picture has an English name, and picture ideas and paint names switch to English
 const english = vm.createContext({ localStorage: { getItem: () => null, setItem() {} }, setTimeout() {}, clearTimeout() {}, addEventListener() {},
   document: { addEventListener() {} }, starPts: () => '0,0 1,0 1,1', tt: (ko, en) => en });
@@ -70,9 +78,9 @@ assert.equal(extendStickerTrail(draggedStamp, 27, 80).length, 0);
 assert.equal(extendStickerTrail(draggedStamp, 117, 80).length, 3);
 assert.equal(JSON.stringify(draggedStamp.trail), '[[51,80],[82,80],[113,80]]');
 const detailed = Object.keys(pages).filter(key => pages[key].detail);
-assert.equal(Object.values(pages).filter(page => !page.mural && !page.width).length, 160);
+assert.equal(Object.values(pages).filter(page => !page.mural && !page.width).length, 190);
 assert.equal(Object.values(pages).filter(page => page.mural).length, 3);
-assert.equal(detailed.length, 66);
+assert.equal(detailed.length, 75);
 const smallMurals = Object.keys(pages).filter(key => pages[key].sections?.length === 2);
 assert.deepEqual(smallMurals, ['flowerMural', 'picnicMural', 'roofMural', 'shellMural']);
 for (const key of smallMurals) {
@@ -290,5 +298,5 @@ const spatial = { bodies: [], caught: [], tries: 5 };
 Promise.all([practice.ready.startTry(flat), practice.ready.try3(spatial)]).then(() => {
   assert.deepEqual(flat, { pile: ['toy'], tries: 5, phase: 'move' });
   assert.deepEqual(spatial, { bodies: ['toy'], caught: [], tries: 5, phase: 'move' });
-  console.log('PASS yogijogi: 160 sheets that come alive when finished, 5 panoramic murals, linked regions and migration, color mixing, paint splashes, legacy mirror strokes, sticker trails, artist marks, rotation, eraser order and claw practice.');
+  console.log('PASS yogijogi: 190 sheets that come alive when finished, 5 panoramic murals, linked regions and migration, color mixing, paint splashes, legacy mirror strokes, sticker trails, artist marks, rotation, eraser order and claw practice.');
 }).catch(error => { console.error(error); process.exitCode = 1; });
