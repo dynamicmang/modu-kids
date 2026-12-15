@@ -21,20 +21,33 @@
   const jumpSpeed = 435;
   const gravity = 650;
   const warningDistance = 205;
-  // Seconds when each shark reaches the runner, followed by time to reach the island.
-  // A swimming shark comes along the surface: jump over it. A leaping shark jumps out of the water
-  // right over the runner: dive under it. The first three only swim, so the jump comes first.
-  const sharkTimes = [2.9, 5.1, 7.3, 9.5, 11.7, 13.9, 16, 18.1, 20.2, 22.3];
-  const sharkKinds = ['swim', 'swim', 'swim', 'leap', 'swim', 'leap', 'leap', 'swim', 'leap', 'swim'];
-  // A leaping shark is out of the water this far either side of the runner, highest over it.
-  const leapReach = 120;
-  const leapPeak = 80;
-  // A dive goes under for a moment and comes back up by itself. It stays down long enough that
-  // diving 0.25-0.8 s before a leaping shark passes gets under it, about as forgiving as a jump.
+  // Three sharks, each showing what it is well before it reaches the runner:
+  // swim: a fin and half a body cut along the water from far off, leaving a wake. Only a jump gets
+  //   over it; a dive runs into the half below the water.
+  // hop: a small shark hops in and out of the water as it comes, then hops low right where the
+  //   runner is. A jump over it or a dive under it both get past.
+  // leap: a big dark shadow comes under the water, then a big shark leaps high and comes down
+  //   behind the runner, right through where a jump would be. Only a dive gets under it.
+  // A leaping shark is out of the water from offset `from` to offset `to`, highest in between.
+  const sharkLooks = {
+    swim: { scale: 1.3 },
+    hop: { scale: .85, from: 90, to: -90, peak: 50 },
+    leap: { scale: 1.4, from: 200, to: -60, peak: 120 }
+  };
+  const hopLength = 65;
+  const sharkCount = 10;
+  const firstShark = 2.9;
+  const sharkGap = 2.2;
+  // Seconds when each shark reaches the runner and what kind it is, new for every crossing.
+  let sharkTimes = [];
+  let sharkKinds = [];
+  // Once a shark is this far behind the runner it can no longer touch it.
+  const sharkClear = 95;
+  // A dive goes under for a moment and comes back up by itself.
   const diveTime = 1.1;
   const diveDepth = 92;
   // The runner steps onto the island's shore and keeps running until the banana tree is overhead.
-  const shoreAt = sharkTimes.at(-1) + 2.6;
+  const shoreAt = firstShark + (sharkCount - 1) * sharkGap + 2.6;
   const stopAt = shoreAt + 3;
   // One banana tree stands in the middle once the ground stops moving. It has three floors of
   // branches, shorter towards the top; the runner stays under the lowest, widest one.
@@ -46,24 +59,26 @@
     [1, -130], [1, -50], [1, 110],
     [2, -90], [2, -10], [2, 70]
   ];
-  // Bananas fall in rounds, and the rounds get harder in three steps: [how many, of them bunches].
-  // First single bananas with time to spare, then a big bunch joins in, then three at once with
-  // less rest. The first round is always one banana; the order within each step, which floor each
-  // falls from and where they fall change every time. A round starts only after the last one has
-  // landed, and counts once all of it has.
+  // Bananas fall in rounds, and the rounds get harder in three steps: [how many, of them bunches,
+  // one after another]. First single bananas with time to spare, then a big bunch joins in and some
+  // rounds come one after another, then mostly one after another with less rest. In a round that
+  // comes one after another, each banana lets go only once the one before is down, and falls where
+  // the runner has moved to by the time its monkey starts shaking. The first round is always one banana; the order
+  // within each step, which floor each falls from and where they fall change every time. A round
+  // starts only after the last one has landed, and counts once all of it has.
+  // A monkey shakes for one of the step's times, picked anew every time, so the beat cannot be
+  // learned; a little longer before a heavy bunch. The rest before a round changes too.
   const roundSteps = [
-    { rounds: [[1, 0], [1, 0], [2, 0]], rest: .6 },
-    { rounds: [[2, 1], [2, 0], [3, 0], [2, 1]], rest: .35 },
-    { rounds: [[3, 1], [3, 1], [3, 0]], rest: .1 }
+    { rounds: [[1, 0], [1, 0], [2, 0]], rest: .6, shakes: [.6, .8, 1.1] },
+    { rounds: [[2, 1], [2, 0, true], [3, 0], [2, 1, true]], rest: .35, shakes: [.5, .8, 1.1] },
+    { rounds: [[3, 1, true], [3, 0, true], [3, 1]], rest: .1, shakes: [.5, .7, 1] }
   ];
   const roundCount = roundSteps.reduce((sum, step) => sum + step.rounds.length, 0);
   // How far from its middle a banana or a bunch hits the runner. Things that fall together leave
   // at least this much room between them, so there is always somewhere to stand.
   const reachOf = item => (item.bunch ? 40 : 26);
   const room = 68;
-  // A monkey shakes a little longer before a heavy bunch comes down.
-  const shakeTime = .8;
-  const bunchShakeTime = 1.05;
+  const bunchShake = .25;
   const longestFall = .85;
 
   const walkSpeed = 230;
@@ -94,6 +109,7 @@
   let pointerTarget = null;
   const holds = new Map();
   let bananas = [];
+  makeSharks();
   let finishAt = Infinity;
   let frame = 0;
   let previousTime = null;
@@ -173,6 +189,7 @@
       const underTrees = mode === 'bonk';
       elapsed = underTrees ? stopAt : 0;
       passed = underTrees ? sharkTimes.length : 0;
+      if (!underTrees) makeSharks();
       elevation = velocity = roundsPassed = walked = 0;
       diveStart = null;
       runnerX = underTrees ? minX : playerX;
@@ -213,12 +230,67 @@
     return (time - elapsed) * speed;
   }
 
-  function sharkHeight(offset) {
-    return 67 * Math.max(0, Math.min(1, (155 - offset) / 78, (offset + 88) / 54));
+  // The first four show each shark once, easiest first; the rest come in a new order, a little
+  // earlier or later each time. The last one keeps its time so the island comes as before.
+  function makeSharks() {
+    sharkKinds = ['swim', 'swim', 'hop', 'leap', ...shuffle(['swim', 'swim', 'hop', 'hop', 'leap', 'leap'])];
+    sharkTimes = sharkKinds.map((kind, index) =>
+      firstShark + index * sharkGap + (index > 0 && index < sharkCount - 1 ? (Math.random() - .5) * .6 : 0));
   }
 
-  function leapHeight(offset) {
-    return leapPeak * (1 - (offset / leapReach) ** 2);
+  // How far a swimming shark has come up, from 0 under the water to 1 with its middle on the waterline.
+  function swimRise(offset) {
+    return Math.max(0, Math.min(1, (300 - offset) / 80, (offset + 88) / 54));
+  }
+
+  // Where a shark is: x and y of the middle of its body, its tilt and size. `out` marks a leap or
+  // hop out of the water that can reach the runner; the little hops on the way cannot.
+  function sharkPose(index) {
+    const offset = sharkOffset(sharkTimes[index]);
+    const x = playerX + offset;
+    const kind = sharkKinds[index];
+    const look = sharkLooks[kind];
+    if (kind === 'swim') {
+      const rise = swimRise(offset);
+      if (rise <= 0) return null;
+      return { x, y: waterline + (1 - rise) * 48, tilt: 0, scale: look.scale, kind };
+    }
+    if (offset < look.from && offset > look.to) {
+      const middle = (look.from + look.to) / 2;
+      const half = (look.from - look.to) / 2;
+      const along = (offset - middle) / half;
+      return { x, y: waterline - look.peak * (1 - along * along), tilt: Math.atan(2 * look.peak * along / half), scale: look.scale, kind, out: true };
+    }
+    // On its way a hopping shark hops in and out of the water, nose up going out, down coming in.
+    if (kind === 'hop' && offset >= look.from && offset < look.from + 4 * hopLength) {
+      const phase = ((offset - look.from) / hopLength) % 1;
+      const rise = 30 * Math.sin(phase * Math.PI) - 8;
+      return { x, y: waterline - rise, tilt: -.6 * Math.atan(30 * Math.PI / hopLength * Math.cos(phase * Math.PI)), scale: look.scale, kind };
+    }
+    return null;
+  }
+
+  // The surfer's body and board, as points around where its feet are.
+  const surferPoints = [];
+  for (let x = -14; x <= 18; x += 4) for (let y = -74; y <= -4; y += 4) surferPoints.push([x, y]);
+  for (let x = -36; x <= 38; x += 4) for (let y = -2; y <= 6; y += 4) surferPoints.push([x, y]);
+
+  // A shark touches the surfer only where they are drawn touching: a little inside its body and fin.
+  function sharkTouches(index) {
+    const pose = sharkPose(index);
+    if (!pose || (pose.kind !== 'swim' && !pose.out)) return false;
+    const cos = Math.cos(pose.tilt);
+    const sin = Math.sin(pose.tilt);
+    const feet = waterline - elevation + depth();
+    // A shark out of the water touches only what is above the water.
+    return surferPoints.some(([px, py]) => {
+      if (pose.out && feet + py >= waterline + 2) return false;
+      const dx = runnerX + px - pose.x;
+      const dy = feet + py - pose.y;
+      const x = (dx * cos + dy * sin) / pose.scale;
+      const y = (dy * cos - dx * sin) / pose.scale + 25;
+      return ((x - 1) / 40) ** 2 + ((y - 25) / 18) ** 2 < 1 || (x / 10) ** 2 + ((y - 6) / 9) ** 2 < 1;
+    });
   }
 
   function shuffle(items) {
@@ -232,31 +304,55 @@
   function makeBananas() {
     const plan = roundSteps.flatMap((step, index) => {
       const rounds = index ? shuffle(step.rounds.slice()) : [step.rounds[0], ...shuffle(step.rounds.slice(1))];
-      return rounds.map(([size, bunches]) => ({ size, bunches, rest: step.rest }));
+      return rounds.map(([size, bunches, chain = false]) => ({ size, bunches, chain, step: index }));
     });
-    let drop = stopAt + 1.4;
-    let last = drop;
-    const made = plan.flatMap(({ size, bunches, rest }, round) => {
-      const shake = bunches ? bunchShakeTime : shakeTime;
-      if (round) drop = last + longestFall + shake + rest + Math.random() * .4;
+    const made = plan.flatMap(({ size, bunches, chain, step }, round) =>
       // Which of the round are bunches changes every time, the one aimed at the runner included.
-      const kinds = shuffle(Array.from({ length: size }, (_, index) => index < bunches));
-      // Bananas of one round let go a little apart; the one aimed at the runner goes first.
-      return kinds.map((bunch, index) => {
-        const at = drop + (index ? Math.random() * .3 : 0);
-        last = Math.max(last, at);
-        return { drop: at, shake, fall: longestFall, round, bunch, lead: index === 0, x: 0, floor: 0, monkey: 0, aimed: false, down: false };
-      });
-    });
-    finishAt = last + longestFall + 1.2;
+      shuffle(Array.from({ length: size }, (_, index) => index < bunches)).map((bunch, order) => ({
+        round, step, order, chain, bunch, lead: chain || order === 0, shake: 0, drop: Infinity, fall: longestFall,
+        x: 0, floor: 0, monkey: 0, aimed: false, down: false
+      })));
+    finishAt = Infinity;
+    startRound(made, 0, stopAt + .6);
     return made;
   }
 
-  // One banana of every round falls where the runner stands; the others fall at random places.
-  // Each comes from a floor whose branch reaches over that place, and from its nearest monkey.
+  function shakeFor(banana) {
+    const shakes = roundSteps[banana.step].shakes;
+    return shakes[Math.floor(Math.random() * shakes.length)] + (banana.bunch ? bunchShake : 0);
+  }
+
+  // A round's monkeys start shaking at `shakeStart`. Bananas falling together let go a little
+  // apart, the one aimed at the runner first; one after another, only the first is set going here.
+  function startRound(list, round, shakeStart) {
+    const items = list.filter(item => item.round === round);
+    if (items[0].chain) {
+      items[0].shake = shakeFor(items[0]);
+      items[0].drop = shakeStart + items[0].shake;
+      return;
+    }
+    const shake = shakeFor({ step: items[0].step, bunch: items.some(item => item.bunch) });
+    for (const item of items) {
+      item.shake = shake;
+      item.drop = shakeStart + shake + (item.order ? Math.random() * .3 : 0);
+    }
+  }
+
+  // In a round that comes one after another, the next banana's monkey starts shaking as one lets go,
+  // and lets go only once that one is down, so the way past it is open again before the next falls.
+  function startNext(banana) {
+    const next = bananas.find(item => item.round === banana.round && item.order === banana.order + 1);
+    if (!next || next.drop !== Infinity) return;
+    next.shake = shakeFor(next);
+    next.drop = banana.drop + Math.max(next.shake, banana.fall + .15);
+  }
+
+  // One banana of every round falls where the runner stands, and in a round that comes one after
+  // another every banana does; the others fall at random places. Each comes from a floor whose
+  // branch reaches over that place, and from its nearest monkey.
   function aimRound(round) {
-    const taken = [];
-    for (const banana of bananas.filter(item => item.round === round)) {
+    const taken = bananas.filter(item => item.round === round && item.aimed && !item.down);
+    for (const banana of bananas.filter(item => item.round === round && !item.aimed && item.drop < Infinity)) {
       let x = clamp(runnerX, minX, maxX);
       if (!banana.lead) {
         // Any place far enough from the others, picked at random; failing that, the farthest one.
@@ -319,17 +415,11 @@
 
     if (diveStart !== null && elapsed - diveStart >= diveTime) diveStart = null;
 
-    // A swimming shark hits a surfer who is not above it, under the water included.
-    // A leaping shark hits anyone who is not deep under the water.
-    const offset = sharkOffset(sharkTimes[passed] ?? Infinity);
-    const leaping = sharkKinds[passed] === 'leap';
-    const reach = leaping ? 34 : 29;
-    const hit = leaping ? depth() < 40 : elevation < sharkHeight(offset) - 16 || depth() > 20;
-    if (Math.abs(offset) < reach && hit) {
+    if (passed < sharkTimes.length && sharkTouches(passed)) {
       setMode('splash');
       return;
     }
-    if (offset <= -reach) {
+    if (sharkOffset(sharkTimes[passed] ?? Infinity) <= -sharkClear) {
       passed++;
       showCount();
     }
@@ -337,11 +427,16 @@
     for (const banana of bananas) {
       if (!banana.aimed && elapsed >= banana.drop - banana.shake) aimRound(banana.round);
       if (!banana.aimed || banana.down || elapsed < banana.drop) continue;
+      if (banana.chain) startNext(banana);
       if (elapsed >= banana.drop + banana.fall) {
         banana.down = true;
         if (bananas.every(item => item.round !== banana.round || item.down)) {
           roundsPassed++;
           showCount();
+          // The next round starts after a rest that changes every time; after the last, the end.
+          const next = banana.round + 1;
+          if (next < roundCount) startRound(bananas, next, elapsed + roundSteps[bananas.find(item => item.round === next).step].rest + Math.random() * .6);
+          else finishAt = elapsed + 1.2;
         }
         continue;
       }
@@ -389,54 +484,75 @@
   const leafAngles = [-172, -140, -108, -74, -40, -8, 172].map(degrees => degrees * Math.PI / 180);
   const banana = new Path2D('M-15 -3 Q0 13 15 -4 L13 -8 Q0 3 -13 -7Z');
 
-  function drawShark(x, rise) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, width, waterline + 7);
-    ctx.clip();
-    ctx.translate(x, waterline - rise + 6);
-    fill(sharkFin, '#37688c');
-    fill(sharkBody, '#5388ac');
-    fill(sharkBelly, '#dfedf2');
-    ellipse(-26, 21, 4, 4, '#143449');
-    ctx.strokeStyle = '#244f66';
-    ctx.lineWidth = 2;
-    ctx.stroke(smile);
-    ctx.restore();
-    ellipse(x, waterline + 4, 38, 3, '#c5f5f3');
-  }
-
-  // A leaping shark follows its arc, nose first.
-  function drawLeapingShark(x, offset) {
-    const tilt = Math.atan(2 * leapPeak * offset / leapReach ** 2);
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, width, waterline + 7);
-    ctx.clip();
-    ctx.translate(x, waterline - leapHeight(offset));
-    ctx.rotate(tilt);
+  // The big leaping shark is darker than the others.
+  function sharkFigure(pose) {
+    const dark = pose.kind === 'leap';
+    ctx.translate(pose.x, pose.y);
+    ctx.rotate(pose.tilt);
+    ctx.scale(pose.scale, pose.scale);
     ctx.translate(0, -25);
-    fill(sharkFin, '#37688c');
-    fill(sharkBody, '#5388ac');
-    fill(sharkBelly, '#dfedf2');
+    fill(sharkFin, dark ? '#24465f' : '#37688c');
+    fill(sharkBody, dark ? '#355c79' : '#5388ac');
+    fill(sharkBelly, dark ? '#c9dbe3' : '#dfedf2');
     ellipse(-26, 21, 4, 4, '#143449');
     ctx.strokeStyle = '#244f66';
     ctx.lineWidth = 2;
     ctx.stroke(smile);
-    ctx.restore();
   }
 
-  // Before a shark leaps, rings spread on the water over its dark shape.
+  // Above the water a shark is seen clearly; below it, faintly through the water. A shark out of
+  // the water in a leap shows nothing below it.
+  function drawShark(pose) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, width, waterline + 2);
+    ctx.clip();
+    sharkFigure(pose);
+    ctx.restore();
+    if (!pose.out) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, waterline + 2, width, height);
+      ctx.clip();
+      ctx.globalAlpha = .4;
+      sharkFigure(pose);
+      ctx.restore();
+    }
+    if (pose.kind === 'swim') ellipse(pose.x, waterline + 2, 48, 3, '#c5f5f3');
+  }
+
+  // A swimming shark leaves a white wake behind it.
+  function drawWake(x) {
+    const drift = reducedMotion ? 0 : (elapsed * 3) % 1;
+    for (let step = 0; step < 4; step++) {
+      const along = step + drift;
+      ctx.globalAlpha = .85 - along * .18;
+      ellipse(x + 58 + along * 22, waterline + 1, 16 - along * 2, 3, '#f7fff8');
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Before the big shark leaps, its big dark shadow comes under the water, bubbles rise over it
+  // and rings spread on the water.
   function drawRipples(x) {
-    ellipse(x, waterline + 5, 46, 8, 'rgba(18, 58, 88, .45)');
-    ellipse(x - 6, waterline + 4, 26, 4, 'rgba(18, 58, 88, .35)');
+    ellipse(x, waterline + 9, 70, 12, 'rgba(14, 44, 68, .55)');
+    ellipse(x - 10, waterline + 7, 40, 6, 'rgba(14, 44, 68, .4)');
     ctx.strokeStyle = '#f7fff8';
     ctx.lineWidth = 3.5;
     const spread = reducedMotion ? .5 : (elapsed * 1.6) % 1;
     for (const ring of [spread, (spread + .5) % 1]) {
       ctx.globalAlpha = .4 + .6 * (1 - ring);
       ctx.beginPath();
-      ctx.ellipse(x, waterline + 2, 18 + ring * 44, 4 + ring * 8, 0, 0, Math.PI * 2);
+      ctx.ellipse(x, waterline + 2, 24 + ring * 56, 5 + ring * 10, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.lineWidth = 2;
+    const rise = reducedMotion ? .5 : (elapsed * 2.4) % 1;
+    for (const [dx, phase, size] of [[-22, 0, 4], [8, .4, 5], [28, .75, 3.5]]) {
+      const lift = (rise + phase) % 1;
+      ctx.globalAlpha = 1 - lift * .6;
+      ctx.beginPath();
+      ctx.arc(x + dx, waterline - 2 - lift * 18, size, 0, Math.PI * 2);
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
@@ -783,7 +899,7 @@
     if (mode === 'ready' || elapsed < 1.1) drawIsland(playerX - elapsed * speed);
     if (mode === 'ready') {
       drawIsland(622);
-      drawShark(422, 45);
+      drawShark({ x: 422, y: waterline, tilt: 0, scale: sharkLooks.swim.scale, kind: 'swim' });
     } else {
       drawLand(playerX + (shoreAt - travelled()) * speed);
       const x = treeX + (stopAt - travelled()) * speed;
@@ -797,18 +913,22 @@
       const offset = sharkOffset(time);
       const x = playerX + offset;
       if (mode === 'ready') return;
-      if (sharkKinds[index] === 'leap') {
-        if (offset > leapReach + warningDistance || offset < -leapReach - 40) return;
-        if (Math.abs(offset) < leapReach) drawLeapingShark(x, offset);
-        else if (offset > 0) drawRipples(x);
-        // A splash where it leaves the water and where it goes back in.
-        if (Math.abs(Math.abs(offset) - leapReach) < 40) drawDroplets(x);
+      const kind = sharkKinds[index];
+      const pose = sharkPose(index);
+      if (kind === 'swim') {
+        if (offset > 320 || offset < -88) return;
+        if (pose) drawShark(pose);
+        if (offset > 36) {
+          drawWake(x);
+          drawDroplets(x);
+        }
         return;
       }
-      if (offset > warningDistance || offset < -88) return;
-      const rise = sharkHeight(offset);
-      if (rise > 0) drawShark(x, rise);
-      if (offset > 36) drawDroplets(x);
+      const look = sharkLooks[kind];
+      if (kind === 'leap' && offset >= look.from && offset < look.from + warningDistance) drawRipples(x);
+      if (pose) drawShark(pose);
+      // A splash where it leaves the water and where it goes back in.
+      if (Math.abs(offset - look.from) < 30 || Math.abs(offset - look.to) < 30) drawDroplets(x);
     });
     if (mode !== 'ready') drawBananas(false);
     drawRunner();
