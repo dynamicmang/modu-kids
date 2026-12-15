@@ -16,8 +16,6 @@ const $ = id => { if (!elements.has(id)) elements.set(id, new Element()); return
 // The globe menu in the header: the only place the language changes.
 const langItems = ['ko', 'en', 'auto'].map(lang => Object.assign(new Element(), { dataset: { lang } }));
 $('lang-menu').querySelectorAll = () => langItems;
-let settingsClosed = 0;
-$('parent-guide').close = () => settingsClosed++;
 const settings = ['music', 'effects', 'voice', 'reducedMotion'].map(key => Object.assign(new Element(), { dataset: { setting: key } }));
 const entries = new Map([['gj-stars', '42'], ['other-app', 'untouched']]);
 const localStorage = { getItem: key => entries.get(key) ?? null, setItem: (key, value) => entries.set(key, value), removeItem: key => entries.delete(key) };
@@ -38,10 +36,11 @@ async function choose(file) {
   $('import-records').files = [file]; $('import-records').dispatchEvent(new Event('change')); await flush();
 }
 (async () => {
-  // The settings show the current language and open the globe menu instead of a second picker.
-  assert.equal($('language-current').textContent, '한국어');
-  $('language-change').click();
-  assert.equal(settingsClosed, 1, 'the settings close so the globe menu is visible');
+  // The language lives only in the globe menu; the settings have no language row.
+  const home = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  assert.doesNotMatch(home, /language-row|language-change/, 'no second language control in the settings');
+  assert.equal((home.match(/id="lang-open"/g) || []).length, 1);
+  $('lang-open').click();
   assert.equal($('lang-menu').hidden, false);
   assert.equal($('lang-open').getAttribute('aria-expanded'), 'true');
   assert.equal(langItems[2].focused, true, 'focus lands on the current choice');

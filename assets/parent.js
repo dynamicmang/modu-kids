@@ -11,8 +11,8 @@
     try { data.setSetting(input.dataset.setting, input.checked); $('settings-status').textContent = T('저장했어요. 모든 놀이에 적용돼요.', 'Saved. This applies to every game.'); }
     catch { syncSettings(); $('settings-status').textContent = T('설정을 저장하지 못했어요. 기기의 저장 공간과 브라우저 설정을 확인해 주세요.', 'Couldn\'t save the setting. Please check the device\'s storage and browser settings.'); }
   });
-  // Language: only the globe menu in the header changes it. The settings row shows the current
-  // language and opens that same menu. Switching reloads the page, then focus returns to the globe.
+  // Language: only the globe menu in the header changes it; the settings have no second copy.
+  // Switching reloads the page, then focus returns to the globe.
   const REOPEN = 'modu-kids:reopen-language';
   function switchLanguage(value) {
     if (value === data.languageChoice()) return true;
@@ -21,8 +21,6 @@
     location.reload();
     return true;
   }
-  const current = $('language-current');
-  if (current) current.textContent = data.lang() === 'en' ? 'English' : '한국어';
   const langOpen = $('lang-open'), langMenu = $('lang-menu');
   if (langOpen && langMenu) {
     const items = [...langMenu.querySelectorAll('[data-lang]')];
@@ -46,12 +44,6 @@
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && !langMenu.hidden) setOpen(false, true); });
     document.addEventListener('pointerdown', event => { if (!langMenu.hidden && !event.target.closest('.lang-switch')) setOpen(false); });
     langMenu.addEventListener('focusout', event => { if (!langMenu.hidden && !event.relatedTarget?.closest?.('.lang-switch')) setOpen(false); });
-    // From the settings: close them, then open the globe menu where it lives.
-    $('language-change')?.addEventListener('click', () => {
-      $('parent-guide')?.close();
-      langOpen.scrollIntoView?.({ block: 'nearest' });
-      setOpen(true);
-    });
   }
   // After a switch the page reloads; bring back the place the language was chosen.
   try {
